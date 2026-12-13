@@ -288,4 +288,13 @@ export function setup({ preview }) {
   };
   if (preview || motion.matches) draw(end);
   else play();
+  if (preview) return;
+  function motionChanged() {
+    if (motion.matches && frame !== null) pause();
+  }
+  motion.addEventListener("change", motionChanged);
+  return () => {
+    cancelAnimationFrame(frame);
+    motion.removeEventListener("change", motionChanged);
+  };
 }
