@@ -8,6 +8,25 @@
     name="description"
     content="Tyler Peek builds React UI libraries at IQVIA. Explore his work and 7,400-mile bike ride through six different interfaces."
   />
+  <link rel="canonical" href="http://tylerpeek.com/" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="Portfolio summary" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "url": "http://tylerpeek.com/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Tyler Peek",
+        "url": "http://tylerpeek.com/",
+        "jobTitle": "Associate Director of Software Engineering",
+        "worksFor": { "@type": "Organization", "name": "IQVIA" },
+        "homeLocation": { "@type": "City", "name": "Seattle, Washington" },
+        "knowsAbout": ["React", "MUI", "UI component libraries"],
+        "sameAs": ["https://www.linkedin.com/in/tylerpeek/"]
+      }
+    }
+  </script>
   <meta property="og:type" content="website" />
   <meta property="og:url" content="http://tylerpeek.com/" />
   <meta property="og:title" content="Take Another Peek — Tyler Peek" />
@@ -25,6 +44,7 @@
   <title>Tyler Peek — Take Another Peek</title>
   <link rel="stylesheet" href="./style.css" />
   <header>
+    <a class="plain-home" href="./">Take Another Peek</a>
     <button id="peek" aria-label="Take Another Peek — Shuffle designs">
       <strong
         >Take Another
@@ -70,7 +90,20 @@
       </button>
     </nav>
   </header>
-  <main tabindex="-1"></main>
+  <main tabindex="-1">
+    <div class="plain-profile">
+      <h1>Tyler Peek</h1>
+      <p>I'm a software engineer and engineering leader based in Seattle. I grew up in Alaska and studied psychology.</p>
+      <h2>What I do</h2>
+      <p>I'm an Associate Director of Software Engineering at IQVIA. I lead a team building UI component libraries used by over 100 production applications. I still write code with React and MUI, and I help other people write better code.</p>
+      <h2>Take Another Peek</h2>
+      <p>How many ways can I design one portfolio? I'm building small experiments in HTML, CSS and vanilla JavaScript. Each one tells the same story a little differently.</p>
+      <p><a href="./gallery/">Explore the designs</a> or <a href="https://github.com/tpeek/take-another-peek">read the source code</a>.</p>
+      <h2>Bike trip</h2>
+      <p>After college in 2014, I biked 7,400 miles across the 48 contiguous states in 111 days. I had a bike, a rough idea of a route, and a healthy mix of grit and delusion.</p>
+      <p><a href="https://snakebiked.blogspot.com/">Read my cycling journal</a></p>
+    </div>
+  </main>
   <footer>
     <span id="edition"></span>
     <span><a href="https://github.com/tpeek/take-another-peek">GitHub</a> · <a href="https://www.linkedin.com/in/tylerpeek/">LinkedIn</a></span>
