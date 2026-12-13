@@ -24,6 +24,10 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - [ ] Move shared copy, design-specific text and accessibility labels into translation files. Fall back to English for missing strings and format numbers, dates and units for the selected locale.
 - [ ] Set the page language and text direction. Test longer translations and right-to-left layouts at phone and desktop sizes, then review translations with fluent speakers.
 
+### Analytics
+
+- [ ] Add privacy-friendly analytics to see which designs visitors choose, pin and shuffle past. Distinguish random page loads from deliberate selections, exclude gallery previews and never record terminal input.
+
 ### Growing the collection
 
 - [ ] Split designs into independent modules. Load the active design first and preload the next one so Shuffle stays fast.
