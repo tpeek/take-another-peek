@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Playground</title>
+  <rect width="32" height="32" rx="6" fill="#eeecff"/>
+  <g stroke="#151414" stroke-width="2.4">
+    <rect x="5" y="6" width="16" height="16" rx="3" fill="#ad9cff" transform="rotate(-12 13 14)"/>
+    <circle cx="20" cy="20" r="8" fill="#b4ff63"/>
+  </g>
+</svg>
