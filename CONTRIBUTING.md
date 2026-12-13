@@ -66,3 +66,16 @@ A completed scan can still report alerts. Check the findings before merging.
 
 Pin actions to full commit hashes and include the version in a comment.
 Dependabot checks those references weekly and proposes updates for review.
+
+## Crawler access
+
+The initial HTML is the public, script-free version of each page. Keep
+the profile in `docs/index.html`, its ProfilePage JSON-LD and `docs/llms.txt`
+in sync with `docs/content.js`. Add each new design to the static list in
+`docs/gallery/index.html` in registry order. Run `node --test` and check
+both pages with JavaScript disabled.
+
+Pinned themes are presentations of the same profile. Only the profile
+and gallery belong in the sitemap. When HTTPS works on the custom domain,
+update the canonical, Open Graph and JSON-LD URLs, robots.txt, sitemap.xml
+and llms.txt together.
