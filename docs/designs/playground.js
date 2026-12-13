@@ -17,10 +17,11 @@ ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).joi
  <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
  <option value="Courier New, monospace">Courier New</option>
  <option value="Palatino, Palatino Linotype, serif">Palatino</option>
-</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark mode</label></aside><div class="sample" tabindex="0" aria-label="Profile card. Drag anywhere on the card to move it. Use arrow keys to move."><b>TP</b>${nameTag}<div id="copy" aria-live="polite">${overview}</div></div></section>`;
+</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark mode</label></aside><div class="sample" tabindex="0" aria-label="Profile card. Drag the TP badge or use arrow keys to move. Press Escape to reset."><b title="Drag to move">TP</b><button class="reset-card" hidden>Reset position</button>${nameTag}<div id="copy" aria-live="polite">${overview}</div></div></section>`;
 }
 
-export function setup() {
+export function setup({ preview } = {}) {
+  if (preview) return;
   const [color, radius, dark] = document.querySelectorAll("input");
   color.oninput = () => {
     const badge = $(".sample b");
@@ -43,31 +44,57 @@ export function setup() {
     color.oninput();
   };
   const card = $(".sample");
-  let offsetX = 0;
-  let offsetY = 0;
-  let dragStart;
-  const placeCard = () => {
+  const bench = $(".bench");
+  const controls = $(".bench aside");
+  const reset = $(".reset-card");
+  let offsetX = 0, offsetY = 0, dragStart;
+  const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+  function placeCard(x, y) {
+    // Derive the untransformed position so resizing and changing topics stay safe.
+    const box = card.getBoundingClientRect();
+    const area = bench.getBoundingClientRect();
+    const panel = controls.getBoundingClientRect();
+    const stacked = getComputedStyle(bench).flexDirection === "column-reverse";
+    const left = box.left - offsetX;
+    const top = box.top - offsetY;
+    const minLeft = stacked ? 8 : panel.right + 12;
+    const maxBottom = stacked ? panel.top - 12 : area.bottom - 8;
+    offsetX = clamp(x, Math.min(0, minLeft - left),
+      Math.max(0, document.documentElement.clientWidth - box.width - left - 12));
+    offsetY = clamp(y, Math.min(0, area.top + 8 - top),
+      Math.max(0, maxBottom - box.height - top));
     card.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    reset.hidden = !offsetX && !offsetY;
+  }
+  reset.onclick = () => {
+    placeCard(0, 0);
+    card.focus({ preventScroll: true });
   };
+  const observer = new ResizeObserver(() => placeCard(offsetX, offsetY));
+  for (const element of [bench, controls, card]) observer.observe(element);
   card.onpointerdown = (event) => {
-    if (event.button !== 0 || event.target.closest("button, a, input, select"))
+    if (event.button !== 0 || !event.isPrimary || event.target.closest("button, a"))
       return;
-    dragStart = { x: event.clientX - offsetX, y: event.clientY - offsetY };
+    if (event.pointerType !== "mouse" && !event.target.closest(".sample b")) return;
+    dragStart = { id: event.pointerId, x: event.clientX - offsetX, y: event.clientY - offsetY };
     card.setPointerCapture(event.pointerId);
     card.classList.add("dragging");
   };
   card.onpointermove = (event) => {
-    if (!dragStart) return;
-    offsetX = event.clientX - dragStart.x;
-    offsetY = event.clientY - dragStart.y;
-    placeCard();
+    if (dragStart?.id !== event.pointerId) return;
+    placeCard(event.clientX - dragStart.x, event.clientY - dragStart.y);
   };
-  const endDrag = () => {
+  const endDrag = (event) => {
+    if (dragStart?.id !== event.pointerId) return;
     dragStart = undefined;
+    card.classList.remove("dragging");
   };
   card.onpointerup = endDrag;
   card.onpointercancel = endDrag;
+  card.onlostpointercapture = endDrag;
   card.onkeydown = (event) => {
+    if (event.key === "Escape") return reset.click();
+    if (event.target !== card) return;
     const step = event.shiftKey ? 40 : 10;
     const moves = {
       ArrowLeft: [-step, 0],
@@ -77,9 +104,7 @@ export function setup() {
     };
     if (!moves[event.key]) return;
     event.preventDefault();
-    offsetX += moves[event.key][0];
-    offsetY += moves[event.key][1];
-    placeCard();
+    placeCard(offsetX + moves[event.key][0], offsetY + moves[event.key][1]);
   };
   const topic = $("#topic");
   topic.onchange = () => {
@@ -93,4 +118,5 @@ export function setup() {
   radius.oninput = () =>
     ($(".sample").style.borderRadius = radius.value + "px");
   dark.onchange = () => $(".sample").classList.toggle("dark", dark.checked);
+  return () => observer.disconnect();
 }

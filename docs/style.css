@@ -313,16 +313,27 @@ aside label {
   cursor: grabbing;
   box-shadow: 10px 12px #111;
 }
-.sample {
+.sample, .sample b {
   cursor: grab;
-  touch-action: none;
 }
-.sample {
-  cursor: grab;
-  touch-action: none;
-}
-.sample.dragging {
+.sample.dragging b {
   cursor: grabbing;
+}
+.sample.dragging, .sample b {
+  user-select: none;
+}
+.sample b {
+  touch-action: none;
+}
+.reset-card {
+  position: absolute;
+  top: 26px;
+  right: 18px;
+  font: 14px Arial, sans-serif;
+  text-decoration: underline;
+}
+.reset-card[hidden] {
+  display: none;
 }
 .sample b {
   display: inline-block;
