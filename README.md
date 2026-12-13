@@ -6,7 +6,7 @@ Designing and building a website used to take days. With AI, now it takes second
 
 [Visit the portfolio](https://tpeek.github.io/take-another-peek/) · [Browse the gallery](https://tpeek.github.io/take-another-peek/gallery/)
 
-**5/100 designs live** · [See the roadmap](ROADMAP.md)
+**6/100 designs live** · [See the roadmap](ROADMAP.md)
 
 | Design | Try it |
 | --- | --- |
@@ -15,6 +15,7 @@ Designing and building a website used to take days. With AI, now it takes second
 | [Editorial](https://tpeek.github.io/take-another-peek/?ui=press) | Read the profile as a two-column spread. |
 | [Swiss](https://tpeek.github.io/take-another-peek/?ui=swiss) | Expand the typography-led sections. |
 | [Playground](https://tpeek.github.io/take-another-peek/?ui=lab) | Change the typeface, color, corner radius and theme. |
+| [Seattle](https://tpeek.github.io/take-another-peek/?ui=seattle) | Take a ferry across Elliott Bay. |
 
 ## Contributing
 
