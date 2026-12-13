@@ -1,0 +1,93 @@
+import { $, topics, body } from "../profile.js";
+
+export const name = "Terminal";
+export const rowArt = '<b class="prompt">&gt; <i></i></b>';
+
+export function render() {
+  return `<section class="console"><div id="log" aria-live="polite"></div><form><label>~ % <input aria-label="Command" autocomplete="off" placeholder="Type help"></label></form><div id="keys"></div></section>`;
+}
+
+export function setup({ preview } = {}) {
+  const log = $("#log");
+  let skip = preview || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let finishReply;
+  function skipIntro() {
+    skip = true;
+    finishReply?.();
+  }
+  $(".console").addEventListener("pointerdown", skipIntro, { once: true });
+  $(".console").addEventListener("keydown", skipIntro, { once: true });
+  const commands = ["whoami", ...topics, "help", "clear"];
+  function run(input, compact = false) {
+    const cmd = input.trim().toLowerCase();
+    if (!cmd) return;
+    if (!compact) skipIntro();
+    if (cmd === "clear") return log.replaceChildren();
+    const line = document.createElement("div");
+    const prompt = document.createElement("b");
+    prompt.textContent = "~ % " + input;
+    const reply = document.createElement("div");
+    if (cmd === "whoami")
+      reply.innerHTML = `<h1>Tyler Peek</h1>${body("about", true)}`;
+    else if (topics.includes(cmd)) reply.innerHTML = body(cmd, compact);
+    else
+      reply.textContent =
+        cmd === "rm -rf /"
+          ? "Nice try"
+          : cmd === "help"
+            ? "Commands: " + commands.join(", ")
+            : "Unknown command. Try help.";
+    line.append(prompt, reply);
+    log.append(line);
+    return reply;
+  }
+
+  const intro = ["whoami", "work", "ride"];
+  function next() {
+    if (!log.isConnected) return;
+    if (!intro.length) {
+      log.removeAttribute("aria-busy");
+      return;
+    }
+    const reply = run(intro.shift(), true);
+    if (skip) return next();
+
+    // Reveal text in order while keeping headings and links intact.
+    const walker = document.createTreeWalker(reply, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      parts.push({ node, text: node.data });
+      node.data = "";
+    }
+    let timer;
+    finishReply = () => {
+      clearTimeout(timer);
+      for (const { node, text } of parts) node.data = text;
+      finishReply = undefined;
+      next();
+    };
+    function type() {
+      if (!reply.isConnected) return;
+      const part = parts[0];
+      if (!part) return finishReply();
+      part.node.data = part.text.slice(0, part.node.length + 2);
+      if (part.node.data === part.text) parts.shift();
+      timer = setTimeout(type, parts.length ? 18 : 160);
+    }
+    type();
+  }
+  for (const cmd of commands) {
+    const btn = document.createElement("button");
+    btn.textContent = cmd;
+    btn.onclick = () => run(cmd);
+    $("#keys").append(btn);
+  }
+  log.setAttribute("aria-busy", "true");
+  next();
+  $("form").onsubmit = (e) => {
+    e.preventDefault();
+    run($("input").value);
+    $("input").value = "";
+  };
+}
