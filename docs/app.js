@@ -188,7 +188,19 @@ function setupRide() {
   if (preview || motion.matches) draw(end);
   else play();
 }
+function setFavicon(id) {
+  if (preview) return;
+  const path = ["trail", "terminal", "lab", "press"].includes(id)
+    ? "icons/" + id
+    : "favicon";
+  for (const icon of document.querySelectorAll('link[rel="icon"]')) {
+    const ext = icon.type === "image/svg+xml" ? ".svg" : ".png";
+    icon.href = home + path + ext;
+  }
+}
+
 function render(id) {
+  setFavicon(id);
   current = id;
   if (!preview) {
     try {
@@ -275,6 +287,7 @@ const views = $("#views");
 views.textContent = "Gallery (" + ids.length + ")";
 let galleryView = "list";
 function gallery() {
+  setFavicon("gallery");
   try {
     current = sessionStorage.active;
   } catch {}

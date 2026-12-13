@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Ride</title>
+  <clipPath id="tile"><rect width="32" height="32" rx="6"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="32" height="32" fill="#fcf2d1"/>
+    <circle cx="21" cy="11" r="7" fill="#ffac41"/>
+    <path fill="#48776b" d="M0 20 11 7 27 24H0Z"/>
+    <path fill="#113e38" d="M0 17 12 23 32 12V32H0Z"/>
+  </g>
+</svg>
