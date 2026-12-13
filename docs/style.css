@@ -1261,3 +1261,25 @@ footer {
     height: 28px;
   }
 }
+
+/* The initial HTML remains usable when scripts are unavailable. */
+body:not([class]) :is(#peek, #mix, #pin),
+body[class] .plain-home {
+  display: none;
+}
+.plain-home {
+  font-weight: bold;
+}
+.plain-profile {
+  max-width: 64ch;
+  margin: 3rem auto;
+}
+.plain-profile h2 {
+  margin-top: 1.5em;
+}
+.plain-profile p, .plain-profile li {
+  line-height: 1.55;
+}
+.plain-profile li {
+  margin-block: .75em;
+}
