@@ -1085,3 +1085,168 @@ footer {
 #shuffleQuote:is(:hover, :focus-visible) {
   background: #ffac41;
 }
+
+/* Seattle */
+.seattle, .list [data-theme="seattle"] {
+  background: #fff4da;
+  color: #103e42;
+}
+.seattle header { border: 0; }
+.seattle #mix, .seattle .crossings [aria-pressed="true"] {
+  background: #103e42;
+  color: #fff4da;
+}
+.seattle #peek:is(:hover,:focus-visible) strong { color: #b53918; }
+.seattle main { margin: 0; flex: 1; }
+.seattle footer { border-top: 1px solid; }
+.sound {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#a6d8ca, #ffdfab 62%, #ffbb83);
+}
+.bay { display: block; width: 100%; }
+.greeting {
+  position: absolute;
+  left: 4%;
+  top: 10%;
+  z-index: 1;
+}
+.greeting span {
+  font: italic 2.1vw Georgia, serif;
+}
+.greeting h1 {
+  font: bold 9.2vw/1.06 Georgia, serif;
+  letter-spacing: -.075em;
+  margin-left: -.045em;
+}
+.greeting p {
+  margin: .45em 0 0;
+  font: bold 1.52vw Arial, sans-serif;
+  letter-spacing: -.025em;
+}
+.ferry { transform: translateX(65px); }
+.crossings {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  padding: 14px 0;
+  border-bottom: 1px solid;
+}
+.crossings button {
+  border-radius: 30px;
+  font-size: clamp(15px, 1.3vw, 22px);
+  font-weight: bold;
+}
+.seattle section {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  padding: 3vw 4% 4vw;
+}
+.seattle section h2 {
+  font: bold clamp(30px,3.3vw,70px)/1 Georgia, serif;
+  letter-spacing: -.05em;
+  padding-right: 1em;
+}
+.seattle section div { max-width: 55ch; font-size: clamp(18px,1.55vw,30px); }
+.seattle section p { margin: 0 0 .75em; line-height: 1.48; }
+.seattle section strong { font-size: inherit; letter-spacing: normal; }
+@media (prefers-reduced-motion: no-preference) {
+  .seattle #peek:is(:hover,:focus-visible) strong {
+    animation: bob .9s ease-in-out infinite alternate;
+  }
+  @keyframes bob {
+    from { transform: rotate(-3deg) translateY(2px); }
+    to { transform: rotate(3deg) translateY(-3px); }
+  }
+}
+@media (max-width: 800px) {
+  .seattle .greeting { position: relative; left: 0; text-align: center; padding-top: 6vw; }
+  .seattle .greeting span { font-size: 4.5vw; }
+  .seattle .greeting h1 { font-size: 16vw; }
+  .seattle .greeting p { font-size: 3.65vw; }
+  .seattle .bay { width: 140%; margin-left: -40%; }
+  .seattle .ferry { translate: 310px; scale: .68 1; }
+  .seattle .crossings { justify-content: center; gap: 2px; }
+  .seattle .crossings button { padding: 12px 2.4vw; font-size: 14px; }
+  .seattle section { display: block; padding: 25px 0; }
+  .seattle section h2 { margin-bottom: 16px; }
+}
+
+.seattle .bay-motion { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .seattle .bay-motion:not([hidden]) {
+    display: grid;
+    place-content: center;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: #fff4da;
+    background: #103e42;
+    border-radius: 50% 0 0;
+    outline-offset: -4px;
+  }
+  .bay-motion::before {
+    box-sizing: content-box;
+    content: "";
+    width: 4px;
+    height: 12px;
+    border-inline: 3px solid;
+  }
+  .paused .bay-motion::before {
+    width: 0;
+    height: 0;
+    border: 7px solid transparent;
+    border-left: 11px solid;
+    margin-left: 9px;
+  }
+  .sound:has(.bay-motion:not([hidden])) {
+    & .swell { animation: tide 7s ease-in-out infinite alternate; }
+    & .swell + .swell { animation-duration: 9s; animation-direction: alternate-reverse; }
+    & .spokes {
+      transform-origin: 1012px 267px;
+      animation: great-wheel 180s linear infinite;
+    }
+    & .pane { animation-name: lights-out; animation-duration: 53s; animation-iteration-count: infinite; }
+    & .gulls { animation: glide 36s linear infinite; }
+    & .gulls path {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: wingbeat 4s ease-in-out infinite;
+    }
+    & .gulls path + path { animation-delay: -1.2s; }
+    &.paused .bay * { animation-play-state: paused; }
+  }
+}
+@keyframes tide {
+  from { transform: translateX(-13px); }
+  to { transform: translateX(13px); }
+}
+@keyframes great-wheel { to { transform: rotate(360deg); } }
+@keyframes lights-out {
+  0%, 64%, 87%, 100% { opacity: 0; }
+  65%, 86% { opacity: 1; }
+}
+@keyframes glide {
+  0%, 100% { transform: translate(0, 0); opacity: 1; }
+  18% { transform: translate(186px, -28px); }
+  36% { transform: translate(372px, 5px); }
+  54% { transform: translate(558px, -19px); opacity: 1; }
+  69% { transform: translate(713px, 0); opacity: 0; }
+  90% { transform: translate(-103px, -25px); opacity: 0; }
+}
+@keyframes wingbeat {
+  0%, 20%, 40%, 100% { transform: scaleY(1); }
+  10%, 30% { transform: scaleY(.4); }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .seattle .bay-motion:not([hidden]) {
+    top: 35vw;
+    right: 1%;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+  }
+}

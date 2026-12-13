@@ -46,7 +46,6 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - **Scales.** Build a reptile-inspired layout from overlapping scales.
 - **Mini-games.** Hide Snake, tic-tac-toe, doom and other games in a design.
 - **Ask Tyler.** Prototype a chat interface using the shared portfolio content. Try preset questions first, then evaluate whether an AI model adds enough value to justify its cost, latency and privacy tradeoffs- maybe a tiny in browser model would work?
-- **Seattle theme**
 - **Alaska theme**
 - **Board games theme**
 - **Vegetarian theme**
