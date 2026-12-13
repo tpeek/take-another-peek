@@ -41,3 +41,15 @@ Run `node --env-file=.env.local scripts/traffic.mjs` with Node 22 or later.
 The script checks the last complete UTC hour and the 24 hours ending at
 that boundary. It prints counts and flags 50 hourly or 1,000 daily visitors.
 Scheduling and notifications are separate from the site.
+
+## Browser regression checks
+
+With the local server running on port 8000, run
+`node scripts/browser-check.cjs chromium` from a checkout with Playwright
+and its Chromium build available. Substitute `firefox` or `webkit` for
+the other Playwright engines, or `chrome` or `edge` for installed browsers.
+Set `PREVIEW_URL` to a different local base URL with a trailing slash if needed.
+
+The check covers history, Playground movement and reset, touch scrolling
+styles, Ride motion preferences and gallery previews. A design's `setup`
+can return a cleanup function to detach listeners and observers on navigation.

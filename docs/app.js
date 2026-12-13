@@ -16,7 +16,7 @@ const entries = {
 };
 const $ = (s) => document.querySelector(s),
   ids = Object.keys(entries);
-let current;
+let current, cleanup;
 function shuffle() {
   let deck = [];
   try {
@@ -64,7 +64,7 @@ function render(id) {
   const design = entries[id];
   $("main").innerHTML = design.render();
   $("#edition").textContent = design.name + " UI";
-  design.setup?.({ preview });
+  cleanup = design.setup?.({ preview });
 }
 const preview = new URLSearchParams(location.search).has("preview");
 const title = "Tyler Peek — Take Another Peek";
@@ -138,7 +138,7 @@ pinButton.onclick = () => {
       sessionStorage.last = current;
     } catch {}
   } else url.searchParams.set("ui", current);
-  history.replaceState(null, "", url);
+  history.replaceState({ design: current }, "", url);
   showPin(!pinned);
 };
 const dieFaces = ["4", "08", "048", "0268", "02468", "023568"];
@@ -163,7 +163,9 @@ function rollDie() {
   );
   $("#mix svg path").setAttribute("d", pips.join(""));
 }
-function load() {
+function load(restored) {
+  cleanup?.();
+  cleanup = undefined;
   rollDie();
   pinButton.hidden = preview || isGallery();
   views.removeAttribute("aria-current");
@@ -171,7 +173,10 @@ function load() {
   document.title = title;
   const pin = new URLSearchParams(location.search).get("ui");
   showPin(ids.includes(pin));
-  render(ids.includes(pin) ? pin : shuffle());
+  // Restore Back/Forward without consuming a shuffle. Reload still draws anew.
+  const id = ids.includes(pin) ? pin : restored;
+  render(ids.includes(id) ? id : shuffle());
+  if (!preview) history.replaceState({ design: current }, "");
 }
 document.addEventListener("click", (e) => {
   const link = e.target.closest("#views,#designs a");
@@ -183,7 +188,7 @@ document.addEventListener("click", (e) => {
   $("main").focus();
   scrollTo(0, 0);
 });
-window.onpopstate = load;
+window.onpopstate = (event) => load(event.state?.design);
 window.onpageshow = (e) => {
   if (e.persisted && document.body.classList.contains("gallery")) gallery();
 };
