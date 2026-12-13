@@ -1,4 +1,4 @@
-import { draw, routes } from "./core.mjs";
+import { analyticsPath, draw, goatCounterSite, routes } from "./core.mjs";
 import * as ride from "./designs/ride.js";
 import * as terminal from "./designs/terminal.js";
 import * as editorial from "./designs/editorial.js";
@@ -199,3 +199,13 @@ load();
 
 $("#mix").onclick = shuffleDesign;
 $("#peek").onclick = shuffleDesign;
+
+// Run once per document, outside load() so shuffles and navigation don't count.
+const entry = analyticsPath(new URL(location.href), window !== window.top, isGallery());
+if (goatCounterSite && entry && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1") {
+  const pixel = new Image();
+  pixel.fetchPriority = "low";
+  pixel.referrerPolicy = "no-referrer";
+  const params = new URLSearchParams({ p: entry, rnd: String(Math.random()) });
+  pixel.src = `https://${goatCounterSite}.goatcounter.com/count?${params}`;
+}
