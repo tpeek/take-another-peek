@@ -193,9 +193,15 @@ function setFavicon(id) {
   const path = ["trail", "terminal", "lab", "press"].includes(id)
     ? "icons/" + id
     : "favicon";
-  for (const icon of document.querySelectorAll('link[rel="icon"]')) {
-    const ext = icon.type === "image/svg+xml" ? ".svg" : ".png";
-    icon.href = home + path + ext;
+  // Replace the whole link so browsers re-evaluate it on in-page shuffles.
+  for (const rel of ["icon", "apple-touch-icon"]) {
+    const link = document.createElement("link");
+    link.rel = rel;
+    link.type = "image/png";
+    link.href = home + (rel === "icon" ? path + ".png?v=2" :
+      path === "favicon" ? "apple-touch-icon.png" : path + "-touch.png");
+    document.head.querySelector(`link[rel="${rel}"]`)?.remove();
+    document.head.append(link);
   }
 }
 
