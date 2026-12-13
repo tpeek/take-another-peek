@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { draw, routes } from "../docs/core.mjs";
+import { analyticsPath, draw, routes } from "../docs/core.mjs";
 const ids = ["trail", "terminal", "press", "swiss", "lab"];
 test("Every design appears once per round, including across reloads", () => {
   let current,
@@ -38,3 +38,20 @@ for (const base of ["/", "/take-another-peek/"]) {
     assert.equal(isGallery(), false);
   });
 }
+
+test("Analytics excludes preview frames, local development and unrelated hosts", () => {
+  for (const address of [
+    "https://tylerpeek.com/?ui=seattle&preview",
+    "http://127.0.0.1:8475/",
+    "https://tylerpeek.com.example.org/",
+  ]) {
+    assert.equal(analyticsPath(new URL(address), false, false), null);
+  }
+  assert.equal(analyticsPath(new URL("https://tylerpeek.com/"), true, false), null);
+});
+
+test("Analytics reports only the entry page", () => {
+  const url = new URL("https://tylerpeek.com/?ui=terminal&private=value#fragment");
+  assert.equal(analyticsPath(url, false, false), "/");
+  assert.equal(analyticsPath(new URL("https://www.tylerpeek.com/gallery/"), false, true), "/gallery/");
+});

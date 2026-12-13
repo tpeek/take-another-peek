@@ -24,3 +24,20 @@ Open [the portfolio](http://127.0.0.1:8000/) or [the gallery](http://127.0.0.1:8
 ## Hosting
 
 GitHub Pages serves the `docs/` folder on `main`. Both HTML entry points use relative asset paths so the site can run under a project path or on a custom domain.
+
+## Traffic
+
+Set `goatCounterSite` in `docs/core.mjs` to the public account name from
+`https://ACCOUNT.goatcounter.com`. An empty name disables counting.
+Each top-level production page load sends one low-priority image request.
+Shuffles, in-page navigation, previews, local development, Global Privacy
+Control and Do Not Track are excluded. Only the entry path and a random
+cache buster are sent as parameters. The browser omits the referrer.
+
+For local spike checks, create a GoatCounter API token with read access
+to statistics only. Store it as `GOATCOUNTER_TOKEN=...` in the ignored
+`.env.local` at the repository root. Keep secrets out of `docs/`.
+Run `node --env-file=.env.local scripts/traffic.mjs` with Node 22 or later.
+The script checks the last complete UTC hour and the 24 hours ending at
+that boundary. It prints counts and flags 50 hourly or 1,000 daily visitors.
+Scheduling and notifications are separate from the site.
