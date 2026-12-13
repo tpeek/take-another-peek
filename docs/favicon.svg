@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Tyler Peek</title>
+  <rect width="32" height="32" rx="6" fill="#ffdae6"/>
+  <path fill="#151414" d="M3 4h17v5h-6v19H8V9H3z"/>
+  <path fill="#e83508" fill-rule="evenodd" d="M16 11h7a6 6 0 0 1 0 12h-2v5h-5z M21 15v4h2a2 2 0 0 0 0-4z"/>
+</svg>
