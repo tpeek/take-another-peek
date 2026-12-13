@@ -8,7 +8,8 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - [ ] Add a favicon, social sharing previews and a link back to the source from every design.
 - [ ] Expand the shared content with more about building UI libraries, leading a team and cycling across 48 states.
 - [ ] Build and publish more projects. Give each one a short write-up with a demo, source link and a decision worth explaining.
-- [ ] Run accessibility scans and collect test coverage on pull requests. Publish the initial results so contributors can see where help is needed.
+- [x] Add an accessibility workflow for pull requests and record the [initial audit](ACCESSIBILITY.md).
+- [ ] Collect test coverage on pull requests and publish the initial results so contributors can see where help is needed.
 
 ## Planned
 

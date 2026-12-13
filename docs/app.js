@@ -62,6 +62,7 @@ function render(id) {
   }
   document.body.className = id;
   const design = entries[id];
+  $("main").setAttribute("aria-label", design.name + " design");
   $("main").innerHTML = design.render();
   $("#edition").textContent = design.name + " UI";
   cleanup = design.setup?.({ preview });
@@ -77,6 +78,7 @@ function gallery() {
     current = sessionStorage.active;
   } catch {}
   document.body.className = "gallery";
+  $("main").setAttribute("aria-label", "Design gallery");
   document.title = "Design Gallery — Take Another Peek";
   views.setAttribute("aria-current", "page");
   $("#edition").textContent = "Tyler Peek";
@@ -188,7 +190,16 @@ document.addEventListener("click", (e) => {
   $("main").focus();
   scrollTo(0, 0);
 });
-window.onpopstate = (event) => load(event.state?.design);
+// Skip without creating a fragment history entry that would reload the design.
+$(".skip").onclick = (event) => {
+  event.preventDefault();
+  $("main").focus();
+  $("main").scrollIntoView();
+};
+window.onpopstate = (event) => {
+  load(event.state?.design);
+  $("main").focus({ preventScroll: true });
+};
 window.onpageshow = (e) => {
   if (e.persisted && document.body.classList.contains("gallery")) gallery();
 };

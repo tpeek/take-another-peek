@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import axe from "axe-core";
+import { chromium } from "playwright";
+
+const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+const base = "http://127.0.0.1/";
+const browser = await chromium.launch();
+const results = [];
+const errors = [];
+await mkdir("reports", { recursive: true });
+
+async function audit(width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 860 },
+    reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(8000);
+  page.on("pageerror", error => errors.push(error.message));
+  // Serve only the local checkout. No public site or analytics calls.
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== base.slice(0, -1)) return route.abort();
+    const path = url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : "");
+    return route.fulfill({ path: fileURLToPath(new URL("../docs/" + path, import.meta.url)) });
+  });
+  async function scan(state) {
+    if (await page.getByRole("heading", { level: 1 }).count() !== 1)
+      errors.push(state + " should have one primary heading");
+    const result = await page.evaluate(async tags => {
+      const { violations, incomplete, passes } = await window.axe.run(document, {
+        runOnly: { type: "tag", values: tags },
+        // Gallery thumbnails are inert. Each design is scanned as a full page.
+        iframes: false,
+        resultTypes: ["violations", "incomplete"],
+      });
+      return {
+        violations, incomplete, passes: passes.length,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    }, tags);
+    assert(result.passes > 0, "No rules ran");
+    results.push({ state, width, ...result });
+  }
+  async function checkFocus(name) {
+    // Follow the real tab sequence without activating outbound links.
+    const count = await page.locator("a[href], button, input, select, summary, [tabindex='0']").count();
+    for (let i = 0; i <= count; i++) {
+      await page.keyboard.press("Tab");
+      const issue = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (el === document.body) return "end";
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth ||
+            (style.outlineStyle === "none" && style.boxShadow === "none"))
+          return el.id || el.outerHTML.slice(0, 80);
+      });
+      if (issue === "end") return;
+      if (issue) errors.push(name + " check keyboard focus on " + issue);
+    }
+    errors.push(name + " keyboard focus did not leave the page");
+  }
+  async function spacing(state) {
+    const style = await page.addStyleTag({ content: `
+      * { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important }
+      p { margin-bottom: 2em !important }
+    ` });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (overflow > 0) errors.push(state + " overflows with custom text spacing at " + width);
+    await style.evaluate(el => el.remove());
+  }
+  async function open(path) {
+    await page.goto(base + path);
+    await page.addScriptTag({ content: axe.source });
+  }
+  // Exercise the original HTML while leaving axe available for the audit.
+  await page.route("**/app.js*", route => route.fulfill({ contentType: "text/javascript", body: "" }));
+  for (const path of ["", "gallery/"]) {
+    await open(path);
+    assert(await page.locator(".plain-profile").isVisible());
+    await scan(path ? "Static gallery" : "Static profile");
+  }
+  await page.unroute("**/app.js*");
+  await open("gallery/");
+  const ids = await page.locator("#designs a").evaluateAll(links =>
+    links.map(a => a.dataset.theme));
+  assert(ids.length && ids.every(Boolean), "Gallery did not load");
+  await scan("Gallery list");
+  await spacing("Gallery list");
+  await page.locator('[data-view="grid"]').press("Enter");
+  assert.equal(await page.locator(".grid iframe").count(), ids.length);
+  await scan("Gallery grid");
+  for (const id of ids) {
+    await open("?ui=" + id);
+    assert.equal(await page.getAttribute("body", "class"), id);
+    const name = await page.innerText("#edition");
+    await scan(name);
+    await spacing(name);
+    await page.keyboard.press("Tab");
+    assert(await page.locator(".skip:focus-visible").count(), name + " skip link");
+    await page.keyboard.press("Enter");
+    assert(await page.locator("main:focus").count(), name + " skip destination");
+    await checkFocus(name);
+    if (id === "trail") {
+      assert(await page.getByRole("slider", { name: /Trip progress/ }).count());
+      await page.locator(".trip input").press("ArrowLeft");
+      await page.locator("#shuffleQuote").press("Enter");
+      await scan("Ride scrubbed");
+    } else if (id === "terminal") {
+      await page.locator("#keys button").last().press("Enter");
+      await scan("Terminal cleared");
+      await page.fill(".console input", "help");
+      await page.keyboard.press("Enter");
+      await scan("Terminal help");
+    } else if (id === "swiss") {
+      for (const summary of await page.locator("summary").all()) await summary.press("Enter");
+      await scan("Swiss expanded");
+    } else if (id === "lab") {
+      assert.equal(await page.locator(".bench > :first-child").evaluate(el => el.classList.contains("sample")), width <= 740);
+      await page.locator("input[type=checkbox]").press("Space");
+      await page.selectOption("#topic", "ride");
+      await page.getByRole("button", { name: "Move left" }).click();
+      assert(await page.locator(".reset-card").isVisible());
+      await page.locator(".reset-card").press("Enter");
+      await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
+      await scan("Playground dark and moved");
+    } else if (id === "seattle") {
+      assert.equal(await page.locator(".bay").evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await scan("Seattle moving");
+      await page.locator(".bay-motion").press("Enter");
+      assert(await page.locator(".bay").evaluate(el =>
+        el.getAnimations({ subtree: true }).every(animation => animation.playState === "paused")));
+      await page.locator(".crossings button").nth(4).press("Enter");
+      await scan("Seattle paused with bike trip");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+  }
+  await page.locator("#views").press("Enter");
+  assert(await page.locator("main:focus").count());
+  await page.locator("#mix").press("Enter");
+  assert(await page.locator("main:focus").count());
+  await page.close();
+}
+
+try {
+  for (const width of [1280, 320]) await audit(width);
+} finally {
+  await browser.close();
+}
+const lines = [
+  "# Accessibility results",
+  "", `axe-core ${axe.version} · Chromium ${browser.version()} · WCAG 2.2 A and AA rules`, "",
+  "| State | Width | Violations | Manual review | Horizontal overflow |",
+  "| --- | ---: | ---: | ---: | ---: |",
+];
+const details = [];
+for (const { state, width, violations, incomplete, overflow } of results) {
+  lines.push(`| ${state} | ${width} | ${violations.length} | ${incomplete.length} | ${Math.max(0, overflow)} px |`);
+  if (overflow > 0) errors.push(`${state} (${width}px) overflows by ${overflow}px`);
+  for (const rule of [...violations, ...incomplete]) {
+    const review = incomplete.includes(rule);
+    const label = `${state} (${width}px) — ${rule.id}`;
+    if (!review) errors.push(label);
+    details.push(`- ${review ? "Review" : "Failure"} · ${label} · [${rule.help}](${rule.helpUrl}) · ${rule.nodes.map(n => "\x60" + n.target.join(" ") + "\x60").join(", ")}`);
+  }
+}
+lines.push("", "Counts are rule results per state. Review incomplete checks manually. A clean scan does not establish conformance.", "", ...details, "", ...errors);
+await writeFile("reports/accessibility.json", JSON.stringify({ results, errors }, null, 2));
+await writeFile("reports/accessibility.md", lines.join("\n") + "\n");
+console.log(`${results.length} scans, ${errors.length} failures. See reports/accessibility.md`);
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exitCode = 1;
+}
