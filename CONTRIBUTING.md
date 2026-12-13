@@ -53,3 +53,16 @@ Set `PREVIEW_URL` to a different local base URL with a trailing slash if needed.
 The check covers history, Playground movement and reset, touch scrolling
 styles, Ride motion preferences and gallery previews. A design's `setup`
 can return a cleanup function to detach listeners and observers on navigation.
+
+## Security checks
+
+The Security workflow runs CodeQL on JavaScript and GitHub Actions for
+pull requests into main, pushes to main and every Monday at 09:17 UTC.
+To rescan on demand, open Actions → Security → Run workflow.
+
+Review new alerts in the pull request and repository-wide findings under
+Security → Code scanning. These scans run independently of Pages deployment.
+A completed scan can still report alerts. Check the findings before merging.
+
+Pin actions to full commit hashes and include the version in a comment.
+Dependabot checks those references weekly and proposes updates for review.
