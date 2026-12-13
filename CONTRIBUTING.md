@@ -12,9 +12,9 @@ Open [the portfolio](http://127.0.0.1:8000/) or [the gallery](http://127.0.0.1:8
 
 ## Add a design
 
-1. In [app.js](docs/app.js), add an entry to `entries` with a stable key, display name and template function. Reuse the shared profile copy. The key becomes the pinned URL parameter and the body class.
-2. Scope styles to that class in [style.css](docs/style.css). Add a matching list row using the design's `data-theme` and an optional illustration in `rowArt`.
-3. Initialize interactions in `render`. Stop animations when the design leaves the page, respect reduced motion and keep gallery previews static.
+1. Create a module in [designs](docs/designs) exporting `name`, `render()` and optional `rowArt` for the gallery. Reuse the shared copy through [profile.js](docs/profile.js).
+2. Import the module in [app.js](docs/app.js) and register it in `entries`. The key becomes the pinned URL parameter and body class. Scope styles to that class in [style.css](docs/style.css) and use `data-theme` for the gallery row.
+3. Initialize interactions in the module’s optional `setup({ preview })` function after rendering. Stop animations when the design leaves the page, respect reduced motion and keep gallery previews static.
 4. Check the design with a keyboard and at phone widths. Test a pinned refresh, Shuffle and both gallery views. Update the design count and table in the [README](README.md) and the descriptions in [index.html](docs/index.html) and [gallery/index.html](docs/gallery/index.html).
 
 ## How it works
