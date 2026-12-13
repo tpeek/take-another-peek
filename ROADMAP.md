@@ -18,6 +18,12 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - [ ] **Test coverage.** Target 100% of statements, branches, functions and lines in the site's JavaScript. Test observable behavior such as pinning, shuffling, navigation, unavailable storage and each design's controls. Add screenshot comparisons at phone and desktop sizes.
 - [ ] **Browser compatibility.** Test Chrome, Firefox, Safari and Edge on desktop and mobile. Document the oldest versions tested. Give very old browsers and visitors without JavaScript a readable HTML profile with working project and contact links. Add richer interactions where supported.
 
+### Languages and translation
+
+- [ ] Add a keyboard-accessible language picker to every design and the gallery. Show language names in their own language and remember the selection across shuffles and visits.
+- [ ] Move shared copy, design-specific text and accessibility labels into translation files. Fall back to English for missing strings and format numbers, dates and units for the selected locale.
+- [ ] Set the page language and text direction. Test longer translations and right-to-left layouts at phone and desktop sizes, then review translations with fluent speakers.
+
 ### Growing the collection
 
 - [ ] Split designs into independent modules. Load the active design first and preload the next one so Shuffle stays fast.
