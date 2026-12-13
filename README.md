@@ -2,7 +2,7 @@
 
 What happens if a portfolio changes its interface every time you refresh?
 
-I build UI libraries at IQVIA. In this project, the content stays the same while the layout, typography and interactions change. Click the title to shuffle, pin a favorite to keep it on reload, or open the gallery to compare designs.
+Designing and building a website used to take days. With AI, now it takes seconds. Why decide on a single portfolio website when you can have dozens? In this project, the content stays pretty much the same while the layout, typography and interactions change. Click the title to shuffle, pin one to keep it on reload, or open the gallery to compare designs.
 
 | Design | Try it | URL parameter |
 | --- | --- | --- |
@@ -37,4 +37,4 @@ GitHub Pages serves the `docs/` folder on `main`. Both HTML entry points use rel
 
 ## License
 
-The source code and UI implementation are available under the [MIT License](LICENSE). Tyler Peek's personal profile copy and TP monogram are excluded from that license. Please replace them when adapting the portfolio.
+The source code and UI implementation are available under the [MIT License](LICENSE). Tyler Peek's personal profile copy are excluded from that license. Please replace them when adapting the portfolio.
