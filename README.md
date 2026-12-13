@@ -6,6 +6,8 @@ Designing and building a website used to take days. With AI, now it takes second
 
 [Visit the portfolio](https://tpeek.github.io/take-another-peek/) · [Browse the gallery](https://tpeek.github.io/take-another-peek/gallery/)
 
+**5/100 designs live** · [See the roadmap](ROADMAP.md)
+
 | Design | Try it |
 | --- | --- |
 | [Ride](https://tpeek.github.io/take-another-peek/?ui=trail) | Scrub through a 7,400-mile bike ride. |
