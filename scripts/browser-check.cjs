@@ -149,6 +149,10 @@ async function check(name) {
     assert(await page.locator(".ak-smoke").isVisible());
     const summerScene = page.locator(".ak-plane, .ak-family, .ak-head");
     assert.equal(await summerScene.filter({ visible: true }).count(), 3);
+    const cub = page.locator(".ak-cub");
+    assert.deepEqual(await cub.evaluate(el =>
+      el.getAnimations({ subtree: true }).map(a => a.animationName).sort()),
+      ["ak-step", "ak-step", "ak-turn"]);
     const summer = await states();
     assert(summer.length >= 3 && summer.every(state => state === "paused"));
     await page.getByRole("button", { name: "Play scenery" }).press("Space");

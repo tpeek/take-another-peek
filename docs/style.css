@@ -1622,10 +1622,12 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 /* Keep the sun circular while the landscape stretches to fit the header. */
 .ak-plane {
   --start: -45px;
-  --climb: 405px;
-  --exit: 124px;
+  --altitude: 89px;
   transform: translate(680px, 142px) rotate(-8deg);
   filter: drop-shadow(0 0 1.5px #ffdfaa);
+}
+@media (min-width: 801px) and (max-width: 1120px) {
+  .ak-plane { --altitude: 112px; }
 }
 @media (min-width: 801px) {
   .ak-postcard:has(label:last-child :checked) .ak-trees {
@@ -1684,7 +1686,7 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   .ak-scene { inset: auto 0 0 auto; width: 150%; height: 61vw; }
   /* Keep the bank connected to the left edge of the cropped mobile scene. */
   .ak-bank { transform: translate(284px, 9px); }
-  .ak-plane { --start: 355px; --climb: 645px; --exit: 230px; }
+  .ak-plane { --start: 355px; --altitude: 122px; }
   .ak-title { padding: 24px 5vw 60vw; }
   .ak-title label { font-size: 13px; padding-inline: 9px; }
   .alaska h1 { font-size: 15vw; }
@@ -1710,11 +1712,13 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
     & .ak-ripples { animation: tide 10s ease-in-out infinite alternate; }
     & .ak-sun { animation: ak-glow 6s ease-in-out infinite alternate; }
     & .ak-plane { animation: ak-flight 32s linear infinite; }
-    & .ak-moose { animation: ak-visit 36s linear infinite; }
+    & .ak-moose { --visit: 56s; animation: ak-visit var(--visit) linear infinite; }
     & .ak-leg { transform: skewX(calc(var(--direction, 1) * 15deg * sin(var(--ak-phase)))); }
-    & .ak-head { animation: ak-drink 36s ease-in-out infinite; }
-    & .ak-family { animation: ak-walk 19s linear -6s infinite; }
-    & .ak-stride { animation: ak-step .55s ease-in-out infinite alternate; }
+    & .ak-head { animation: ak-drink var(--visit) ease-in-out infinite; }
+    & .ak-family { animation: ak-walk 32s linear -5s infinite; }
+    & :is(.ak-adult, .ak-cub) { animation: ak-turn 32s steps(1) -5s infinite; }
+    & .ak-cub { --step: .34s; }
+    & .ak-stride { animation: ak-step var(--step, .55s) ease-in-out infinite alternate; }
     & .ak-back { animation-direction: alternate-reverse; }
     &.paused .ak-scene * { animation-play-state: paused; }
   }
@@ -1728,9 +1732,8 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   to { box-shadow: 0 0 3vw 1vw #fff5bfaa; }
 }
 @keyframes ak-flight {
-  from { transform: translate(var(--start), 354px) rotate(-2deg); }
-  35% { transform: translate(var(--climb), 332px) rotate(-9deg); }
-  to { transform: translate(1245px, var(--exit)) rotate(-7deg); }
+  from { transform: translate(var(--start), var(--altitude)); }
+  to { transform: translate(1245px, calc(var(--altitude) + 26px)) rotate(2deg); }
 }
 /* Drive each stride from distance traveled so the feet stop at the water. */
 @property --ak-phase {
@@ -1748,13 +1751,17 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 }
 @keyframes ak-drink {
   0%, 33%, 61%, 100% { transform: rotate(0); }
-  42%, 53% { transform: rotate(-56deg) scaleX(1.4); }
-  48% { transform: rotate(-52deg) scaleX(1.37); }
+  38%, 47%, 56% { transform: rotate(-56deg) scaleX(1.4); }
+  43%, 52% { transform: rotate(-52deg) scaleX(1.37); }
 }
 @keyframes ak-walk {
-  0% { transform: translateX(-46px); opacity: 0; }
-  12%, 88% { opacity: 1; }
-  100% { transform: translateX(74px); opacity: 0; }
+  0%, 100% { transform: translateX(-46px); }
+  50% { transform: translateX(74px); }
+}
+/* Turn each animal in place, keeping all four feet on the bank. */
+@keyframes ak-turn {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
 }
 @keyframes ak-step {
   from { transform: skewX(-16deg); }
