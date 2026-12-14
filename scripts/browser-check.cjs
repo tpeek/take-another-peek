@@ -15,6 +15,11 @@ const engines = {
 };
 
 async function check(name) {
+  const coverage = process.argv.includes("--coverage");
+  if (coverage) {
+    assert.equal(name, "chromium");
+    assert(process.env.NODE_V8_COVERAGE, "Use npm run coverage:combined");
+  }
   const [engine, options] = engines[name];
   const browser = await engine.launch(options);
   try {
@@ -25,6 +30,17 @@ async function check(name) {
     });
     await page.route("**/*", route =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    // V8 loses the previous document's counters on full navigation.
+    const entries = [];
+    async function navigate(target) {
+      if (coverage) {
+        if (page.url() !== "about:blank")
+          entries.push(...await page.coverage.stopJSCoverage());
+        await page.coverage.startJSCoverage({ resetOnNavigation: false });
+      }
+      if (target) await page.goto(target);
+      else await page.reload();
+    }
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.setDefaultTimeout(10000);
@@ -34,7 +50,7 @@ async function check(name) {
       Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     });
     const design = () => page.getAttribute("body", "class");
-    await page.goto(base);
+    await navigate(base);
     const original = await design();
     await page.click("#views");
     await page.goBack();
@@ -42,10 +58,10 @@ async function check(name) {
     await page.goForward();
     assert.equal(await design(), "gallery");
     await page.goBack();
-    await page.reload();
+    await navigate();
     assert.notEqual(await design(), original);
 
-    await page.goto(base + "?ui=lab");
+    await navigate(base + "?ui=lab");
     await page.locator(".skip").press("Enter");
     assert(await page.locator("main:focus").count());
     await page.locator("#mix").press("Enter");
@@ -55,11 +71,11 @@ async function check(name) {
     assert.equal(new URL(page.url()).search, "");
     await page.locator("#pin").press("Space");
     assert.equal(new URL(page.url()).searchParams.get("ui"), shuffled);
-    await page.reload();
+    await navigate();
     assert.equal(await design(), shuffled);
     assert.equal(await page.getAttribute("#pin", "aria-pressed"), "true");
 
-    await page.goto(base + "?ui=lab");
+    await navigate(base + "?ui=lab");
     await page.click("#pin");
     await page.click("#views");
     await page.goBack();
@@ -99,7 +115,7 @@ async function check(name) {
     await reset.click();
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(base + "?ui=trail");
+    await navigate(base + "?ui=trail");
     await page.waitForFunction(() => document.querySelector(".trip input").valueAsNumber > 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.getByRole("button", { name: "Resume ride", exact: true }).waitFor();
@@ -110,14 +126,14 @@ async function check(name) {
     await page.click("#playRide");
     assert.equal(await page.getAttribute("#playRide", "aria-label"), "Pause ride");
 
-    await page.goto(base + "?ui=running");
+    await navigate(base + "?ui=running");
     await page.getByRole("region", { name: "Step history" }).waitFor();
     await page.getByRole("button", { name: "Play runner" }).press("Enter");
     await page.getByRole("button", { name: "Pause runner" }).press("Space");
     await page.getByRole("button", { name: "Play runner" }).waitFor();
 
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto(base + "?ui=seattle");
+    await navigate(base + "?ui=seattle");
     await page.getByRole("button", { name: "Pause scenery" }).press("Enter");
     await page.getByRole("button", { name: "Play scenery" }).press("Space");
     await page.getByRole("button", { name: "Pause scenery" }).waitFor();
@@ -146,6 +162,10 @@ async function check(name) {
     assert.equal(await design(), "gallery");
     await require("./theme-checks.cjs")(page);
     assert.deepEqual(errors, []);
+    if (coverage) {
+      entries.push(...await page.coverage.stopJSCoverage());
+      require("./chromium-coverage.cjs")(entries, base);
+    }
     console.log(name, browser.version(), "passed");
   } finally {
     await browser.close();

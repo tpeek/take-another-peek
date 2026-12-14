@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   tests:
-    name: Node tests and site coverage
+    name: Node tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,31 +21,7 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - run: npm run coverage
-      - name: Summarize site coverage
-        if: always()
-        run: |
-          if [ -f reports/coverage/coverage-summary.json ]; then
-            echo '## Site JavaScript coverage from Node tests'
-            echo '| Metric | Covered | Total | Coverage |'
-            echo '| --- | ---: | ---: | ---: |'
-            jq -r '.total | {lines, statements, functions, branches} | to_entries[] |
-              "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' reports/coverage/coverage-summary.json
-            echo
-            echo 'Unloaded modules count as uncovered. V8 estimates their function and branch counts.'
-          else
-            echo 'Coverage report missing. Check the test log.'
-            exit 1
-          fi >> "$GITHUB_STEP_SUMMARY"
-      - name: Save per-file coverage
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: site-coverage
-          path: |
-            reports/coverage/
-            !reports/coverage/tmp/
-          retention-days: 30
+      - run: npm test
 
   browser:
     name: Browser interactions (${{ matrix.engine }})
@@ -71,4 +47,33 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:8475/ >/dev/null
-          npm run browser -- ${{ matrix.engine }}
+          if [ "${{ matrix.engine }}" = chromium ]; then
+            npm run coverage:combined
+          else
+            npm run browser -- ${{ matrix.engine }}
+          fi
+      - name: Summarize site coverage
+        if: matrix.engine == 'chromium' && success()
+        run: |
+          if [ -f reports/coverage/coverage-summary.json ]; then
+            echo '## Site JavaScript coverage from Node and Chromium'
+            echo '| Metric | Covered | Total | Coverage |'
+            echo '| --- | ---: | ---: | ---: |'
+            jq -r '.total | {lines, statements, functions, branches} | to_entries[] |
+              "| \(.key) | \(.value.covered) | \(.value.total) | \(.value.pct)% |"' reports/coverage/coverage-summary.json
+            echo
+            echo 'Unloaded modules count as uncovered. V8 estimates their function and branch counts.'
+          else
+            echo 'Coverage report missing. Check the test log.'
+            exit 1
+          fi >> "$GITHUB_STEP_SUMMARY"
+      - name: Save per-file coverage
+        if: matrix.engine == 'chromium' && success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-coverage
+          path: |
+            reports/coverage/
+            !reports/coverage/tmp/
+          if-no-files-found: error
+          retention-days: 30
