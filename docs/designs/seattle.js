@@ -86,7 +86,7 @@ export function render() {
     <div class="greeting"><span>Greetings from Seattle, WA</span>${nameTag}
     <p>Software engineer &amp; engineering leader</p></div>
     ${bay()}
-    <button class="bay-motion" hidden aria-label="Pause scenery"></button>
+    <button class="bay-motion scene-motion" hidden aria-label="Pause scenery"></button>
   </div>
   <div class="crossings" role="group" aria-label="Profile sections">
     ${topics.map((id,i)=>`<button aria-pressed="${i===0}">${labels[i]}</button>`).join("")}

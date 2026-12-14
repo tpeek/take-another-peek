@@ -7,7 +7,7 @@ export const rowArt = `<svg viewBox="0 0 80 40">${stripes}</svg>`;
 
 const track = `<div class="run-scene">
   <canvas width="128" height="84" aria-hidden="true"></canvas>
-  <button type="button" hidden></button>
+  <button class="scene-motion" type="button" hidden></button>
 </div>`;
 
 function pocketRacer(preview) {
@@ -161,7 +161,8 @@ function pocketRacer(preview) {
     clearInterval(timer);
     timer = active ? setInterval(() => draw(++tick), 110) : null;
     control.hidden = false;
-    control.textContent = active ? "Pause" : "Play";
+    control.classList.toggle("paused", !active);
+    control.setAttribute("aria-label", active ? "Pause runner" : "Play runner");
   }
   const reset = () => play(!motion.matches);
   reset();
