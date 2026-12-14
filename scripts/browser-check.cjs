@@ -28,6 +28,11 @@ async function check(name) {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     page.setDefaultTimeout(10000);
+    // Repeat the same shuffle and control choices on every run.
+    await page.addInitScript(() => {
+      let seed = 42;
+      Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    });
     const design = () => page.getAttribute("body", "class");
     await page.goto(base);
     const original = await design();
@@ -139,6 +144,7 @@ async function check(name) {
     assert(await page.locator("main:focus").count());
     await page.goBack();
     assert.equal(await design(), "gallery");
+    await require("./theme-checks.cjs")(page);
     assert.deepEqual(errors, []);
     console.log(name, browser.version(), "passed");
   } finally {
