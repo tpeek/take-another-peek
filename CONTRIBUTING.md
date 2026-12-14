@@ -44,19 +44,22 @@ Scheduling and notifications are separate from the site.
 
 ## Tests and coverage
 
-Run `npm test` for the Node suite. For coverage, run `npm ci --ignore-scripts`
-and `npm run coverage` with the latest Node 22 patch. Open
-`reports/coverage/index.html` to inspect missed lines.
+Run `npm test` for the Node suite. To reproduce the PR report, use Node 22,
+run `npm ci --ignore-scripts` and `npx playwright install chromium`, then start
+the local server above. In a second terminal run `npm run coverage:combined`.
+Open `reports/coverage/index.html` for missed lines. Running `npm run coverage`
+replaces that report with Node-only results.
 
-The Tests workflow runs the same suite on every pull request. See the Actions
-summary for totals or download and extract `site-coverage` within 30 days.
-Test failures fail the job. Coverage has no minimum threshold.
+The Chromium job reruns the short Node suite so c8 can merge both sets of
+V8 counters on one runner. The browser check saves counters before reloads
+and full navigations and verifies script sources against the checkout.
+Every .js and .mjs file under docs counts, including unloaded designs.
+Firefox and WebKit run interaction checks separately.
 
-The baseline includes every .js and .mjs file under docs, including designs
-the Node suite never loads. It excludes tooling and separate browser runs.
-Use line coverage to track progress first. For unloaded files, c8 records
-one placeholder function and branch per file, so those percentages can
-overstate coverage.
+After a successful combined run, see the Actions summary or extract the
+`site-coverage` artifact within 30 days. Failures prevent publication of
+partial results. Coverage has no minimum threshold. Shuffle can change
+which branches run, so small differences between runs are expected.
 
 ## Browser regression checks
 
