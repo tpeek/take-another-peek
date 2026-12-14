@@ -24,6 +24,7 @@ async function check(name) {
   const browser = await engine.launch(options);
   let diagnostics;
   try {
+    await require("./loading-checks.cjs")(browser, base);
     const page = await browser.newPage({
       viewport: { width: 375, height: 800 },
       hasTouch: true,
