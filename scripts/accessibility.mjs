@@ -23,7 +23,8 @@ async function audit(width) {
     const url = new URL(route.request().url());
     if (url.origin !== base.slice(0, -1)) return route.abort();
     const path = url.pathname.slice(1) + (url.pathname.endsWith("/") ? "index.html" : "");
-    return route.fulfill({ path: fileURLToPath(new URL("../docs/" + path, import.meta.url)) });
+    const localPath = path === "steps.json" ? "../docs/steps.json" : "../docs/" + path;
+    return route.fulfill({ path: fileURLToPath(new URL(localPath, import.meta.url)) });
   });
   async function scan(state) {
     if (await page.getByRole("heading", { level: 1 }).count() !== 1)
@@ -127,7 +128,9 @@ async function audit(width) {
       await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
       await scan("Playground dark and moved");
     } else if (id === "running") {
-      await open("?ui=running&demo");
+      await open("?ui=running");
+      await page.locator(".run-records summary").waitFor({ state: "visible" });
+      await page.locator(".run-records summary").press("Enter");
       await page.locator(".run-chart button").first().press("Enter");
       await page.locator(".run-profile summary").first().press("Enter");
       await scan("Running selected day and expanded profile");
