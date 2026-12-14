@@ -76,6 +76,11 @@ loopback base URL with a trailing slash if needed. Off-origin requests are block
 The suite checks keyboard focus, shuffle, pinned reloads, history, gallery
 links and inert previews, Playground movement and reset, Ride reduced motion,
 Running history and playback controls in Ride, Running and Seattle.
+It also exercises Terminal commands and intro interruption, blocked session
+storage, color contrast, ride scrubbing and Seattle chapter changes. Running
+uses local fixtures for older weekly data, invalid snapshots, missing syncs,
+server errors and offline requests, then restores the local snapshot.
+A seeded random sequence and Playwright clock keep the journeys repeatable.
 
 A design's `setup`
 can return a cleanup function to detach listeners and observers on navigation.
