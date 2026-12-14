@@ -1397,7 +1397,22 @@ body[class] .plain-home {
   font-size: clamp(16px,1.64vw,32px);
   letter-spacing: -.025em;
 }
-.track { display: block; width: 100%; }
+.run-scene { position: relative; }
+.run-scene canvas { display: block; width: 100%; image-rendering: pixelated; }
+.run-scene button[hidden] { display: none; }
+.run-scene button {
+  justify-content: center;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: #171a34;
+  color: #ebff63;
+  font: bold 16px monospace;
+}
+.run-scene button:focus-visible { outline: 3px solid white; }
 .list [data-theme="running"] .motif { color: #ebff63; }
 .list [data-theme="running"] .caption { font-style: italic; font-weight: 900; }
 .run-profile summary { justify-content: start; font-weight: bold; gap: 1em; }
@@ -1408,8 +1423,6 @@ body[class] .plain-home {
 .running #peek:is(:hover,:focus-visible) strong { color: #ad3217; }
 @media (prefers-reduced-motion: no-preference) {
   .running #peek:is(:hover,:focus-visible) strong { transform: skewX(-14deg) translateX(5px); }
-  .running:has(#peek:is(:hover,:focus-visible)) .pace-lines { animation: sprint .4s ease-out 3; }
-  @keyframes sprint { to { transform: translateX(-55px); opacity: 0; } }
 }
 @media (max-width: 700px) {
   .run-banner { grid-template-columns: 1fr; }

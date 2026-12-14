@@ -2,44 +2,177 @@ import { summarizeWeek } from "../steps.mjs";
 import { body, nameTag, sections, topics } from "../profile.js";
 
 export const name = "Running";
-const lanes = Array.from({ length: 8 }, (_, i) => {
-  const r = 65 + i * 28;
-  return `<path d="M-10 ${r-12}H126a${r} ${r} 0 0 0 ${r} -${r}V-15"/>`;
-}).join("");
-
 const stripes = '<path fill="currentColor" d="M0 40 21 0h14L14 40zm22 0L43 0h14L36 40zm22 0L65 0h14L58 40z"/>';
 export const rowArt = `<svg viewBox="0 0 80 40">${stripes}</svg>`;
 
-const track = `<svg class="track" viewBox="0 0 480 314" aria-hidden="true">
-  <rect width="480" height="314" fill="#fa512e"/>
-  <g fill="none" stroke="#ffe8bd" stroke-width="2">${lanes}</g>
-  <path stroke="#ffe8bd" stroke-width="5" d="M50 52v198"/>
-  <g fill="#fff5de" font-family="Arial,sans-serif" font-size="20" font-weight="bold" font-style="italic">
-    ${Array.from({length:7},(_,i)=>`<text x="24" y="${74+i*28}">${i+1}</text>`).join("")}
-  </g>
-  <g fill="#171a34">
-    <!-- Back arm, trailing leg and spikes -->
-    <path d="m279 88-64-2-41 35-18 6 11 7 18-3 39-23 45 11z"/>
-    <path d="m223 173-44 44-67-10-8 16 79 23q8 2 16-5l54-45z"/>
-    <path fill="#ebff63" d="m112 205-11-9-23 48q3 9 12-2l23-23z"/>
-    <!-- Forward stride -->
-    <path d="m219 171 34-16 62 26q9 4 8 14l-9 66-17-1-2-56-65-6z"/>
-    <path fill="#ebff63" d="m296 255-5 21 58 3q2-7-13-11l-23-13z"/>
-    <path d="m219 149-18 27 41 34 19-21 15 4 13-29-36-18z"/>
-    <!-- Singlet, neck, head and visor -->
-    <path d="m270 83 23-2 13 19-39 49-9 16-48-15 21-26z"/>
-    <path d="m279 88 16-24 16 10-12 24z"/>
-    <path d="M292 58q0-22 21-22 22 2 19 24l3 10-6 1-7 15-17-5-14-12z"/>
-    <path fill="#ebff63" d="m290 57 41-6 19 3-2 3-57 6z"/>
-    <path fill="#fff5de" d="m263 98 27 12-22 32-27-12z"/>
-    <path d="M267 107h13l-3 5-16 16-5-3 16-14h-8z"/>
-    <!-- Leading arm -->
-    <path d="M285 91q-12 6-2 21l39 30q6 6 14 0l42-42 10-3 6-16-7-4-14 12-42 30-31-27q-7-6-15-1z"/>
-  </g>
-  <g stroke="#171a34" stroke-width="4" class="pace-lines">
-    <path d="M86 155h98m-71 12h56m-88 12h46"/>
-  </g>
-</svg>`;
+const track = `<div class="run-scene">
+  <canvas width="128" height="84" aria-hidden="true"></canvas>
+  <button type="button" hidden></button>
+</div>`;
+
+function pocketRacer(preview) {
+  const ctx = document.querySelector(".run-scene canvas").getContext("2d");
+  const control = document.querySelector(".run-scene button");
+  const navy = "#171a34", grey = "#bec4ca", cream = "#fff9ea", skin = "#ffb17b";
+  function box(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), w, h);
+  }
+  // Square brushes keep diagonals on the pixel grid.
+  function stroke(x, y, u, v, width, color) {
+    const n = Math.max(Math.abs(u-x), Math.abs(v-y), 1);
+    for (let i = 0; i <= n; i++) {
+      box(x+(u-x)*i/n - (width>>1), y+(v-y)*i/n - (width>>1), width, width, color);
+    }
+  }
+
+  function forest(t) {
+    box(0,0,128,84,"#ff875c");
+    box(0,29,128,34,"#ffb673");
+    for (let y=-13; y<=13; y++) {
+      const r = Math.round(Math.sqrt(182-y*y));
+      box(95-r,22+y,2*r,1,"#fff2ad");
+    }
+    for (const [x,y] of [[8,14],[106,26],[31,8]]) {
+      box(x,y,17,2,cream);
+      box(x+5,y-2,8,2,cream);
+    }
+    // Repeat each layer over 128 pixels, with the closer trees moving faster.
+    for (let layer=0; layer<2; layer++) {
+      const color = layer ? "#10434a" : "#47867a";
+      const base = layer ? 62 : 54;
+      box(0,base,128,8,color);
+      const gap = layer ? 32 : 16;
+      for (let i=0; i<128/gap; i++) {
+        const h = (layer ? 34 : 16) + (i*11+7)%19;
+        const x = (i*gap+12-Math.floor(t/(layer ? 1 : 3))) & 127;
+        for (const cx of [x-128,x,x+128]) {
+          if (cx < -17 || cx > 145) continue;
+          box(cx-1,base-h+5,3,h-4,color);
+          for (let y=0; y<h-5; y+=2) {
+            const r = 1+Math.floor(y*.21)+(y%12>>1);
+            box(cx-r,base-h+y,2*r+1,2,color);
+            if (layer) box(cx-r,base-h+y,r,2,"#19615b");
+          }
+        }
+      }
+    }
+    box(0,62,128,3,"#9dc951");
+    box(0,65,128,19,"#885239");
+    box(0,66,128,1,"#bb8051");
+    for (let i=0; i<32; i++) {
+      box((i*23-t*3)&127,68+i*7%16,i%4+1,1,i%2 ? "#633c30" : "#ae704a");
+    }
+    // Wrap the pools at the trail edges so they scroll with the dirt.
+    for (const [start,y,w] of [[6,72,23],[43,80,17],[94,69,26]]) {
+      const offset = (start-t*3)&127;
+      for (const x of [offset-128,offset]) {
+        box(x+3,y-1,w-6,5,"#58392e");
+        box(x,y,w,3,"#58392e");
+        box(x+2,y,w-4,2,"#79a6ae");
+        box(x+5,y+2,w-10,1,"#507885");
+        box(x+4,y,5,1,"#ffdfb2");
+        box(x+w-8,y+1,4,1,"#c5e4da");
+      }
+    }
+    box(46,75,34,2,"#50332b");
+  }
+
+  // Knee, ankle, elbow and fist offsets for one side of a ten-frame stride.
+  const poses = [
+    [11,5,15,17, -12,6,-6,14], [8,9,10,20, -10,8,-3,15],
+    [4,11,3,22, -4,10,5,12], [0,12,-4,22, 1,10,10,9],
+    [-5,11,-12,20, 5,9,14,6], [-9,9,-20,10, 9,8,17,-1],
+    [-7,10,-17,5, 6,9,15,3], [-2,11,-12,6, 2,10,11,7],
+    [5,9,-4,13, -3,10,6,11], [10,5,7,16, -10,8,-3,14],
+  ];
+  // Side profile, one character per pixel.
+  const colors = { h: navy, r: "#42446b", s: skin, d: "#df7954", w: cream };
+  const face = [
+    ".......hhh....hh...",
+    "....hhhhhhhhhhh....",
+    "...hhrrrrhhhhhhhh..",
+    "..hhrrhhhhhhhhhhhh.",
+    "hhhhhhhhhhhhhhhh...",
+    ".hhhhhhhhhhsshhh...",
+    "..hhhhhhhsssssss...",
+    ".hhhhhhhsssshhhss..",
+    ".hhhhhhssssssssss..",
+    "..hhhssssssswwhss..",
+    "..hhsdsssssswhhss..",
+    "..hhsddssssswhhsss.",
+    "...hhsssssssssssssd",
+    "...hhdssssssssssd..",
+    "....ddssssssshwww..",
+    ".....ddssssssshhs..",
+    ".....sddssssssss...",
+    ".....sssddddddd....",
+  ];
+  function draw(t) {
+    forest(t);
+    ctx.save();
+    ctx.translate(62, [49,51,50,50,51][t%5]);
+    function limbs(back) {
+      const [k,l,x,y,e,f,u,v] = poses[(t+(back?5:0))%10];
+      const tone = back ? "#d97656" : skin;
+      stroke(k,l,x,y,4,tone);
+      stroke(0,0,k,l,5,tone);
+      stroke(0,0,Math.round(k*.52),Math.round(l*.52),7,back ? "#313858" : navy);
+      box(x-2,y-3,5,4,cream);
+      box(x-3,y,8,4,grey);
+      box(x+5,y+1,3,3,grey);
+      box(x-3,y+2,4,2,"#858d9a");
+      box(x-3,y+4,11,1,navy);
+      const shoulder = back ? 7 : 4;
+      stroke(shoulder,-16,shoulder+e,-16+f,4,tone);
+      stroke(shoulder+e,-16+f,shoulder+u,-16+v,3,tone);
+      box(shoulder+u-2,-18+v,4,4,tone);
+      stroke(shoulder,-16,shoulder+Math.round(e*.32),-16+Math.round(f*.32),6,
+        back ? "#bc372d" : "#ed4427");
+    }
+    limbs(true);
+    box(-5,-2,10,6,navy);
+    box(5,-24,5,6,skin);
+    // Taper the shirt from the shoulders to the waistband.
+    for (let i=0; i<19; i++) {
+      const left = Math.floor((18-i)/3)-5;
+      const width = i<2 ? 9 : i<9 ? 12 : i<13 ? 11 : 10;
+      box(left,i-20,width,1,"#ff602e");
+      box(left,i-20,2,1,"#ca3926");
+    }
+    box(5,-20,5,1,cream);
+    box(-5,-3,10,1,"#ffb673");
+    const blink = t % 41 === 33;
+    face.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const eye = blink && x >= 12 && x <= 14 && y >= 9 && y <= 11;
+        const color = eye ? (y === 11 ? navy : skin) : colors[row[x]];
+        if (color) box(x, y-40, 1, 1, color);
+      }
+    });
+    limbs(false);
+    ctx.restore();
+  }
+  let tick = 0, timer;
+  draw(tick);
+  if (preview) return;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function play(active) {
+    clearInterval(timer);
+    timer = active ? setInterval(() => draw(++tick), 110) : null;
+    control.hidden = false;
+    control.textContent = active ? "Ⅱ" : "▶";
+    control.setAttribute("aria-label", active ? "Pause runner" : "Play runner");
+  }
+  const reset = () => play(!motion.matches);
+  reset();
+  motion.addEventListener("change", reset);
+  control.onclick = () => play(!timer);
+  return () => {
+    clearInterval(timer);
+    motion.removeEventListener("change", reset);
+  };
+}
 
 export function render() {
   return `<div class="run-banner">
@@ -91,6 +224,12 @@ function paint(log, data, demo, preview) {
 }
 
 export function setup({ preview }) {
+  const stop = pocketRacer(preview);
+  const cancel = loadSteps(preview);
+  return () => { stop?.(); cancel?.(); };
+}
+
+function loadSteps(preview) {
   const log = document.querySelector(".run-log");
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const demo = local && new URLSearchParams(location.search).has("demo");
