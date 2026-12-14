@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import diagnostics from "./diagnostics.cjs";
 import axe from "axe-core";
 import { chromium } from "playwright";
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const base = "http://127.0.0.1/";
-const browser = await chromium.launch();
+let browser;
+const interrupted = [];
 const results = [];
 const errors = [];
 await mkdir("reports", { recursive: true });
@@ -16,8 +18,27 @@ async function audit(width) {
     viewport: { width, height: 860 },
     reducedMotion: "reduce",
   });
+  let evidence;
+  const initialErrors = errors.length;
+  try {
+    evidence = await diagnostics.diagnostics(page, "accessibility/" + width);
+    await runScans(page, width, evidence);
+    if (errors.length > initialErrors && !evidence.captured)
+      await evidence.capture(errors.slice(initialErrors).join("\n"));
+  } catch (error) {
+    const reason = `${width}px ${page.url()} — ${error.message}`;
+    interrupted.push(width);
+    errors.push(reason);
+    await evidence?.capture(error.stack || reason);
+  } finally {
+    await evidence?.finish();
+    await page.close();
+  }
+}
+
+async function runScans(page, width, evidence) {
   page.setDefaultTimeout(8000);
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", error => errors.push(`${width}px ${page.url()} — ${error.message}`));
   // Serve only the local checkout. No public site or analytics calls.
   await page.route("**/*", route => {
     const url = new URL(route.request().url());
@@ -27,6 +48,7 @@ async function audit(width) {
     return route.fulfill({ path: fileURLToPath(new URL(localPath, import.meta.url)) });
   });
   async function scan(state) {
+    const start = errors.length;
     if (await page.getByRole("heading", { level: 1 }).count() !== 1)
       errors.push(state + " should have one primary heading");
     const result = await page.evaluate(async tags => {
@@ -43,6 +65,10 @@ async function audit(width) {
     }, tags);
     assert(result.passes > 0, "No rules ran");
     results.push({ state, width, ...result });
+    if (result.overflow > 0) errors.push(`${state} (${width}px) overflows by ${result.overflow}px`);
+    for (const rule of result.violations) errors.push(`${state} (${width}px) — ${rule.id}`);
+    await report(false);
+    if (errors.length > start) await evidence.capture(errors.slice(start).join("\n"));
   }
   async function checkFocus(name) {
     // Follow the real tab sequence without activating outbound links.
@@ -59,7 +85,11 @@ async function audit(width) {
           return el.id || el.outerHTML.slice(0, 80);
       });
       if (issue === "end") return;
-      if (issue) errors.push(name + " check keyboard focus on " + issue);
+      if (issue) {
+        const reason = name + " check keyboard focus on " + issue;
+        errors.push(reason);
+        await evidence.capture(reason);
+      }
     }
     errors.push(name + " keyboard focus did not leave the page");
   }
@@ -69,7 +99,11 @@ async function audit(width) {
       p { margin-bottom: 2em !important }
     ` });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    if (overflow > 0) errors.push(state + " overflows with custom text spacing at " + width);
+    if (overflow > 0) {
+      const reason = state + " overflows with custom text spacing at " + width;
+      errors.push(reason);
+      await evidence.capture(reason);
+    }
     await style.evaluate(el => el.remove());
   }
   async function open(path) {
@@ -149,34 +183,44 @@ async function audit(width) {
   assert(await page.locator("main:focus").count());
   await page.locator("#mix").press("Enter");
   assert(await page.locator("main:focus").count());
-  await page.close();
 }
 
-try {
-  for (const width of [1280, 320]) await audit(width);
-} finally {
-  await browser.close();
+async function report(complete) {
+  const lines = [
+    complete ? "# Accessibility results" : "# Partial accessibility results",
+    "", `${results.length} completed scans. ${errors.length} failures.`,
+    "", `axe-core ${axe.version} · Chromium ${browser?.version() ?? "unavailable"} · WCAG 2.2 A and AA rules`, "",
+    "| State | Width | Violations | Manual review | Horizontal overflow |",
+    "| --- | ---: | ---: | ---: | ---: |",
+  ];
+  const details = [];
+  for (const { state, width, violations, incomplete, overflow } of results) {
+    lines.push(`| ${state} | ${width} | ${violations.length} | ${incomplete.length} | ${Math.max(0, overflow)} px |`);
+    for (const rule of [...violations, ...incomplete]) {
+      const review = incomplete.includes(rule);
+      const label = `${state} (${width}px) — ${rule.id}`;
+      details.push(`- ${review ? "Review" : "Failure"} · ${label} · [${rule.help}](${rule.helpUrl}) · ${rule.nodes.map(n => "\x60" + n.target.join(" ") + "\x60").join(", ")}`);
+    }
+  }
+  lines.push("", "Counts are rule results per state. Review incomplete checks manually. A clean scan does not establish conformance.", "", ...details, "", ...errors);
+  await writeFile("reports/accessibility.json", JSON.stringify({ complete, interrupted, results, errors }, null, 2));
+  await writeFile("reports/accessibility.md", lines.join("\n") + "\n");
 }
-const lines = [
-  "# Accessibility results",
-  "", `axe-core ${axe.version} · Chromium ${browser.version()} · WCAG 2.2 A and AA rules`, "",
-  "| State | Width | Violations | Manual review | Horizontal overflow |",
-  "| --- | ---: | ---: | ---: | ---: |",
-];
-const details = [];
-for (const { state, width, violations, incomplete, overflow } of results) {
-  lines.push(`| ${state} | ${width} | ${violations.length} | ${incomplete.length} | ${Math.max(0, overflow)} px |`);
-  if (overflow > 0) errors.push(`${state} (${width}px) overflows by ${overflow}px`);
-  for (const rule of [...violations, ...incomplete]) {
-    const review = incomplete.includes(rule);
-    const label = `${state} (${width}px) — ${rule.id}`;
-    if (!review) errors.push(label);
-    details.push(`- ${review ? "Review" : "Failure"} · ${label} · [${rule.help}](${rule.helpUrl}) · ${rule.nodes.map(n => "\x60" + n.target.join(" ") + "\x60").join(", ")}`);
+
+let finished = false;
+try {
+  browser = await chromium.launch();
+  for (const width of [1280, 320]) await audit(width);
+  finished = true;
+} catch (error) {
+  errors.push(error.stack || String(error));
+} finally {
+  try {
+    await report(finished && !interrupted.length);
+  } finally {
+    await browser?.close();
   }
 }
-lines.push("", "Counts are rule results per state. Review incomplete checks manually. A clean scan does not establish conformance.", "", ...details, "", ...errors);
-await writeFile("reports/accessibility.json", JSON.stringify({ results, errors }, null, 2));
-await writeFile("reports/accessibility.md", lines.join("\n") + "\n");
 console.log(`${results.length} scans, ${errors.length} failures. See reports/accessibility.md`);
 if (errors.length) {
   console.error(errors.join("\n"));
