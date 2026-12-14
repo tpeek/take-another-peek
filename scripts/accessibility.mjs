@@ -188,7 +188,7 @@ async function runScans(page, width, evidence) {
 async function report(complete) {
   const lines = [
     complete ? "# Accessibility results" : "# Partial accessibility results",
-    "", `${results.length} completed scans. ${errors.length} failures.`,
+    "", `Completed scans: ${results.length} · Failures: ${errors.length}`,
     "", `axe-core ${axe.version} · Chromium ${browser?.version() ?? "unavailable"} · WCAG 2.2 A and AA rules`, "",
     "| State | Width | Violations | Manual review | Horizontal overflow |",
     "| --- | ---: | ---: | ---: | ---: |",
