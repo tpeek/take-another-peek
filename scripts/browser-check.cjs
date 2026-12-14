@@ -147,6 +147,8 @@ async function check(name) {
     await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
     assert(await sun.isVisible());
     assert(await page.locator(".ak-smoke").isVisible());
+    const summerScene = page.locator(".ak-plane, .ak-family, .ak-head");
+    assert.equal(await summerScene.filter({ visible: true }).count(), 3);
     const summer = await states();
     assert(summer.length >= 3 && summer.every(state => state === "paused"));
     await page.getByRole("button", { name: "Play scenery" }).press("Space");
@@ -156,6 +158,7 @@ async function check(name) {
     assert(Math.abs(disk.width - disk.height) < 1);
     await page.locator(".ak-title label").first().click();
     assert(await sun.isHidden());
+    assert.equal(await summerScene.filter({ visible: true }).count(), 0);
 
     await navigate(base + "?ui=running");
     await page.getByRole("region", { name: "Step history" }).waitFor();
