@@ -150,15 +150,35 @@ async function controls(page) {
   await page.selectOption("#topic", "");
   assert.equal(await page.locator("#copy h2").count(), 0);
   const color = page.locator("#accentColor");
+  const field = page.getByRole("textbox", { name: "Accent hex color" });
+  await page.locator("#topic").press("Tab");
+  assert(await field.evaluate(el => el === document.activeElement));
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("123ABC");
+  await page.keyboard.press("Enter");
+  assert.equal(await field.inputValue(), "#123abc");
+  assert.equal(await color.inputValue(), "#123abc");
+  assert.equal(await card.locator("b").evaluate(el => el.style.backgroundColor), "rgb(18, 58, 188)");
+  await field.fill("#oops");
+  await field.press("Tab");
+  assert.equal(await field.getAttribute("aria-invalid"), "true");
+  assert.equal(await color.inputValue(), "#123abc");
+  await page.keyboard.press("Shift+Tab");
+  assert(await field.evaluate(el => el === document.activeElement));
+  await field.press("Escape");
+  assert.equal(await field.inputValue(), "#123abc");
+  assert.equal(await page.textContent("#accentError"), "");
   for (const [hex, ink] of [["#000000", "white"], ["#ffffff", "black"]]) {
     await color.evaluate((el, value) => {
       el.value = value;
       el.dispatchEvent(new Event("input"));
     }, hex);
+    assert.equal(await field.inputValue(), hex);
     assert.equal(await card.locator("b").evaluate(el => el.style.color), ink);
   }
   await page.click("#randomAccent");
   assert.notEqual(await color.inputValue(), "#ffffff");
+  assert.equal(await field.inputValue(), await color.inputValue());
   await page.selectOption("#profileFont", { label: "Georgia" });
   assert.match(await card.evaluate(el => el.style.fontFamily), /Georgia/);
   await page.locator(".bench input[type=range]").press("End");
