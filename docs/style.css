@@ -947,6 +947,7 @@ iframe {
 }
 .accent {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   border-top: 1px solid;
@@ -957,6 +958,23 @@ iframe {
   margin: 0 auto 0 0;
   border: 0;
   padding: 0;
+}
+#accentHex {
+  cursor: text;
+  width: calc(7ch + 18px);
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+#accentError:not(:empty) {
+  margin-top: 10px;
+  max-width: 28ch;
+  font: 16px/1.4 Arial, sans-serif;
+  color: #942014;
+}
+@media (max-width: 360px) {
+  .accent label { width: 100%; }
 }
 #accentColor {
   width: 44px;
