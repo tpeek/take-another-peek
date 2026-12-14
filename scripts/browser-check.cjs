@@ -22,12 +22,14 @@ async function check(name) {
   }
   const [engine, options] = engines[name];
   const browser = await engine.launch(options);
+  let diagnostics;
   try {
     const page = await browser.newPage({
       viewport: { width: 375, height: 800 },
       hasTouch: true,
       reducedMotion: "reduce",
     });
+    diagnostics = await require("./diagnostics.cjs").diagnostics(page, name);
     await page.route("**/*", route =>
       new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     // V8 loses the previous document's counters on full navigation.
@@ -169,8 +171,15 @@ async function check(name) {
       require("./chromium-coverage.cjs")(entries, [base, checkEntry.site]);
     }
     console.log(name, browser.version(), "passed");
+  } catch (error) {
+    await diagnostics?.capture(error.stack || String(error));
+    throw error;
   } finally {
-    await browser.close();
+    try {
+      await diagnostics?.finish();
+    } finally {
+      await browser.close();
+    }
   }
 }
 
