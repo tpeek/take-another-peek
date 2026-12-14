@@ -128,6 +128,47 @@ async function check(name) {
     await page.click("#playRide");
     assert.equal(await page.getAttribute("#playRide", "aria-label"), "Pause ride");
 
+    await navigate(base + "?ui=alaska&preview");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const scenery = page.locator(".ak-scene");
+    const states = () => scenery.evaluate(el =>
+      el.getAnimations({ subtree: true }).map(animation => animation.playState));
+    assert.deepEqual(await states(), []);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await navigate(base + "?ui=alaska");
+    const sun = page.locator(".ak-sun");
+    await page.getByRole("radio", { name: "Northern lights" }).waitFor();
+    assert(await sun.isHidden());
+    assert.deepEqual(await states(), []);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    assert((await states()).length >= 3);
+    await page.getByRole("button", { name: "Pause scenery" }).press("Enter");
+    assert((await states()).every(state => state === "paused"));
+    await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
+    assert(await sun.isVisible());
+    assert(await page.locator(".ak-smoke").isVisible());
+    const summerScene = page.locator(".ak-plane, .ak-family, .ak-head");
+    assert.equal(await summerScene.filter({ visible: true }).count(), 3);
+    // Sample the paused timeline before, during and after the shoreline stop.
+    const [walking, arrival, resting, returning] = await page.locator(".ak-family").evaluate(el =>
+      [8, 11, 15, 18].map(seconds => {
+        for (const animation of el.getAnimations({ subtree: true })) animation.currentTime = seconds * 1000;
+        return [el, ...el.querySelectorAll(".ak-stride")].map(node => getComputedStyle(node).transform);
+      }));
+    assert.deepEqual(arrival, resting);
+    assert.notEqual(resting[0], returning[0]);
+    for (let i = 1; i <= 4; i++) assert.notEqual(walking[i], resting[i]);
+    const summer = await states();
+    assert(summer.length >= 3 && summer.every(state => state === "paused"));
+    await page.getByRole("button", { name: "Play scenery" }).press("Space");
+    assert((await states()).every(state => state === "running"));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const disk = await sun.boundingBox();
+    assert(Math.abs(disk.width - disk.height) < 1);
+    await page.locator(".ak-title label").first().click();
+    assert(await sun.isHidden());
+    assert.equal(await summerScene.filter({ visible: true }).count(), 0);
+
     await navigate(base + "?ui=running");
     await page.getByRole("region", { name: "Step history" }).waitFor();
     await page.getByRole("button", { name: "Play runner" }).press("Enter");

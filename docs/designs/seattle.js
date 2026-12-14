@@ -1,3 +1,4 @@
+import { enableMotion, motionButton } from "../scenery.js";
 import { body, nameTag, sections, topics } from "../profile.js";
 
 export const name = "Seattle";
@@ -86,7 +87,7 @@ export function render() {
     <div class="greeting"><span>Greetings from Seattle, WA</span>${nameTag}
     <p>Software engineer &amp; engineering leader</p></div>
     ${bay()}
-    <button class="bay-motion scene-motion" hidden aria-label="Pause scenery"></button>
+    ${motionButton}
   </div>
   <div class="crossings" role="group" aria-label="Profile sections">
     ${topics.map((id,i)=>`<button aria-pressed="${i===0}">${labels[i]}</button>`).join("")}
@@ -97,12 +98,7 @@ export function render() {
 export function setup({ preview }) {
   if (preview) return;
   const scene = document.querySelector(".sound");
-  const motion = scene.querySelector(".bay-motion");
-  motion.hidden = false;
-  motion.onclick = () => {
-    const paused = scene.classList.toggle("paused");
-    motion.setAttribute("aria-label", paused ? "Play scenery" : "Pause scenery");
-  };
+  enableMotion(scene);
   const ferry = scene.querySelector(".ferry");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const stopSpacing = 150;

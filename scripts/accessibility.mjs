@@ -161,6 +161,11 @@ async function runScans(page, width, evidence) {
       await page.locator(".reset-card").press("Enter");
       await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
       await scan("Playground dark and moved");
+    } else if (id === "alaska") {
+      await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
+      assert(await page.getByRole("radio", { name: "Midnight sun" }).isChecked());
+      await page.locator(".alaska summary").first().press("Enter");
+      await scan("Alaska midnight sun and expanded profile");
     } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });

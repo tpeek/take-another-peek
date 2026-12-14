@@ -1112,7 +1112,22 @@ footer {
   background: #fff4da;
   color: #103e42;
 }
-.seattle header { border: 0; }
+html:has(body.seattle) { scrollbar-gutter: auto; }
+.seattle { --sky: #a6d8ca; }
+.seattle header {
+  background: var(--sky);
+  margin-inline: -5vw;
+  padding-inline: 5vw;
+  border: 0;
+  position: relative;
+}
+.seattle header::after {
+  content: "";
+  position: absolute;
+  inset: auto 5vw 0;
+  border-bottom: 1px solid currentColor;
+  opacity: .55;
+}
 .seattle #mix, .seattle .crossings [aria-pressed="true"] {
   background: #103e42;
   color: #fff4da;
@@ -1123,7 +1138,8 @@ footer {
 .sound {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(#a6d8ca, #ffdfab 62%, #ffbb83);
+  margin-inline: -5vw;
+  background: linear-gradient(var(--sky), #ffdfab 62%, #ffbb83);
 }
 .bay { display: block; width: 100%; }
 .greeting {
@@ -1224,7 +1240,7 @@ footer {
 }
 .scene-motion[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .seattle .bay-motion { display: none; }
+  :is(.seattle, .alaska) .bay-motion { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sound:has(.bay-motion:not([hidden])) {
@@ -1267,7 +1283,7 @@ footer {
   10%, 30% { transform: scaleY(.4); }
 }
 @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .seattle .bay-motion:not([hidden]) {
+  :is(.seattle, .alaska) .bay-motion:not([hidden]) {
     bottom: 31vw;
     right: 1%;
     border-radius: 50%;
@@ -1359,7 +1375,7 @@ button.scene-motion:focus-visible {
   .sound .greeting {
     position: static;
     align-self: start;
-    margin: 3vw 0 11vw 4%;
+    margin: 3vw 0 11vw 5vw;
     width: 52%;
   }
 }
@@ -1522,4 +1538,241 @@ button.scene-motion:focus-visible {
 @media (max-width: 760px) {
   .run-records dl { grid-template-columns: 1fr; padding: 1.2em 0; }
   .run-records dd:first-of-type { font-size: 32px; }
+}
+
+/* Alaska */
+html:has(body.alaska) { scrollbar-gutter: auto; }
+.alaska, .list [data-theme="alaska"] {
+  background: #081c2b;
+  color: #f8f4df;
+}
+.alaska #mix {
+  background: #9ff4db;
+  color: #081c2b;
+}
+.alaska details { border-color: #47616a; }
+.alaska {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.alaska header {
+  grid-area: 1 / 1;
+  z-index: 1;
+  border-bottom-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.alaska:has(.ak-title label:last-child :checked) header { color: #281f3d; }
+.alaska:has(.ak-title label:last-child :checked) #mix { background: #ffe295; }
+.alaska main {
+  margin: 0;
+  grid-area: 1 / 1 / 4;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+.ak-postcard {
+  --sky: #071931;
+  --horizon: #519aa9;
+  --ridge: #295076;
+  --snow: #d1f3f2;
+  --facet: #6397ad;
+  --hill: #163953;
+  --ink: #071e30;
+  position: relative;
+  isolation: isolate;
+  /* Share the header row so the sky extends behind wrapped navigation. */
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  margin-inline: -5vw;
+  overflow: hidden;
+}
+.ak-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.ak-title { grid-row: 2; padding: 4vw 5vw 20vw; }
+.ak-title > span {
+  font: bold clamp(12px, 1vw, 18px) monospace;
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+.alaska h1, .list [data-theme="alaska"] .caption {
+  font-family: Georgia, serif;
+  font-weight: normal;
+}
+.alaska h1 { font-size: 8.2vw; letter-spacing: -.065em; margin: .05em 0 .18em; }
+.ak-title [role="radiogroup"] {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 26px;
+  background: #081c2b;
+  color: #fff;
+}
+.ak-title label {
+  position: relative;
+  cursor: pointer;
+  border-radius: 22px;
+  padding: 13px 16px;
+  font: bold 14px/18px Arial, sans-serif;
+}
+.ak-title input { position: absolute; opacity: 0; }
+.ak-title label:has(:checked) { background: #9ff4db; color: #081c2b; }
+.ak-title label:has(:focus-visible) { outline: 3px solid white; outline-offset: 2px; }
+.ak-title label:hover { text-decoration: underline; }
+.ak-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Keep the sun circular while the landscape stretches to fit the header. */
+.ak-plane {
+  --start: -45px;
+  --altitude: 89px;
+  transform: translate(680px, 142px) rotate(-8deg);
+  filter: drop-shadow(0 0 1.5px #ffdfaa);
+}
+@media (min-width: 801px) and (max-width: 1120px) {
+  .ak-plane { --altitude: 112px; }
+}
+@media (min-width: 801px) {
+  .ak-postcard:has(label:last-child :checked) .ak-trees {
+    transform-origin: right;
+    transform: scaleX(1.14);
+  }
+}
+.ak-moose {
+  transform: translate(866px, 438px);
+  filter: drop-shadow(-1px -1px .6px #ffdba780);
+}
+.ak-leg { transform-origin: 0 -30px; }
+.ak-leg.ak-far { --direction: -1; }
+.ak-head { transform-origin: -20px -39px; }
+.ak-stride { transform-origin: 0 -11px; }
+.ak-summer, .ak-sun { display: none; }
+.ak-sun {
+  position: absolute;
+  left: 59.167%;
+  top: 30.2%;
+  transform: translate(-50%, -50%);
+  width: 9.833%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff5bf;
+}
+.ak-postcard:has(label:last-child :checked) {
+  --sky: #ffad80;
+  --horizon: #ffe295;
+  --ridge: #8b5061;
+  --snow: #ffebcb;
+  --facet: #d77a65;
+  --hill: #593857;
+  --ink: #281f3d;
+  color: #281f3d;
+}
+.ak-postcard:has(label:last-child :checked) :is(.ak-sun, .ak-summer) { display: block; }
+.ak-postcard:has(label:last-child :checked) .ak-night { display: none; }
+.ak-postcard:has(label:last-child :checked) label:has(:checked) { background: #ffe295; }
+.ak-notes {
+  margin: 3vw 0;
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 8vw;
+}
+.ak-notes p { margin-top: 0; line-height: 1.55; }
+.ak-notes > div:first-child p:first-child {
+  font: clamp(25px, 2.35vw, 42px)/1.23 Georgia, serif;
+  letter-spacing: -.025em;
+  margin-bottom: .6em;
+}
+.ak-notes summary { font: clamp(22px, 2vw, 36px) Georgia, serif; letter-spacing: -.02em; }
+.ak-notes summary::after, .ak-notes a { color: #9ff4db; }
+@media (max-width: 800px) {
+  .ak-postcard { background: var(--sky); }
+  .ak-scene { inset: auto 0 0 auto; width: 150%; height: 61vw; }
+  /* Keep the bank connected to the left edge of the cropped mobile scene. */
+  .ak-bank { transform: translate(284px, 9px); }
+  .ak-plane { --start: 355px; --altitude: 122px; }
+  .ak-title { padding: 24px 5vw 60vw; }
+  .ak-title label { font-size: 13px; padding-inline: 9px; }
+  .alaska h1 { font-size: 15vw; }
+  .ak-notes { display: block; margin-top: 24px; }
+}
+
+.alaska .bay-motion:focus-visible { outline: 2px solid #fff4da; outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ak-postcard:has(.bay-motion:not([hidden])) {
+    & .ak-aurora path {
+      transform-origin: 70% 0;
+      animation: ak-lights 16s ease-in-out infinite alternate;
+    }
+    & .ak-aurora path + path { animation-duration: 24s; animation-direction: alternate-reverse; }
+    & .ak-smoke path {
+      stroke-dasharray: 34 62;
+      animation: ak-smoke 9s linear infinite;
+    }
+    & .ak-smoke path + path { animation-delay: -4.5s; }
+    &:where(:has(label:first-child :checked)) .ak-windows {
+      animation: ak-fire 8s ease-in-out infinite;
+    }
+    & .ak-ripples { animation: tide 10s ease-in-out infinite alternate; }
+    & .ak-sun { animation: ak-glow 6s ease-in-out infinite alternate; }
+    & .ak-plane { animation: ak-flight 32s linear infinite; }
+    & .ak-moose { --visit: 56s; animation: ak-visit var(--visit) linear infinite; }
+    & .ak-leg { transform: skewX(calc(var(--direction, 1) * 15deg * sin(var(--ak-phase)))); }
+    & .ak-head { animation: ak-drink var(--visit) ease-in-out infinite; }
+    & .ak-family { --trip: 36s; animation: ak-walk var(--trip) linear -5s infinite; }
+    & :is(.ak-adult, .ak-cub) { animation: ak-turn var(--trip) steps(1) -5s infinite; }
+    & .ak-cub { --pace: 1.5; }
+    & .ak-stride {
+      transform: skewX(calc(var(--direction, 1) * 16deg * sin(var(--ak-phase) * var(--pace, 1))));
+    }
+    & .ak-back { --direction: -1; }
+    &.paused .ak-scene * { animation-play-state: paused; }
+  }
+}
+@keyframes ak-lights {
+  from { transform: translateX(-32px) scaleY(.86); opacity: .62; }
+  to { transform: translateX(42px) scaleY(1.15); opacity: 1; }
+}
+@keyframes ak-glow {
+  from { box-shadow: 0 0 1vw .2vw #fff5bf66; }
+  to { box-shadow: 0 0 3vw 1vw #fff5bfaa; }
+}
+@keyframes ak-flight {
+  from { transform: translate(var(--start), var(--altitude)); }
+  to { transform: translate(1245px, calc(var(--altitude) + 26px)) rotate(2deg); }
+}
+/* Drive each stride from distance traveled so the feet stop at the water. */
+@property --ak-phase {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes ak-visit {
+  0% { transform: translate(1270px, 458px); --ak-phase: 0turn; }
+  23% { transform: translate(970px, 447px); --ak-phase: 9turn; }
+  31%, 63% { transform: translate(866px, 438px); --ak-phase: 12turn; }
+  64% { transform: translate(866px, 438px) scaleX(-1); --ak-phase: 12turn; }
+  72% { transform: translate(970px, 447px) scaleX(-1); --ak-phase: 15turn; }
+  95%, 100% { transform: translate(1270px, 458px) scaleX(-1); --ak-phase: 24turn; }
+}
+@keyframes ak-drink {
+  0%, 33%, 61%, 100% { transform: rotate(0); }
+  38%, 47%, 56% { transform: rotate(-56deg) scaleX(1.4); }
+  43%, 52% { transform: rotate(-52deg) scaleX(1.37); }
+}
+@keyframes ak-walk {
+  0% { transform: translateX(-46px); --ak-phase: 0turn; }
+  42%, 58% { transform: translateX(74px); --ak-phase: 14turn; }
+  100% { transform: translateX(-46px); --ak-phase: 28turn; }
+}
+/* Turn each animal in place after the shoreline pause. */
+@keyframes ak-turn {
+  0%, 100% { transform: scaleX(1); }
+  58% { transform: scaleX(-1); }
+}
+@keyframes ak-smoke {
+  from { stroke-dashoffset: 34; opacity: 0; }
+  30% { opacity: .2; }
+  to { stroke-dashoffset: -62; opacity: 0; }
+}
+@keyframes ak-fire {
+  0%, 28%, 63%, 100% { fill: #ffc369; filter: drop-shadow(0 0 3px #ff872b66); }
+  12%, 38%, 46%, 82% { fill: #ffb75c; filter: drop-shadow(0 0 2px #ff872b55); }
+  19%, 43%, 71%, 92% { fill: #ffce78; filter: drop-shadow(0 0 4px #ff922d77); }
 }
