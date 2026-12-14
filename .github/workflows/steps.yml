@@ -60,7 +60,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --detach FETCH_HEAD
           test ! -L steps.json && test ! -L history.csv || exit 1
-          cp "$RUNNER_TEMP/steps.json" "$RUNNER_TEMP/history.csv" .
+          cp "$RUNNER_TEMP/steps.json" steps.json
+          cp "$RUNNER_TEMP/history.csv" history.csv
           git add -- steps.json history.csv
           if ! git diff --cached --quiet; then
             git commit -m "Refresh daily history and step records"
