@@ -5,10 +5,10 @@
 Serve the static files from the repository root with Python 3.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+python3 -m http.server 8475 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the portfolio](http://127.0.0.1:8000/) or [the gallery](http://127.0.0.1:8000/gallery/). No install or build step is needed. Run `node --test` with Node 22 or later to check shuffling and routing.
+Open [the portfolio](http://127.0.0.1:8475/) or [the gallery](http://127.0.0.1:8475/gallery/). No install or build step is needed. Run `node --test` with Node 22 or later to check shuffling and routing.
 
 ## Add a design
 
@@ -60,14 +60,24 @@ overstate coverage.
 
 ## Browser regression checks
 
-With the local server running on port 8000, run
-`node scripts/browser-check.cjs chromium` from a checkout with Playwright
-and its Chromium build available. Substitute `firefox` or `webkit` for
-the other Playwright engines, or `chrome` or `edge` for installed browsers.
-Set `PREVIEW_URL` to a different local base URL with a trailing slash if needed.
+Every PR runs independent Chromium, Firefox and WebKit jobs. After
+`npm ci --ignore-scripts`, start the local server above. In another terminal run
 
-The check covers history, Playground movement and reset, touch scrolling
-styles, Ride motion preferences and gallery previews. A design's `setup`
+```sh
+npx playwright install chromium firefox webkit
+npm run browser -- chromium
+npm run browser -- firefox
+npm run browser -- webkit
+```
+
+Use `chrome` or `edge` for installed browsers. Set `PREVIEW_URL` to another
+loopback base URL with a trailing slash if needed. Off-origin requests are blocked.
+
+The suite checks keyboard focus, shuffle, pinned reloads, history, gallery
+links and inert previews, Playground movement and reset, Ride reduced motion,
+Running history and playback controls in Ride, Running and Seattle.
+
+A design's `setup`
 can return a cleanup function to detach listeners and observers on navigation.
 
 ## Security checks

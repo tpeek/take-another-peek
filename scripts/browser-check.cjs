@@ -1,7 +1,9 @@
-// Serve docs locally first. This optional check uses Playwright only during development.
+// Serve docs locally first. Only loopback requests are allowed.
 const assert = require("node:assert/strict");
 const { chromium, firefox, webkit } = require("playwright");
-const base = process.env.PREVIEW_URL || "http://127.0.0.1:8000/";
+const base = process.env.PREVIEW_URL || "http://127.0.0.1:8475/";
+const origin = new URL(base).origin;
+assert(["127.0.0.1", "localhost", "[::1]"].includes(new URL(base).hostname));
 const engines = {
   chrome: [chromium, { channel: "chrome" }],
   edge: [chromium, process.env.EDGE_PATH
@@ -21,9 +23,11 @@ async function check(name) {
       hasTouch: true,
       reducedMotion: "reduce",
     });
+    await page.route("**/*", route =>
+      new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(10000);
     const design = () => page.getAttribute("body", "class");
     await page.goto(base);
     const original = await design();
@@ -35,6 +39,20 @@ async function check(name) {
     await page.goBack();
     await page.reload();
     assert.notEqual(await design(), original);
+
+    await page.goto(base + "?ui=lab");
+    await page.locator(".skip").press("Enter");
+    assert(await page.locator("main:focus").count());
+    await page.locator("#mix").press("Enter");
+    const shuffled = await design();
+    assert.notEqual(shuffled, "lab");
+    assert(await page.locator("main:focus").count());
+    assert.equal(new URL(page.url()).search, "");
+    await page.locator("#pin").press("Space");
+    assert.equal(new URL(page.url()).searchParams.get("ui"), shuffled);
+    await page.reload();
+    assert.equal(await design(), shuffled);
+    assert.equal(await page.getAttribute("#pin", "aria-pressed"), "true");
 
     await page.goto(base + "?ui=lab");
     await page.click("#pin");
@@ -79,19 +97,48 @@ async function check(name) {
     await page.goto(base + "?ui=trail");
     await page.waitForFunction(() => document.querySelector(".trip input").valueAsNumber > 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.getByRole("button", { name: "Resume", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Resume ride", exact: true }).waitFor();
     const stopped = await page.innerText("output");
     await page.evaluate(() => new Promise(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     assert.equal(await page.innerText("output"), stopped);
     await page.click("#playRide");
-    assert.equal(await page.innerText("#playRide"), "Pause");
+    assert.equal(await page.getAttribute("#playRide", "aria-label"), "Pause ride");
+
+    await page.goto(base + "?ui=running");
+    await page.getByRole("region", { name: "Step history" }).waitFor();
+    await page.getByRole("button", { name: "Play runner" }).press("Enter");
+    await page.getByRole("button", { name: "Pause runner" }).press("Space");
+    await page.getByRole("button", { name: "Play runner" }).waitFor();
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(base + "?ui=seattle");
+    await page.getByRole("button", { name: "Pause scenery" }).press("Enter");
+    await page.getByRole("button", { name: "Play scenery" }).press("Space");
+    await page.getByRole("button", { name: "Pause scenery" }).waitFor();
     await page.click("#views");
-    await page.click('[data-view="grid"]');
-    for (const frame of await page.locator("iframe").all()) {
+    const links = page.locator("#designs a");
+    const keys = () => links.evaluateAll(nodes =>
+      nodes.map(link => new URL(link.href).searchParams.get("ui")));
+    const ids = await keys();
+    assert(ids.length && ids.every(Boolean));
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(await page.locator("iframe").count(), 0);
+    await page.locator('[data-view="grid"]').press("Enter");
+    assert.deepEqual(await keys(), ids);
+    assert.equal(await page.locator("iframe").count(), ids.length);
+    for (const [index, link] of (await links.all()).entries()) {
+      const frame = link.locator('iframe[inert][tabindex="-1"][aria-hidden="true"]');
       await frame.scrollIntoViewIfNeeded();
-      await frame.contentFrame().locator("main > :first-child").waitFor();
+      await frame.contentFrame().locator("body." + ids[index] + " main > :first-child").waitFor();
     }
+    await page.locator('[data-view="list"]').press("Enter");
+    assert.equal(await page.locator("iframe").count(), 0);
+    await links.first().press("Enter");
+    assert.equal(await design(), ids[0]);
+    assert(await page.locator("main:focus").count());
+    await page.goBack();
+    assert.equal(await design(), "gallery");
     assert.deepEqual(errors, []);
     console.log(name, browser.version(), "passed");
   } finally {
