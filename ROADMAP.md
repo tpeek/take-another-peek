@@ -29,7 +29,6 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 
 ## Questions to explore
 
-- **Single sign-on (SSO).** Would syncing favorites or preferences across devices justify optional sign-in? Compare local storage with a shared identity provider across future apps. Consider privacy, accessibility, account deletion and maintenance. Keep the portfolio browsable without an account.
 - **Visitor voting.** Would a community favorites list help visitors discover designs? Explore how to limit repeat votes without requiring sign-in.
 - **A daily design.** Could a local event, news story or season inspire a daily draft? Preserve portfolio facts, credit the inspiration and review drafts before publishing. Keep the last working version if generation or checks fail.
 
@@ -44,11 +43,3 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - **Food and drink.** Vegetarian cooking and coffee.
 - **Arts and entertainment.** Books and movies.
 - **Holidays.** Christmas, Halloween, Fourth of July and Thanksgiving.
-
-## Shipped
-
-- Portfolio on `tylerpeek.com` with modular designs, shuffle, pinning, list and grid galleries, themed icons, social previews and source links.
-- Static profile and gallery for readers without JavaScript, structured data, sitemap, robots.txt and llms.txt.
-- GoatCounter page-load tracking with local visits and gallery previews excluded.
-- [CodeQL scans](.github/workflows/security.yml) and [Dependabot updates](.github/dependabot.yml).
-- [Automated accessibility checks](.github/workflows/accessibility.yml), [initial audit](ACCESSIBILITY.md) and [browser regression checks](scripts/browser-check.cjs).
