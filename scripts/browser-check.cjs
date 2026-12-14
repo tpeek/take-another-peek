@@ -53,6 +53,8 @@ async function check(name) {
     });
     const design = () => page.getAttribute("body", "class");
     await navigate(base);
+    await page.evaluate(() => console.error("browser probe"));
+    await page.locator("#diagnostic-probe").click({ timeout: 300 });
     const original = await design();
     await page.click("#views");
     await page.goBack();

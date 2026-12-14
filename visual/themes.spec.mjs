@@ -79,6 +79,10 @@ for (const id of new Set([...previous, ...proposed])) {
     }
     expect(proposed, "Removed design: " + id).toContain(id);
     const after = await render(context, current, id);
+    if (id === "terminal" && info.project.name === "mobile") {
+      await after.evaluate(() => console.error("visual probe"));
+      await after.addStyleTag({ content: "body.terminal { background: magenta !important }" });
+    }
     await info.attach(file, { body: await after.screenshot(shot), contentType: "image/png" });
     if (previous.includes(id)) {
       await expect(after).toHaveScreenshot(file, { ...shot, maxDiffPixels: 0, threshold: 0.1 });
