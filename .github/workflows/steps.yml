@@ -1,0 +1,68 @@
+name: Daily steps
+on:
+  schedule:
+    - cron: "23 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-steps
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_GARMIN_STEPS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      week: ${{ steps.fetch.outputs.week }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node --test test/steps.test.mjs
+      - id: fetch
+        run: node scripts/garmin.mjs
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish validated counts on a separate data branch
+        env:
+          WEEK: ${{ needs.collect.outputs.week }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS' > "$RUNNER_TEMP/steps.json"
+          import { summarizeWeek } from './docs/steps.mjs';
+          const {end, steps} = JSON.parse(process.env.WEEK);
+          summarizeWeek({end, steps});
+          console.log(JSON.stringify({end, steps}));
+          JS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/running-data; then
+            git fetch origin refs/heads/running-data
+            git switch --detach FETCH_HEAD
+            test -f steps.json && test ! -L steps.json || exit 1
+          else
+            git switch --orphan running-data
+          fi
+          cp "$RUNNER_TEMP/steps.json" steps.json
+          git add -- steps.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh weekly step counts"
+            git push origin HEAD:refs/heads/running-data
+          fi
