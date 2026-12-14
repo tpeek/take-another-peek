@@ -5,8 +5,10 @@
   "scripts": {
     "test": "node --test",
     "a11y": "node scripts/accessibility.mjs",
-    "coverage": "c8 --all --include \"docs/**/*.{js,mjs}\" --reports-dir reports/coverage --reporter text --reporter html --reporter json-summary npm test",
-    "browser": "node scripts/browser-check.cjs"
+    "coverage": "c8 npm test",
+    "browser": "node scripts/browser-check.cjs",
+    "coverage:combined": "c8 npm run test:combined",
+    "test:combined": "npm test && node scripts/browser-check.cjs chromium --coverage"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
@@ -18,5 +20,17 @@
       "glob": "^14.0.6",
       "minimatch": "^11.0.8"
     }
+  },
+  "c8": {
+    "all": true,
+    "include": [
+      "docs/**/*.{js,mjs}"
+    ],
+    "reports-dir": "reports/coverage",
+    "reporter": [
+      "text",
+      "html",
+      "json-summary"
+    ]
   }
 }
