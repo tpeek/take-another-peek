@@ -12,6 +12,8 @@ export default defineConfig({
   ],
   workers: 2,
   use: {
+    trace: "retain-on-failure",
+    screenshot: { mode: "only-on-failure", fullPage: true },
     browserName: "chromium",
     deviceScaleFactor: 1,
     locale: "en-US",
