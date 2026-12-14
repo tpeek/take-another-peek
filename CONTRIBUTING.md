@@ -42,6 +42,22 @@ The script checks the last complete UTC hour and the 24 hours ending at
 that boundary. It prints counts and flags 50 hourly or 1,000 daily visitors.
 Scheduling and notifications are separate from the site.
 
+## Tests and coverage
+
+Run `npm test` for the Node suite. For coverage, run `npm ci --ignore-scripts`
+and `npm run coverage` with the latest Node 22 patch. Open
+`reports/coverage/index.html` to inspect missed lines.
+
+The Tests workflow runs the same suite on every pull request. See the Actions
+summary for totals or download and extract `site-coverage` within 30 days.
+Test failures fail the job. Coverage has no minimum threshold.
+
+The baseline includes every .js and .mjs file under docs, including designs
+the Node suite never loads. It excludes tooling and separate browser runs.
+Use line coverage to track progress first. For unloaded files, c8 records
+one placeholder function and branch per file, so those percentages can
+overstate coverage.
+
 ## Browser regression checks
 
 With the local server running on port 8000, run
