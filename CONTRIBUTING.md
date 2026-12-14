@@ -103,3 +103,16 @@ retains the reports for 30 days. A required merge check would need a repository
 rule. The check runs independently of Pages deployment.
 
 See the [initial audit and manual checklist](ACCESSIBILITY.md).
+
+## Running and Garmin
+
+Use `/?ui=running&demo` on localhost to see labeled sample data. The production page reads a public JSON snapshot only when Running is displayed. It never contacts Garmin. All dates are Seattle dates. Counts include walking and other steps throughout the day.
+
+The [daily workflow](.github/workflows/steps.yml) is off until enabled. It uses the official [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) and runs at 16:23 UTC, around 8:23 a.m. PST or 9:23 a.m. PDT. The job exchanges the key for a temporary token and requests the previous seven complete days. A second job can write the validated date and seven counts to the public `running-data` branch. This avoids daily commits to main or rebuilding Pages. **Older snapshots remain in public Git history.** Review the API terms and decide whether to publish these counts before enabling it.
+
+1. Generate a personal API key in Garmin Connect Web. Keep the key private. It can access more than step counts.
+2. In GitHub Settings → Secrets and variables → Actions, add the repository secret `GARMIN_API_KEY`. Never put it in a file under docs, a workflow input or a PR.
+3. Once the workflow is on main, set the Actions variable `PUBLISH_GARMIN_STEPS` to `true` to opt into publication. Under Actions → Daily steps, run it on main. Verify the seven dates and counts on the Running page against Garmin Connect.
+4. Replace the secret before the key expires. If the job fails or a day is missing, the last published snapshot remains unchanged. The page shows its date range. To stop future updates, disable the variable and revoke the key. Existing public snapshots remain accessible.
+
+To test without account access, run `node --test test/steps.test.mjs`. The tests simulate Garmin responses.
