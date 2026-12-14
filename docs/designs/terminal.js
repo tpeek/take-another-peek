@@ -4,7 +4,7 @@ export const name = "Terminal";
 export const rowArt = '<b class="prompt">&gt; <i></i></b>';
 
 export function render() {
-  return `<section class="console"><div id="log" aria-live="polite"></div><form><label>~ % <input aria-label="Command" autocomplete="off" placeholder="Type help"></label></form><div id="keys"></div></section>`;
+  return `<section class="console"><div id="log" role="log" aria-label="Command history" aria-live="polite"></div><form><label>~ % <input aria-label="Command" autocomplete="off" placeholder="Type help"></label></form><div id="keys"></div></section>`;
 }
 
 export function setup({ preview } = {}) {
@@ -22,13 +22,20 @@ export function setup({ preview } = {}) {
     const cmd = input.trim().toLowerCase();
     if (!cmd) return;
     if (!compact) skipIntro();
-    if (cmd === "clear") return log.replaceChildren();
+    if (cmd === "clear") {
+      const heading = document.createElement("h1");
+      heading.className = "visually-hidden";
+      heading.textContent = "Tyler Peek";
+      return log.replaceChildren(heading);
+    }
     const line = document.createElement("div");
     const prompt = document.createElement("b");
     prompt.textContent = "~ % " + input;
     const reply = document.createElement("div");
-    if (cmd === "whoami")
-      reply.innerHTML = `<h1>Tyler Peek</h1>${body("about", true)}`;
+    if (cmd === "whoami") {
+      const heading = log.querySelector("h1") ? "h2" : "h1";
+      reply.innerHTML = `<${heading}>Tyler Peek</${heading}>${body("about", true)}`;
+    }
     else if (topics.includes(cmd)) reply.innerHTML = body(cmd, compact);
     else
       reply.textContent =

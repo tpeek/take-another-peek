@@ -9,7 +9,7 @@ export function render() {
   return `<article>
     <center>IN PROFILE &nbsp; / &nbsp; SEATTLE, WA</center>
     <h1>Tyler Peek</h1>
-    <div class="intro" aria-label="About me">${body("about")}</div>
+    <section class="intro" aria-label="About me">${body("about")}</section>
     <div class="columns">${feature("work")}${feature("story")}</div>
     <div class="columns">${feature("beliefs")}${feature("ride")}</div>
     <div class="columns">${feature("life")}${feature("building")}</div>

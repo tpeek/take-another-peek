@@ -8,13 +8,14 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - [ ] Add a favicon, social sharing previews and a link back to the source from every design.
 - [ ] Expand the shared content with more about building UI libraries, leading a team and cycling across 48 states.
 - [ ] Build and publish more projects. Give each one a short write-up with a demo, source link and a decision worth explaining.
-- [ ] Run accessibility scans and collect test coverage on pull requests. Publish the initial results so contributors can see where help is needed.
+- [x] Add an accessibility workflow for pull requests and record the [initial audit](ACCESSIBILITY.md).
+- [ ] Collect test coverage on pull requests and publish the initial results so contributors can see where help is needed.
 
 ## Planned
 
 ### Quality across every design
 
-- [ ] **Accessibility.** Aim for full [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) conformance across every design, the gallery and interactive states. Fix all automated findings and manually check every applicable Level A and AA criterion. Include keyboard navigation, focus order, screen readers, contrast, zoom and reduced motion. A clean scan alone cannot establish conformance.
+- [ ] **Accessibility.** Follow the [accessibility plan](ACCESSIBILITY-PLAN.md) to verify WCAG 2.2 Level AA across every design and the gallery.
 - [ ] **Test coverage.** Target 100% of statements, branches, functions and lines in the site's JavaScript. Test observable behavior such as pinning, shuffling, navigation, unavailable storage and each design's controls. Add screenshot comparisons at phone and desktop sizes.
 - [ ] **Browser compatibility.** Test Chrome, Firefox, Safari and Edge on desktop and mobile. Document the oldest versions tested. Give very old browsers and visitors without JavaScript a readable HTML profile with working project and contact links. Add richer interactions where supported.
 - [ ] **Security vulnerability scanning.**
