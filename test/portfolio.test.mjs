@@ -55,3 +55,8 @@ test("Analytics reports only the entry page", () => {
   assert.equal(analyticsPath(url, false, false), "/");
   assert.equal(analyticsPath(new URL("https://www.tylerpeek.com/gallery/"), false, true), "/gallery/");
 });
+
+test("Shuffle recovers from a non-array deck and a single available theme", () => {
+  assert.deepEqual(draw(["a", "b"], "a", { stale: true }), { id: "b", remaining: ["a"] });
+  assert.deepEqual(draw(["a"], "a", []), { id: "a", remaining: [] });
+});
