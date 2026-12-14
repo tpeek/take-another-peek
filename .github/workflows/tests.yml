@@ -46,3 +46,29 @@ jobs:
             reports/coverage/
             !reports/coverage/tmp/
           retention-days: 30
+
+  browser:
+    name: Browser interactions (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Exercise local preview
+        run: |
+          python3 -m http.server 8475 --bind 127.0.0.1 --directory docs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:8475/ >/dev/null
+          npm run browser -- ${{ matrix.engine }}
