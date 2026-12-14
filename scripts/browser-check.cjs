@@ -128,6 +128,35 @@ async function check(name) {
     await page.click("#playRide");
     assert.equal(await page.getAttribute("#playRide", "aria-label"), "Pause ride");
 
+    await navigate(base + "?ui=alaska&preview");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const scenery = page.locator(".ak-scene");
+    const states = () => scenery.evaluate(el =>
+      el.getAnimations({ subtree: true }).map(animation => animation.playState));
+    assert.deepEqual(await states(), []);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await navigate(base + "?ui=alaska");
+    const sun = page.locator(".ak-sun");
+    await page.getByRole("radio", { name: "Northern lights" }).waitFor();
+    assert(await sun.isHidden());
+    assert.deepEqual(await states(), []);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    assert((await states()).length >= 3);
+    await page.getByRole("button", { name: "Pause scenery" }).press("Enter");
+    assert((await states()).every(state => state === "paused"));
+    await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
+    assert(await sun.isVisible());
+    assert(await page.locator(".ak-smoke").isVisible());
+    const summer = await states();
+    assert(summer.length >= 3 && summer.every(state => state === "paused"));
+    await page.getByRole("button", { name: "Play scenery" }).press("Space");
+    assert((await states()).every(state => state === "running"));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const disk = await sun.boundingBox();
+    assert(Math.abs(disk.width - disk.height) < 1);
+    await page.locator(".ak-title label").first().click();
+    assert(await sun.isHidden());
+
     await navigate(base + "?ui=running");
     await page.getByRole("region", { name: "Step history" }).waitFor();
     await page.getByRole("button", { name: "Play runner" }).press("Enter");
