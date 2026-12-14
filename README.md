@@ -1,5 +1,9 @@
 # Take Another Peek
 
+[![Tests](https://github.com/tpeek/take-another-peek/actions/workflows/tests.yml/badge.svg?event=pull_request)](https://github.com/tpeek/take-another-peek/actions/workflows/tests.yml)
+[![Accessibility](https://github.com/tpeek/take-another-peek/actions/workflows/accessibility.yml/badge.svg?branch=main)](https://github.com/tpeek/take-another-peek/actions/workflows/accessibility.yml)
+[![Security](https://github.com/tpeek/take-another-peek/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/tpeek/take-another-peek/actions/workflows/security.yml)
+
 What happens if a portfolio changes its interface every time you refresh?
 
 Designing and building a website used to take days. With AI, now it takes seconds. Why decide on a single portfolio website when you can have dozens? In this project, the content stays pretty much the same while the layout, typography and interactions change. Click the title to shuffle, pin one to keep it on reload, or open the gallery to compare designs.
@@ -17,6 +21,36 @@ Designing and building a website used to take days. With AI, now it takes second
 | [Playground](https://tpeek.github.io/take-another-peek/?ui=lab) | Change the typeface, color, corner radius and theme. |
 | [Seattle](https://tpeek.github.io/take-another-peek/?ui=seattle) | Take a ferry across Elliott Bay. |
 | [Running](https://tpeek.github.io/take-another-peek/?ui=running) | Follow a pixel runner through the forest and explore daily steps and personal records. |
+
+## Testing
+
+Every pull request into `main` runs Node tests, browser interactions in Chromium, Firefox and WebKit, accessibility scans, screenshot comparisons and CodeQL. The Tests badge follows pull requests. Accessibility and Security follow `main`.
+
+**Eight checks are required to merge.** The Chromium check combines Node and browser coverage for site JavaScript. Statements, branches, functions and lines must **each reach 95%**. The [testing milestones](ROADMAP.md#completed-testing-milestones) link to a verified 100% run across all four metrics.
+
+Visual comparisons are advisory. Every design gets a full-page screenshot on desktop and mobile. Review any differences against the PR’s base commit before merging.
+
+### Run locally
+
+From the repository root with Node 22 and Python 3, install the test tools and start the preview.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install chromium firefox webkit
+python3 -m http.server 8475 --bind 127.0.0.1 --directory docs
+```
+
+In a second terminal, run the checks you need.
+
+| Check | Command |
+| --- | --- |
+| Node tests | `npm test` |
+| Node + Chromium coverage and minimums | `npm run coverage:combined && npm run coverage:check` |
+| Firefox and WebKit interactions | `npm run browser -- firefox && npm run browser -- webkit` |
+| Automated accessibility scans | `npm run a11y` |
+| Desktop and mobile screenshots | `npm run visual` |
+
+Open a GitHub Actions run to download `site-coverage`, `visual-regression` or `accessibility` reports for 30 days. If a check fails, see [how to inspect screenshots, traces, console errors and partial reports](CONTRIBUTING.md#investigating-failures).
 
 ## Contributing
 
