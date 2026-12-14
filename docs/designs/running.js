@@ -161,8 +161,7 @@ function pocketRacer(preview) {
     clearInterval(timer);
     timer = active ? setInterval(() => draw(++tick), 110) : null;
     control.hidden = false;
-    control.textContent = active ? "Ⅱ" : "▶";
-    control.setAttribute("aria-label", active ? "Pause runner" : "Play runner");
+    control.textContent = active ? "Pause" : "Play";
   }
   const reset = () => play(!motion.matches);
   reset();
@@ -193,6 +192,33 @@ const monthDay = calendar({ month: "short", day: "numeric" });
 const dayLabel = calendar({ weekday: "long", month: "short", day: "numeric" });
 const dateRange = calendar({ month: "short", day: "numeric", year: "numeric" });
 
+function records(h, end) {
+  const format = n => count.format(n);
+  const date = value => dateRange.format(new Date(value+"T00:00:00Z"));
+  const target = h.days * 10000;
+  const progress = 100 * h.total / target;
+  const gap = Math.max(0, target-h.total);
+  const averageDate = value => value ? date(value) : "Not yet";
+  return `<section class="run-records" aria-label="Step history">
+    <div class="record-heading"><h2>Personal records</h2>
+      <small>Fitbit + Garmin · Through ${date(end)}</small></div>
+    <dl>
+      <div><dt>10K streak</dt><dd>${format(h.streak)} days</dd>
+        <dd>Longest · ${format(h.longest)} days</dd></div>
+      <div><dt>Most steps in a day</dt><dd>${format(h.best)}</dd>
+        <dd>${date(h.bestDate)}</dd></div>
+      <div><dt>Total steps</dt><dd>${format(h.total)}</dd>
+        <dd>Since ${date(h.start)}</dd></div>
+    </dl>
+    <div class="record-goal">
+      <strong>${format(Math.round(h.total/h.days))} steps a day</strong>
+      <span>${progress.toFixed(2)}% of 10,000</span>
+    </div>
+    <div class="record-meter" aria-hidden="true"><div style="width:${Math.min(100,progress)}%"></div></div>
+    <p>${gap ? format(gap)+" extra steps to reach a 10K average" : "10K average reached"} across ${format(h.days)} recorded days.</p>
+  </section>`;
+}
+
 function paint(log, data, demo, preview) {
   const { days, total, average, best } = summarizeWeek(data);
   const captions = [`Daily avg · ${count.format(average)}`, `Best · ${count.format(best)}`];
@@ -211,6 +237,7 @@ function paint(log, data, demo, preview) {
       <i style="--ratio:${steps/Math.max(1,best)}"></i>
       <b>${weekday.format(date)}</b></button>`).join("")}
   </div>`;
+  if (data.history) log.insertAdjacentHTML("afterend", records(data.history, data.end));
   if (preview) return;
   const buttons = log.querySelectorAll("button");
   buttons.forEach((button,i) => {
@@ -240,11 +267,11 @@ function loadSteps(preview) {
   const waiting = () => {
     log.innerHTML = "<div><h2>Step log</h2><p>Waiting for the first Garmin sync.</p></div>";
   };
-  if (local) return waiting();
+
   const controller = new AbortController();
   // The data branch updates independently of Pages. Never send the page URL.
   const timeout = setTimeout(() => controller.abort(), 8000);
-  fetch("https://raw.githubusercontent.com/tpeek/take-another-peek/running-data/steps.json", {
+  fetch(local ? new URL("/steps.json", location.origin) : "https://raw.githubusercontent.com/tpeek/take-another-peek/running-data/steps.json", {
     signal: controller.signal, referrerPolicy: "no-referrer", credentials: "omit",
   })
     .then(response => {

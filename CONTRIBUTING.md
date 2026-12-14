@@ -106,13 +106,15 @@ See the [initial audit and manual checklist](ACCESSIBILITY.md).
 
 ## Running and Garmin
 
-Use `/?ui=running&demo` on localhost to see labeled sample data. The production page reads a public JSON snapshot only when Running is displayed. It never contacts Garmin. All dates are Seattle dates. Counts include walking and other steps throughout the day.
+Use `/?ui=running` on localhost for the historical snapshot or add `&demo` for a sample week. The production page reads a public JSON snapshot only when Running is displayed. It never contacts Garmin. Garmin dates use Seattle time. Early Fitbit day boundaries are approximate. Counts include walking and other steps throughout the day.
 
-The [daily workflow](.github/workflows/steps.yml) is off until enabled. It uses the official [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) and runs at 16:23 UTC, around 8:23 a.m. PST or 9:23 a.m. PDT. The job exchanges the key for a temporary token and requests the previous seven complete days. A second job can write the validated date and seven counts to the public `running-data` branch. This avoids daily commits to main or rebuilding Pages. **Older snapshots remain in public Git history.** Review the API terms and decide whether to publish these counts before enabling it.
+The [daily workflow](.github/workflows/steps.yml) is off until enabled. It uses the official [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/) and runs at 16:23 UTC, around 8:23 a.m. PST or 9:23 a.m. PDT. The job exchanges the key for a temporary token and requests the previous seven complete days. A second job merges those days into public `running-data/history.csv` and writes the weekly counts and records to `steps.json` on the same branch. This avoids daily commits to main or rebuilding Pages. **Older snapshots remain in public Git history.** Review the API terms and decide whether to publish these counts before enabling it.
 
 1. Generate a personal API key in Garmin Connect Web. Keep the key private. It can access more than step counts.
 2. In GitHub Settings → Secrets and variables → Actions, add the repository secret `GARMIN_API_KEY`. Never put it in a file under docs, a workflow input or a PR.
 3. Once the workflow is on main, set the Actions variable `PUBLISH_GARMIN_STEPS` to `true` to opt into publication. Under Actions → Daily steps, run it on main. Verify the seven dates and counts on the Running page against Garmin Connect.
 4. Replace the secret before the key expires. If the job fails or a day is missing, the last published snapshot remains unchanged. The page shows its date range. To stop future updates, disable the variable and revoke the key. Existing public snapshots remain accessible.
+
+The initial archive is `data/steps.csv`. It contains only dates and counts, including the corrected July 1–2, 2017 split. Eight missing dates in 2017 are excluded from averages and break streaks. Regenerate the local preview with `node scripts/history.mjs data/steps.csv docs/steps.json`. Once initialized, the job reads the archive from the data branch. A gap longer than the seven-day refresh window requires backfilling missing dates in that archive before rerunning. The two 10K dates compare every possible recorded start date through the latest completed day.
 
 To test without account access, run `node --test test/steps.test.mjs`. The tests simulate Garmin responses.
