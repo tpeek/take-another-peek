@@ -53,6 +53,16 @@ async function terminal(page) {
   await page.click("#views");
   await page.clock.runFor(100);
   assert.equal(await log.count(), 0);
+
+  // A queued keystroke on a detached console must not start another reply.
+  await open(page, "terminal");
+  const prompts = await page.evaluate(() => {
+    const consoleView = document.querySelector(".console");
+    document.querySelector("#views").click();
+    consoleView.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    return consoleView.querySelectorAll("#log b").length;
+  });
+  assert.equal(prompts, 1);
 }
 
 async function running(page) {
@@ -130,6 +140,9 @@ async function controls(page) {
   const card = page.locator(".sample");
   await card.locator("h1").tap();
   assert.equal(await card.getAttribute("class"), "sample");
+  await page.getByRole("button", { name: "Move right", exact: true }).click();
+  assert(await page.locator(".reset-card").isVisible());
+  await page.locator(".reset-card").click();
   await card.press("ArrowRight");
   assert(await page.locator(".reset-card").isVisible());
   await card.press("Escape");
@@ -161,6 +174,9 @@ async function controls(page) {
   assert.notEqual(await quote.getAttribute("cite"), previous);
   assert.equal(await quote.getAttribute("cite"), await page.getAttribute(".journal-note a", "href"));
   const slider = page.locator(".trip input");
+  await slider.press("Home");
+  assert.equal(await slider.inputValue(), "0");
+  await page.getByRole("button", { name: "Play ride", exact: true }).waitFor();
   await slider.press("End");
   await slider.press("ArrowLeft");
   assert.equal(await slider.inputValue(), "7300");
@@ -172,6 +188,14 @@ async function controls(page) {
   await page.clock.runFor(5000);
   assert.equal(await slider.inputValue(), "7400");
   await page.getByRole("button", { name: "Replay ride" }).waitFor();
+  // If the trip controls disappear mid-frame, playback must stop updating.
+  const distance = await page.evaluate(() => {
+    document.querySelector("#playRide").click();
+    document.querySelector(".trip input").remove();
+    return document.querySelector(".trip output").textContent;
+  });
+  await page.clock.runFor(250);
+  assert.equal(await page.textContent(".trip output"), distance);
   await page.click("#views");
 
   await open(page, "seattle");
@@ -181,6 +205,11 @@ async function controls(page) {
   await stops.nth(1).press("Enter");
   assert.notEqual(await chapter.textContent(), about);
   assert.equal(await stops.nth(1).getAttribute("aria-pressed"), "true");
+  await stops.nth(2).press("Enter");
+  assert.equal(await stops.nth(1).getAttribute("aria-pressed"), "false");
+  assert.equal(await stops.nth(2).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator(".ferry").evaluate(el => el.getAnimations()
+    .filter(animation => animation.playState === "running").length), 1);
   // Start a fresh scene so a cancelled crossing cannot affect the motion check.
   await page.click("#views");
   await page.emulateMedia({ reducedMotion: "reduce" });

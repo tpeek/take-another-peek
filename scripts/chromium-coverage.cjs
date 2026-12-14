@@ -3,10 +3,11 @@ const { readFileSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-module.exports = function saveCoverage(entries, base) {
+module.exports = function saveCoverage(entries, bases) {
   const result = [];
   for (const { scriptId, url, source, functions } of entries) {
-    if (!url.startsWith(base)) continue;
+    const base = bases.find(prefix => url.startsWith(prefix));
+    if (!base) continue;
     // Ignore cache-busting query strings and use the same file URLs as Node.
     const path = new URL(url).pathname.slice(new URL(base).pathname.length);
     if (!/\.m?js$/.test(path)) continue;

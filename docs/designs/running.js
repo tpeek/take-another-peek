@@ -199,7 +199,6 @@ function records(h, end) {
   const target = h.days * 10000;
   const progress = 100 * h.total / target;
   const gap = Math.max(0, target-h.total);
-  const averageDate = value => value ? date(value) : "Not yet";
   return `<section class="run-records" aria-label="Step history">
     <div class="record-heading"><h2>Personal records</h2>
       <small>Fitbit + Garmin · Through ${date(end)}</small></div>
