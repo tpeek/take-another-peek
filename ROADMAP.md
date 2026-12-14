@@ -2,63 +2,53 @@
 
 The goal is 100 distinct ways to explore one portfolio. Every design should make it easy to find my work, get in touch and try another view.
 
+[Live designs](README.md#take-another-peek) · [Design ideas](#design-ideas) · [Contributing](CONTRIBUTING.md)
+
 ## Up next
 
-- [ ] Connect `tylerpeek.com`, check HTTPS and test direct links to the gallery and pinned designs.
-- [ ] Add a favicon, social sharing previews and a link back to the source from every design.
-- [ ] Expand the shared content with more about building UI libraries, leading a team and cycling across 48 states.
-- [ ] Build and publish more projects. Give each one a short write-up with a demo, source link and a decision worth explaining.
-- [x] Add an accessibility workflow for pull requests and record the [initial audit](ACCESSIBILITY.md).
-- [ ] Collect test coverage on pull requests and publish the initial results so contributors can see where help is needed.
+- [ ] **Finish HTTPS setup.** Verify the certificate for `tylerpeek.com`, enforce HTTPS and update the canonical, sharing and crawler URLs together. Test the gallery and pinned links over HTTPS.
+- [ ] **Verify analytics end to end.** Confirm a real visit reaches GoatCounter and test the traffic alerts with simulated counts.
+- [ ] **Publish test coverage.** Run tests on pull requests and share the first coverage report so contributors can see where help is needed.
+- [ ] **Test with assistive technology.** Start with VoiceOver in Safari and record results against the [accessibility plan](ACCESSIBILITY-PLAN.md).
+- [ ] **Show more work.** Expand the shared stories about UI libraries, leading a team and cycling across 48 states. Publish projects with a demo, source link and a decision worth explaining.
 
-## Planned
+## Quality and reliability
 
-### Quality across every design
+- [ ] **Accessibility.** Verify every applicable WCAG 2.2 Level A and AA criterion across designs, gallery views and interactive states. Track evidence and remaining gaps in the [plan](ACCESSIBILITY-PLAN.md).
+- [ ] **Regression tests.** Target 100% statement, branch, function and line coverage for site JavaScript. Cover pinning, shuffle, history, unavailable storage and design controls. Add phone and desktop screenshot comparisons.
+- [ ] **Browser support.** Build on the initial desktop review with physical mobile devices. Document the oldest versions tested across Chrome, Firefox, Safari and Edge, including the experience without JavaScript.
+- [ ] **Hosting failover.** Serve the same release from a second host, monitor both and rehearse switching traffic in both directions. Check HTTPS, pinned links and the gallery.
 
-- [ ] **Accessibility.** Follow the [accessibility plan](ACCESSIBILITY-PLAN.md) to verify WCAG 2.2 Level AA across every design and the gallery.
-- [ ] **Test coverage.** Target 100% of statements, branches, functions and lines in the site's JavaScript. Test observable behavior such as pinning, shuffling, navigation, unavailable storage and each design's controls. Add screenshot comparisons at phone and desktop sizes.
-- [ ] **Browser compatibility.** Test Chrome, Firefox, Safari and Edge on desktop and mobile. Document the oldest versions tested. Give very old browsers and visitors without JavaScript a readable HTML profile with working project and contact links. Add richer interactions where supported.
-- [ ] **Security vulnerability scanning.**
+## Growing the collection
 
-### Languages and translation
+- [ ] **Loading speed.** Load the active design first and preload the next one. Measure initial load and shuffle time as the collection grows.
+- [ ] **Gallery.** Add search, filters, favorites and keyboard shortcuts.
+- [ ] **Design analytics.** Distinguish random views from deliberate selections, pins and shuffles. Keep previews and terminal input out of analytics.
+- [ ] **Language picker.** Make it keyboard accessible across designs and the gallery. Show language names in their own language and remember the choice across shuffles and visits.
+- [ ] **Translations.** Move copy and accessibility labels into translation files with English fallback. Localize dates, numbers and units. Set page language and direction, test long text and right-to-left layouts, and review with fluent speakers.
 
-- [ ] Add a keyboard-accessible language picker to every design and the gallery. Show language names in their own language and remember the selection across shuffles and visits.
-- [ ] Move shared copy, design-specific text and accessibility labels into translation files. Fall back to English for missing strings and format numbers, dates and units for the selected locale.
-- [ ] Set the page language and text direction. Test longer translations and right-to-left layouts at phone and desktop sizes, then review translations with fluent speakers.
+## Questions to explore
 
-### Analytics
+- **Single sign-on (SSO).** Would syncing favorites or preferences across devices justify optional sign-in? Compare local storage with a shared identity provider across future apps. Consider privacy, accessibility, account deletion and maintenance. Keep the portfolio browsable without an account.
+- **Visitor voting.** Would a community favorites list help visitors discover designs? Explore how to limit repeat votes without requiring sign-in.
+- **A daily design.** Could a local event, news story or season inspire a daily draft? Preserve portfolio facts, credit the inspiration and review drafts before publishing. Keep the last working version if generation or checks fail.
 
-- [ ] Add privacy-friendly analytics to see which designs visitors choose, pin and shuffle past. Distinguish random page loads from deliberate selections, exclude gallery previews and never record terminal input.
+## Design ideas
 
-### Growing the collection
+- **Fireside.** A warm hearth with a still option.
+- **Scales.** A reptile-inspired layout built from overlapping scales.
+- **Mini-games.** Hide Snake, tic-tac-toe, Doom or other games in a design.
+- **Bird identification.** Identify pixel-art birds as they fly past.
+- **Ask Tyler.** Start with preset questions answered from the shared profile. Evaluate whether a small in-browser model adds enough value to justify its cost, latency and privacy tradeoffs.
+- **Places and activities.** Alaska, hiking, running and board games.
+- **Food and drink.** Vegetarian cooking and coffee.
+- **Arts and entertainment.** Books and movies.
+- **Holidays.** Christmas, Halloween, Fourth of July and Thanksgiving.
 
-- [ ] Split designs into independent modules. Load the active design first and preload the next one so Shuffle stays fast.
-- [ ] Add gallery search, filters, favorites and keyboard shortcuts.
-- [ ] Serve the same release from a second host. Monitor both hosts and test switching traffic during an outage, including HTTPS, pinned URLs and the gallery. Practice switching back.
+## Shipped
 
-## Ideas to explore
-
-- **A daily design.** Generate a draft each day inspired by a current event, local happening or seasonal theme. Keep the portfolio facts unchanged, credit the inspiration and review the draft before publishing. Keep the last working version if generation or checks fail.
-- **Visitor voting.** Let visitors pick a favorite design and explore the community's top picks.
-
-## Design todos
-
-- **Fireside.** Warm colors, a quiet hearth. Offer a still version of the fire.
-- **Scales.** Build a reptile-inspired layout from overlapping scales.
-- **Mini-games.** Hide Snake, tic-tac-toe, doom and other games in a design.
-- **Ask Tyler.** Prototype a chat interface using the shared portfolio content. Try preset questions first, then evaluate whether an AI model adds enough value to justify its cost, latency and privacy tradeoffs- maybe a tiny in browser model would work?
-- **Alaska theme**
-- **Board games theme**
-- **Vegetarian theme**
-- **Hiking theme**
-- **Movies theme**
-- **Books theme**
-- **Christmas theme**
-- **Halloween theme**
-- **4th of July theme**
-- **Thanksgiving theme**
-- **Bird game** Pixel art of different birds flying by, and you have to identify them.
-- **Running theme**
-- **Coffee theme**
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) to run the site or add a design.
+- Portfolio on `tylerpeek.com` with modular designs, shuffle, pinning, list and grid galleries, themed icons, social previews and source links.
+- Static profile and gallery for readers without JavaScript, structured data, sitemap, robots.txt and llms.txt.
+- GoatCounter page-load tracking with local visits and gallery previews excluded.
+- [CodeQL scans](.github/workflows/security.yml) and [Dependabot updates](.github/dependabot.yml).
+- [Automated accessibility checks](.github/workflows/accessibility.yml), [initial audit](ACCESSIBILITY.md) and [browser regression checks](scripts/browser-check.cjs).
