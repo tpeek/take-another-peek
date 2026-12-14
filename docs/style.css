@@ -1620,7 +1620,10 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 .ak-title label:hover { text-decoration: underline; }
 .ak-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Keep the sun circular while the landscape stretches to fit the header. */
-.ak-birds, .ak-sun { display: none; }
+.ak-plane { transform: translate(680px, 142px) rotate(-8deg); }
+.ak-head { transform-origin: -20px -39px; }
+.ak-stride { transform-origin: 0 -11px; }
+.ak-summer, .ak-sun { display: none; }
 .ak-sun {
   position: absolute;
   left: 59.167%;
@@ -1641,7 +1644,7 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   --ink: #281f3d;
   color: #281f3d;
 }
-.ak-postcard:has(label:last-child :checked) :is(.ak-sun, .ak-birds) { display: block; }
+.ak-postcard:has(label:last-child :checked) :is(.ak-sun, .ak-summer) { display: block; }
 .ak-postcard:has(label:last-child :checked) .ak-night { display: none; }
 .ak-postcard:has(label:last-child :checked) label:has(:checked) { background: #ffe295; }
 .ak-notes {
@@ -1685,10 +1688,11 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
     }
     & .ak-ripples { animation: tide 10s ease-in-out infinite alternate; }
     & .ak-sun { animation: ak-glow 6s ease-in-out infinite alternate; }
-    & .ak-birds { animation: ak-soar 23s linear infinite; }
-    & .ak-birds path { transform-box: fill-box; transform-origin: bottom; animation: wingbeat 3s infinite; }
-    & .ak-birds path:nth-child(2) { animation-delay: -.7s; }
-    & .ak-birds path:last-child { animation-delay: -1.6s; }
+    & .ak-plane { animation: ak-flight 28s linear -8s infinite; }
+    & .ak-head { animation: ak-drink 17s ease-in-out infinite; }
+    & .ak-family { animation: ak-walk 19s linear -3s infinite; }
+    & .ak-stride { animation: ak-step .55s ease-in-out infinite alternate; }
+    & .ak-back { animation-direction: alternate-reverse; }
     &.paused .ak-scene * { animation-play-state: paused; }
   }
 }
@@ -1700,15 +1704,28 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   from { box-shadow: 0 0 1vw .2vw #fff5bf66; }
   to { box-shadow: 0 0 3vw 1vw #fff5bfaa; }
 }
-@keyframes ak-soar {
-  0% { transform: translate(-50px, 10px); opacity: 0; }
-  10% { opacity: 1; }
-  38% { transform: translate(140px, -32px); }
-  72% { transform: translate(310px, -61px); }
-  90% { opacity: 1; }
-  100% { transform: translate(495px, -40px); opacity: 0; }
+/* The floatplane enters over the saddle and passes behind the high peak. */
+@keyframes ak-flight {
+  0% { transform: translate(500px, 310px) rotate(-27deg); }
+  25% { transform: translate(627px, 159px) rotate(-19deg); }
+  46% { transform: translate(730px, 124px) rotate(-4deg); }
+  74% { transform: translate(876px, 141px) rotate(9deg); }
+  100% { transform: translate(1000px, 260px) rotate(15deg); }
 }
-
+@keyframes ak-drink {
+  0%, 22%, 78%, 100% { transform: rotate(0); }
+  42%, 60% { transform: rotate(-56deg) scaleX(1.4); }
+  50% { transform: rotate(-52deg) scaleX(1.37); }
+}
+@keyframes ak-walk {
+  0% { transform: translateX(-32px); opacity: 0; }
+  12%, 88% { opacity: 1; }
+  100% { transform: translateX(85px); opacity: 0; }
+}
+@keyframes ak-step {
+  from { transform: skewX(-16deg); }
+  to { transform: skewX(16deg); }
+}
 @keyframes ak-smoke {
   from { stroke-dashoffset: 34; opacity: 0; }
   30% { opacity: .2; }
