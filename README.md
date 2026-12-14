@@ -16,7 +16,7 @@ Designing and building a website used to take days. With AI, now it takes second
 | [Swiss](https://tpeek.github.io/take-another-peek/?ui=swiss) | Expand the typography-led sections. |
 | [Playground](https://tpeek.github.io/take-another-peek/?ui=lab) | Change the typeface, color, corner radius and theme. |
 | [Seattle](https://tpeek.github.io/take-another-peek/?ui=seattle) | Take a ferry across Elliott Bay. |
-| [Running](https://tpeek.github.io/take-another-peek/?ui=running) | Explore a week of steps on the track. |
+| [Running](https://tpeek.github.io/take-another-peek/?ui=running) | Follow a pixel runner through the forest and explore daily steps and personal records. |
 
 ## Contributing
 

@@ -1,4 +1,4 @@
-// Public data contains only a week-ending date and seven daily counts, oldest first.
+// Validate the weekly chart independently of the optional historical summary.
 export function summarizeWeek(data) {
   if (!data || typeof data.end !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.end) ||
       !Array.isArray(data.steps) || data.steps.length !== 7 ||

@@ -127,7 +127,8 @@ async function audit(width) {
       await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
       await scan("Playground dark and moved");
     } else if (id === "running") {
-      await open("?ui=running&demo");
+      await open("?ui=running");
+      await page.locator(".run-records summary").press("Enter");
       await page.locator(".run-chart button").first().press("Enter");
       await page.locator(".run-profile summary").first().press("Enter");
       await scan("Running selected day and expanded profile");
