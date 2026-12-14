@@ -48,5 +48,6 @@ jobs:
           path: |
             reports/accessibility.json
             reports/accessibility.md
+            reports/failures/accessibility/
           if-no-files-found: warn
           retention-days: 30

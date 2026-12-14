@@ -1,7 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
-import { test, expect } from "playwright/test";
+import { test as base, expect } from "playwright/test";
+import diagnostics from "../scripts/diagnostics.cjs";
+
+const test = base.extend({
+  context: async ({ context }, use, info) => {
+    const errors = diagnostics.collectErrors(context);
+    await use(context);
+    if (info.status !== info.expectedStatus && errors.length) {
+      await info.attach("Console errors", { body: errors.join("\n"), contentType: "text/plain" });
+    }
+  },
+});
 
 // Render both revisions on one runner so fonts and browser versions match.
 const ref = process.env.VISUAL_BASE || "origin/main";

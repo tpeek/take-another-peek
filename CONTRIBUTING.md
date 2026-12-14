@@ -117,6 +117,28 @@ intentional changes in the PR. Once merged, they become the next baseline.
 New designs get both screenshots for first review. Removing a key fails
 the check. No baseline PNGs need to be committed.
 
+## Investigating failures
+
+Download the affected job's artifact from GitHub Actions within 30 days.
+
+- `browser-failure-<engine>` contains a full-page screenshot, `failures.json`
+  with the error, URL and viewport, `console.log` and `trace.zip`. Local runs
+  write these under `reports/failures/<engine>/`.
+- `accessibility` includes Markdown and JSON reports saved after every scan.
+  If a timeout interrupts one width, the audit attempts the other and still
+  fails the job. Look for `complete: false` and the `interrupted` widths in JSON.
+  Completed audits can still contain violations. Look under
+  `reports/failures/accessibility/<width>/` for each affected width's trace,
+  errors and numbered screenshots.
+- `visual-regression` includes failure screenshots, available console errors
+  and traces in its HTML report. Serve the extracted folder with
+  `npx playwright show-report <folder>` to use the embedded trace viewer.
+
+For standalone traces run `npx playwright show-trace path/to/trace.zip`.
+Console errors are diagnostic context since offline fixtures produce
+expected network errors. A failure before the browser opens or a terminated
+runner may leave only job logs or the last completed scan.
+
 ## Security checks
 
 The Security workflow runs CodeQL on JavaScript and GitHub Actions for
