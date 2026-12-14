@@ -79,3 +79,27 @@ Pinned themes are presentations of the same profile. Only the profile
 and gallery belong in the sitemap. When HTTPS works on the custom domain,
 update the canonical, Open Graph and JSON-LD URLs, robots.txt, sitemap.xml
 and llms.txt together.
+
+## Accessibility
+
+Run from the repository root with Node 22 or later. No preview server is required.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install --only-shell chromium
+npm run a11y
+```
+
+The check discovers designs from the gallery and loads local files in Chromium.
+When adding a design, add its important interaction states in
+`scripts/accessibility.mjs`. Inspect `reports/accessibility.md` for the summary
+and `reports/accessibility.json` for rule details. Review incomplete checks
+manually, especially contrast over artwork.
+
+The Accessibility workflow runs on PRs into main, pushes to main, Mondays at
+09:37 UTC and manual dispatch. Violations, failed assertions, page errors and
+horizontal overflow fail the check. GitHub Actions shows a job summary and
+retains the reports for 30 days. A required merge check would need a repository
+rule. The check runs independently of Pages deployment.
+
+See the [initial audit and manual checklist](ACCESSIBILITY.md).

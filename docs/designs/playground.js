@@ -17,7 +17,16 @@ ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).joi
  <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
  <option value="Courier New, monospace">Courier New</option>
  <option value="Palatino, Palatino Linotype, serif">Palatino</option>
-</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark mode</label></aside><div class="sample" tabindex="0" aria-label="Profile card. Drag the TP badge or use arrow keys to move. Press Escape to reset."><b title="Drag to move">TP</b><button class="reset-card" hidden>Reset position</button>${nameTag}<div id="copy" aria-live="polite">${overview}</div></div></section>`;
+</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark mode</label>
+<div class="nudge" role="group" aria-label="Move profile card">
+  <span>Move</span>
+  ${["Left", "Up", "Down", "Right"].map((direction, i) =>
+    `<button data-move="Arrow${direction}" aria-label="Move ${direction.toLowerCase()}">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
+        <path transform="rotate(${[180,270,90,0][i]} 9 9)" fill="none" stroke="currentColor" stroke-width="1.6" d="M2 9h13m-6-6 6 6-6 6"/>
+      </svg>
+    </button>`).join("")}
+</div></aside><div class="sample" role="group" tabindex="0" aria-label="Profile card. Drag the TP badge or use arrow keys to move. Press Escape to reset."><b title="Drag to move">TP</b><button class="reset-card" hidden>Reset position</button>${nameTag}<div id="copy" aria-live="polite">${overview}</div></div></section>`;
 }
 
 export function setup({ preview } = {}) {
@@ -47,6 +56,14 @@ export function setup({ preview } = {}) {
   const bench = $(".bench");
   const controls = $(".bench aside");
   const reset = $(".reset-card");
+  // Keep keyboard order aligned with the card-first layout on narrow screens.
+  const narrow = matchMedia("(max-width: 740px)");
+  function orderCard() {
+    if (narrow.matches) bench.prepend(card);
+    else bench.append(card);
+  }
+  orderCard();
+  narrow.addEventListener("change", orderCard);
   let offsetX = 0, offsetY = 0, dragStart;
   const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
   function placeCard(x, y) {
@@ -54,7 +71,7 @@ export function setup({ preview } = {}) {
     const box = card.getBoundingClientRect();
     const area = bench.getBoundingClientRect();
     const panel = controls.getBoundingClientRect();
-    const stacked = getComputedStyle(bench).flexDirection === "column-reverse";
+    const stacked = narrow.matches;
     const left = box.left - offsetX;
     const top = box.top - offsetY;
     const minLeft = stacked ? 8 : panel.right + 12;
@@ -92,19 +109,24 @@ export function setup({ preview } = {}) {
   card.onpointerup = endDrag;
   card.onpointercancel = endDrag;
   card.onlostpointercapture = endDrag;
-  card.onkeydown = (event) => {
-    if (event.key === "Escape") return reset.click();
-    if (event.target !== card) return;
-    const step = event.shiftKey ? 40 : 10;
+  function move(key, step) {
     const moves = {
       ArrowLeft: [-step, 0],
       ArrowRight: [step, 0],
       ArrowUp: [0, -step],
       ArrowDown: [0, step],
     };
-    if (!moves[event.key]) return;
+    const [x, y] = moves[key];
+    placeCard(offsetX + x, offsetY + y);
+  }
+  for (const button of controls.querySelectorAll("[data-move]")) {
+    button.onclick = () => move(button.dataset.move, 10);
+  }
+  card.onkeydown = (event) => {
+    if (event.key === "Escape") return reset.click();
+    if (event.target !== card || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
-    placeCard(offsetX + moves[event.key][0], offsetY + moves[event.key][1]);
+    move(event.key, event.shiftKey ? 40 : 10);
   };
   const topic = $("#topic");
   topic.onchange = () => {
@@ -118,5 +140,8 @@ export function setup({ preview } = {}) {
   radius.oninput = () =>
     ($(".sample").style.borderRadius = radius.value + "px");
   dark.onchange = () => $(".sample").classList.toggle("dark", dark.checked);
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    narrow.removeEventListener("change", orderCard);
+  };
 }

@@ -174,7 +174,7 @@ export function render() {
     <blockquote aria-live="polite" aria-atomic="true" cite="${url}">“${quote}”</blockquote>
     <figcaption><a href="${url}">Cycling journal · ${day} ↗</a></figcaption>
   </figure>`;
-  return `<section class="land"><div>7,400 MILES &nbsp; / &nbsp; 48 STATES &nbsp; / &nbsp; 111 DAYS</div>${nameTag}${body("about", true)}${scene}<section class="trip"><button id="playRide">Replay</button><label>Trip progress <output aria-live="off"></output><input aria-label="Miles into trip" type="range" min="0" max="7400" step="1" value="7400"></label></section><h2>${sections.ride.title}</h2>${body("ride")}${excerpt}<section class="dayjob"><h2>${sections.work.title}</h2>${body("work", true)}</section></section>`;
+  return `<section class="land"><div>7,400 MILES &nbsp; / &nbsp; 48 STATES &nbsp; / &nbsp; 111 DAYS</div>${nameTag}${body("about", true)}${scene}<section class="trip"><button id="playRide">Replay</button><label>Trip progress <output aria-live="off"></output><input aria-label="Trip progress in miles" type="range" min="0" max="7400" step="1" value="7400"></label></section><h2>${sections.ride.title}</h2>${body("ride")}${excerpt}<section class="dayjob"><h2>${sections.work.title}</h2>${body("work", true)}</section></section>`;
 }
 
 export function setup({ preview }) {
@@ -233,6 +233,7 @@ export function setup({ preview }) {
   function draw(value) {
     slider.value = Math.round(value);
     output.textContent = miles.format(slider.valueAsNumber) + " mi";
+    slider.setAttribute("aria-valuetext", miles.format(slider.valueAsNumber) + " miles");
     // Invert the foreground quadratic and align the bike with its tangent.
     const x = 80 + (1040 * value) / end;
     const t = (Math.sqrt(810000 + 1200 * x) - 900) / 600;
