@@ -95,6 +95,28 @@ A seeded random sequence and Playwright clock keep the journeys repeatable.
 A design's `setup`
 can return a cleanup function to detach listeners and observers on navigation.
 
+## Visual regression checks
+
+After `npm ci --ignore-scripts` and `npx playwright install --only-shell chromium`,
+run `npm run visual`. It reads the working tree and `origin/main` directly.
+Use `VISUAL_BASE=HEAD npm run visual` to check uncommitted edits against HEAD.
+Open the report with `npx playwright show-report reports/visual/html`.
+
+On every PR the Tests workflow compares the proposed merge with the PR's
+base commit. A manual workflow run compares with the previous commit.
+Both revisions render in the same Chromium environment, with a repeatable
+random sequence, reduced motion and the same local step data. Each gallery
+key gets full-page screenshots at 1440 × 900 and 390 × 844 CSS pixels.
+The suite uses Playwright's perceptual color threshold of 0.1 and allows
+zero differing pixels above that threshold.
+
+Download and extract the `visual-regression` artifact within 30 days.
+Open `index.html` to inspect the captured images. A changed existing design
+fails its comparison and includes expected, actual and diff images. Review
+intentional changes in the PR. Once merged, they become the next baseline.
+New designs get both screenshots for first review. Removing a key fails
+the check. No baseline PNGs need to be committed.
+
 ## Security checks
 
 The Security workflow runs CodeQL on JavaScript and GitHub Actions for
