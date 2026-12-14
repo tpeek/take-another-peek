@@ -2,20 +2,28 @@
 
 The goal is 100 distinct ways to explore one portfolio. Every design should make it easy to find my work, get in touch and try another view.
 
-[Live designs](README.md#take-another-peek) · [Design ideas](#design-ideas) · [Contributing](CONTRIBUTING.md)
+[Live designs](README.md#take-another-peek) · [Testing](README.md#testing) · [Design ideas](#design-ideas) · [Contributing](CONTRIBUTING.md)
 
 ## Up next
 
 - [ ] **Finish HTTPS setup.** Verify the certificate for `tylerpeek.com`, enforce HTTPS and update the canonical, sharing and crawler URLs together. Test the gallery and pinned links over HTTPS.
 - [ ] **Verify analytics end to end.** Confirm a real visit reaches GoatCounter and test the traffic alerts with simulated counts.
-- [ ] **Publish test coverage.** Run tests on pull requests and share the first coverage report so contributors can see where help is needed.
 - [ ] **Test with assistive technology.** Start with VoiceOver in Safari and record results against the [accessibility plan](ACCESSIBILITY-PLAN.md).
 - [ ] **Show more work.** Expand the shared stories about UI libraries, leading a team and cycling across 48 states. Publish projects with a demo, source link and a decision worth explaining.
+
+## Completed testing milestones
+
+- [x] **Publish coverage on pull requests.** [Node tests](https://github.com/tpeek/take-another-peek/pull/13) and [combined Chromium coverage](https://github.com/tpeek/take-another-peek/pull/15) produce an Actions summary and a downloadable report for every site JavaScript file.
+- [x] **Test visitor journeys in three browsers.** [Chromium, Firefox and WebKit](https://github.com/tpeek/take-another-peek/pull/14) exercise shuffle, pinning, reloads, history, keyboard navigation, gallery previews and playback controls.
+- [x] **Test Running with local data.** [Fixture tests](https://github.com/tpeek/take-another-peek/pull/16) cover weekly snapshots without history, missing syncs, invalid dates, offline requests and recovery.
+- [x] **Reach 100% coverage.** [GitHub Actions verified](https://github.com/tpeek/take-another-peek/actions/runs/49363194892) 100% of statements, branches, functions and lines. Each metric must stay at or above 95%.
+- [x] **Compare desktop and mobile layouts.** [Visual checks](https://github.com/tpeek/take-another-peek/pull/17) launched with 14 comparisons across seven designs and discover new designs from the gallery.
+- [x] **Preserve failure evidence.** [Diagnostics](https://github.com/tpeek/take-another-peek/pull/18) retain screenshots, traces and console errors. An interrupted accessibility scan preserves completed results and lets the other viewport run.
+- [x] **Protect main.** Eight required checks cover Node, three browser engines, accessibility and CodeQL. Visual differences stay advisory so intentional changes can be reviewed.
 
 ## Quality and reliability
 
 - [ ] **Accessibility.** Verify every applicable WCAG 2.2 Level A and AA criterion across designs, gallery views and interactive states. Track evidence and remaining gaps in the [plan](ACCESSIBILITY-PLAN.md).
-- [ ] **Regression tests.** Target 100% statement, branch, function and line coverage for site JavaScript. Cover pinning, shuffle, history, unavailable storage and design controls. Add phone and desktop screenshot comparisons.
 - [ ] **Browser support.** Build on the initial desktop review with physical mobile devices. Document the oldest versions tested across Chrome, Firefox, Safari and Edge, including the experience without JavaScript.
 - [ ] **Hosting failover.** Serve the same release from a second host, monitor both and rehearse switching traffic in both directions. Check HTTPS, pinned links and the gallery.
 
