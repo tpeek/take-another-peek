@@ -8,7 +8,8 @@
     "coverage": "c8 npm test",
     "browser": "node scripts/browser-check.cjs",
     "coverage:combined": "c8 npm run test:combined",
-    "test:combined": "npm test && node scripts/browser-check.cjs chromium --coverage"
+    "test:combined": "npm test && node scripts/browser-check.cjs chromium --coverage",
+    "coverage:check": "node scripts/check-coverage.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

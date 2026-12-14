@@ -56,10 +56,14 @@ and full navigations and verifies script sources against the checkout.
 Every .js and .mjs file under docs counts, including unloaded designs.
 Firefox and WebKit run interaction checks separately.
 
-After a successful combined run, see the Actions summary or extract the
-`site-coverage` artifact within 30 days. Failures prevent publication of
-partial results. Coverage has no minimum threshold. Shuffle can change
-which branches run, so small differences between runs are expected.
+Run `npm run coverage:check` immediately after `npm run coverage:combined`
+to enforce the same minimum as CI. Statements, branches, functions and
+lines must each reach 95% across the site. Exactly 95% passes. Missing
+or invalid metrics fail the check.
+
+The Chromium job publishes the Actions summary and the `site-coverage`
+artifact before checking the minimum, so a low score can be investigated
+for 30 days. The standalone Node job does not apply the minimum.
 
 ## Browser regression checks
 
@@ -79,6 +83,14 @@ loopback base URL with a trailing slash if needed. Off-origin requests are block
 The suite checks keyboard focus, shuffle, pinned reloads, history, gallery
 links and inert previews, Playground movement and reset, Ride reduced motion,
 Running history and playback controls in Ride, Running and Seattle.
+It also exercises Terminal commands and intro interruption, blocked session
+storage, color contrast, ride scrubbing and Seattle chapter changes. Running
+uses local fixtures for older weekly data, invalid snapshots, missing syncs,
+server errors and offline requests, then restores the local snapshot.
+Production entry checks serve the checkout through Playwright interception.
+The analytics pixel and public step data are simulated locally, including
+privacy preferences and a snapshot at the 10K average target.
+A seeded random sequence and Playwright clock keep the journeys repeatable.
 
 A design's `setup`
 can return a cleanup function to detach listeners and observers on navigation.

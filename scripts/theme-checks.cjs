@@ -1,0 +1,256 @@
+const assert = require("node:assert/strict");
+
+// Start in the gallery and use normal in-page navigation between scenarios.
+async function open(page, id) {
+  await page.locator(`#designs a[href$="?ui=${id}"]`).press("Enter");
+  assert.equal(await page.getAttribute("body", "class"), id);
+}
+
+async function terminal(page) {
+  await page.clock.install();
+  await open(page, "terminal");
+  const log = page.getByRole("log");
+  const input = page.getByRole("textbox", { name: "Command" });
+  assert.equal(await log.getAttribute("aria-busy"), "true");
+  await page.clock.runFor(400);
+  assert.equal(await log.locator("h1").textContent(), "Tyler Peek");
+  await input.press("Escape");
+  assert.equal(await log.getAttribute("aria-busy"), null);
+  assert.deepEqual(await log.locator("b").allTextContents(), ["~ % whoami", "~ % work", "~ % ride"]);
+
+  async function submit(text) {
+    await input.fill(text);
+    await input.press("Enter");
+    assert.equal(await input.inputValue(), "");
+    assert(await input.evaluate(el => el === document.activeElement));
+    return log.locator(":scope > div:last-child > div").textContent();
+  }
+  const help = await submit("  HeLP  ");
+  assert.match(help, /^Commands: whoami, .*help, clear$/);
+  const before = await log.textContent();
+  await submit("   ");
+  assert.equal(await log.textContent(), before);
+  assert.equal(await submit("<em>oops</em>"), "Unknown command. Try help.");
+  assert.equal(await log.locator("b em").count(), 0);
+  // This string is input to the simulated terminal only.
+  assert.equal(await submit("rm -rf /"), "Nice try");
+  await submit("whoami");
+  assert.equal(await log.locator("h2").last().textContent(), "Tyler Peek");
+  const key = name => page.getByRole("button", { name, exact: true });
+  await key("clear").press("Space");
+  assert.equal(await log.textContent(), "Tyler Peek");
+  assert.equal(await log.locator("h1").count(), 1);
+  await key("about").click();
+  assert.match(await log.textContent(), /Seattle/);
+  await page.click("#views");
+
+  await open(page, "terminal");
+  await page.clock.runFor(20000);
+  assert.equal(await log.getAttribute("aria-busy"), null);
+  assert.equal(await log.locator("b").count(), 3);
+  await page.click("#views");
+  await open(page, "terminal");
+  await page.click("#views");
+  await page.clock.runFor(100);
+  assert.equal(await log.count(), 0);
+
+  // A queued keystroke on a detached console must not start another reply.
+  await open(page, "terminal");
+  const prompts = await page.evaluate(() => {
+    const consoleView = document.querySelector(".console");
+    document.querySelector("#views").click();
+    consoleView.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    return consoleView.querySelectorAll("#log b").length;
+  });
+  assert.equal(prompts, 1);
+}
+
+async function running(page) {
+  const week = { end: "2020-01-07", steps: [0, 2000, 3000, 4000, 5000, 6000, 8000] };
+  const history = page.getByRole("region", { name: "Step history" });
+  const log = page.getByRole("region", { name: "Step log" });
+  const output = log.locator("output");
+  const days = log.getByRole("button");
+  const endpoint = new URL("/steps.json", page.url()).href;
+  async function scenario(reply, check) {
+    await page.route(endpoint, reply);
+    try {
+      await open(page, "running");
+      await check();
+      assert.equal(await history.count(), 0);
+      await page.click("#views");
+    } finally {
+      await page.unroute(endpoint, reply);
+    }
+  }
+
+  // Older snapshots contain a week without an all-time summary.
+  await scenario(route => route.fulfill({ json: week }), async () => {
+    await output.waitFor();
+    assert.match(await log.innerText(), /2020/);
+    assert.equal(await output.innerText(), "28,000");
+    assert.equal(await days.count(), 7);
+    await days.first().press("Enter");
+    assert.equal(await output.innerText(), "0");
+    assert.match(await log.locator("small").textContent(), /Wednesday/);
+    await days.last().press("Space");
+    assert.equal(await output.innerText(), "8,000");
+    assert.equal(await days.first().getAttribute("aria-pressed"), "false");
+    assert.equal(await days.last().getAttribute("aria-pressed"), "true");
+    await days.last().click();
+    assert.equal(await output.innerText(), "28,000");
+    assert.equal(await log.locator("small").textContent(), "Week total");
+    assert.equal(await log.locator('[aria-pressed="true"]').count(), 0);
+  });
+
+  const unavailable = "The step log is unavailable right now.";
+  for (const [reply, message] of [
+    [route => route.fulfill({ status: 404 }), "Waiting for the first Garmin sync."],
+    [route => route.fulfill({ status: 503 }), unavailable],
+    [route => route.abort(), unavailable],
+    [route => route.fulfill({ json: { ...week, steps: [1] } }), unavailable],
+    [route => route.fulfill({ json: { ...week, end: "2020-02-31" } }), unavailable],
+  ]) {
+    await scenario(reply, async () => {
+      await log.getByText(message, { exact: true }).waitFor();
+      assert.equal(await days.count(), 0);
+      assert.equal(await output.count(), 0);
+    });
+  }
+
+  // Recover using the checkout's real snapshot after removing all routes.
+  await open(page, "running");
+  await history.waitFor();
+  const snapshot = require("../docs/steps.json");
+  assert((await history.textContent()).includes(snapshot.history.best.toLocaleString("en-US")));
+  await output.waitFor();
+  const frame = () => page.locator(".run-scene canvas").evaluate(el => el.toDataURL());
+  const initial = await frame();
+  await page.clock.runFor(4000);
+  assert.notEqual(await frame(), initial);
+  await page.getByRole("button", { name: "Pause runner" }).press("Enter");
+  const paused = await frame();
+  await page.clock.runFor(500);
+  assert.equal(await frame(), paused);
+  await page.click("#views");
+}
+
+async function controls(page) {
+  await open(page, "lab");
+  const card = page.locator(".sample");
+  await card.locator("h1").tap();
+  assert.equal(await card.getAttribute("class"), "sample");
+  await page.getByRole("button", { name: "Move right", exact: true }).click();
+  assert(await page.locator(".reset-card").isVisible());
+  await page.locator(".reset-card").click();
+  await card.press("ArrowRight");
+  assert(await page.locator(".reset-card").isVisible());
+  await card.press("Escape");
+  await page.selectOption("#topic", "work");
+  await page.selectOption("#topic", "");
+  assert.equal(await page.locator("#copy h2").count(), 0);
+  const color = page.locator("#accentColor");
+  for (const [hex, ink] of [["#000000", "white"], ["#ffffff", "black"]]) {
+    await color.evaluate((el, value) => {
+      el.value = value;
+      el.dispatchEvent(new Event("input"));
+    }, hex);
+    assert.equal(await card.locator("b").evaluate(el => el.style.color), ink);
+  }
+  await page.click("#randomAccent");
+  assert.notEqual(await color.inputValue(), "#ffffff");
+  await page.selectOption("#profileFont", { label: "Georgia" });
+  assert.match(await card.evaluate(el => el.style.fontFamily), /Georgia/);
+  await page.locator(".bench input[type=range]").press("End");
+  assert.equal(await card.evaluate(el => el.style.borderRadius), "64px");
+  await page.getByLabel("Dark mode").check();
+  assert(await card.evaluate(el => el.classList.contains("dark")));
+  await page.click("#views");
+
+  await open(page, "trail");
+  const quote = page.locator(".journal-note blockquote");
+  const previous = await quote.getAttribute("cite");
+  await page.click("#shuffleQuote");
+  assert.notEqual(await quote.getAttribute("cite"), previous);
+  assert.equal(await quote.getAttribute("cite"), await page.getAttribute(".journal-note a", "href"));
+  const slider = page.locator(".trip input");
+  await slider.press("Home");
+  assert.equal(await slider.inputValue(), "0");
+  await page.getByRole("button", { name: "Play ride", exact: true }).waitFor();
+  await slider.press("End");
+  await slider.press("ArrowLeft");
+  assert.equal(await slider.inputValue(), "7300");
+  await slider.press("ArrowRight");
+  assert.equal(await slider.inputValue(), "7400");
+  await page.getByRole("button", { name: "Replay ride" }).press("Enter");
+  await page.getByRole("button", { name: "Pause ride" }).press("Enter");
+  await page.locator("#playRide").press("Enter");
+  await page.clock.runFor(5000);
+  assert.equal(await slider.inputValue(), "7400");
+  await page.getByRole("button", { name: "Replay ride" }).waitFor();
+  // If the trip controls disappear mid-frame, playback must stop updating.
+  const distance = await page.evaluate(() => {
+    document.querySelector("#playRide").click();
+    document.querySelector(".trip input").remove();
+    return document.querySelector(".trip output").textContent;
+  });
+  await page.clock.runFor(250);
+  assert.equal(await page.textContent(".trip output"), distance);
+  await page.click("#views");
+
+  await open(page, "seattle");
+  const stops = page.locator(".crossings button");
+  const chapter = page.locator("main section h2");
+  const about = await chapter.textContent();
+  await stops.nth(1).press("Enter");
+  assert.notEqual(await chapter.textContent(), about);
+  assert.equal(await stops.nth(1).getAttribute("aria-pressed"), "true");
+  await stops.nth(2).press("Enter");
+  assert.equal(await stops.nth(1).getAttribute("aria-pressed"), "false");
+  assert.equal(await stops.nth(2).getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator(".ferry").evaluate(el => el.getAnimations()
+    .filter(animation => animation.playState === "running").length), 1);
+  // Start a fresh scene so a cancelled crossing cannot affect the motion check.
+  await page.click("#views");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await open(page, "seattle");
+  const ferry = page.locator(".ferry");
+  const position = () => ferry.evaluate(el => getComputedStyle(el).transform);
+  const start = await position();
+  await stops.nth(1).press("Space");
+  assert.notEqual(await position(), start);
+  assert.equal(await ferry.evaluate(el => el.getAnimations().length), 0);
+  await stops.first().press("Space");
+  assert.equal(await chapter.textContent(), about);
+  assert.equal(await stops.nth(1).getAttribute("aria-pressed"), "false");
+  assert.equal(await position(), start);
+  await page.click("#views");
+}
+
+async function withoutStorage(page) {
+  // Last scenario in this document. Simulate a browser blocking session storage.
+  await page.evaluate(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      configurable: true,
+      get() { throw new DOMException("Storage disabled", "SecurityError"); },
+    });
+  });
+  await page.locator('[data-view="list"]').press("Enter");
+  await open(page, "swiss");
+  await page.locator("#pin").press("Enter");
+  assert.equal(await page.getAttribute("#pin", "aria-pressed"), "false");
+  await page.click("#views");
+  await page.locator("#mix").press("Enter");
+  assert.equal(await page.locator("main h1").count(), 1);
+  assert.equal(new URL(page.url()).search, "");
+  await page.goBack();
+  assert.equal(await page.getAttribute("body", "class"), "gallery");
+}
+
+module.exports = async function checkThemes(page) {
+  await terminal(page);
+  await running(page);
+  await controls(page);
+  await withoutStorage(page);
+};
