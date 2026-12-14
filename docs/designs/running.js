@@ -271,7 +271,7 @@ function loadSteps(preview) {
   const controller = new AbortController();
   // The data branch updates independently of Pages. Never send the page URL.
   const timeout = setTimeout(() => controller.abort(), 8000);
-  fetch(local ? new URL("../steps.json", import.meta.url) : "https://raw.githubusercontent.com/tpeek/take-another-peek/running-data/steps.json", {
+  fetch(local ? new URL("/steps.json", location.origin) : "https://raw.githubusercontent.com/tpeek/take-another-peek/running-data/steps.json", {
     signal: controller.signal, referrerPolicy: "no-referrer", credentials: "omit",
   })
     .then(response => {
