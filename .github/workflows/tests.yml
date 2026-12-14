@@ -77,3 +77,6 @@ jobs:
             !reports/coverage/tmp/
           if-no-files-found: error
           retention-days: 30
+      - name: Require at least 95% for each combined coverage metric
+        if: matrix.engine == 'chromium'
+        run: npm run coverage:check
