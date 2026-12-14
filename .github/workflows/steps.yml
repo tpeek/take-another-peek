@@ -40,29 +40,29 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
       - name: Publish validated counts on a separate data branch
         env:
           WEEK: ${{ needs.collect.outputs.week }}
         run: |
           set -euo pipefail
-          node --input-type=module <<'JS' > "$RUNNER_TEMP/steps.json"
-          import { summarizeWeek } from './docs/steps.mjs';
-          const {end, steps} = JSON.parse(process.env.WEEK);
-          summarizeWeek({end, steps});
-          console.log(JSON.stringify({end, steps}));
-          JS
+          git fetch origin refs/heads/running-data
+          source=data/steps.csv
+          if git cat-file -e FETCH_HEAD:history.csv; then
+            source="$RUNNER_TEMP/prior.csv"
+            git show FETCH_HEAD:history.csv > "$source"
+          fi
+          node scripts/history.mjs "$source" "$RUNNER_TEMP/steps.json" "$RUNNER_TEMP/history.csv"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code origin refs/heads/running-data; then
-            git fetch origin refs/heads/running-data
-            git switch --detach FETCH_HEAD
-            test -f steps.json && test ! -L steps.json || exit 1
-          else
-            git switch --orphan running-data
-          fi
-          cp "$RUNNER_TEMP/steps.json" steps.json
-          git add -- steps.json
+          git switch --detach FETCH_HEAD
+          test ! -L steps.json && test ! -L history.csv || exit 1
+          cp "$RUNNER_TEMP/steps.json" "$RUNNER_TEMP/history.csv" .
+          git add -- steps.json history.csv
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh weekly step counts"
+            git commit -m "Refresh daily history and step records"
             git push origin HEAD:refs/heads/running-data
           fi
