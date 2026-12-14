@@ -1620,7 +1620,25 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 .ak-title label:hover { text-decoration: underline; }
 .ak-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Keep the sun circular while the landscape stretches to fit the header. */
-.ak-plane { transform: translate(680px, 142px) rotate(-8deg); }
+.ak-plane {
+  --start: -45px;
+  --climb: 405px;
+  --exit: 124px;
+  transform: translate(680px, 142px) rotate(-8deg);
+  filter: drop-shadow(0 0 1.5px #ffdfaa);
+}
+@media (min-width: 801px) {
+  .ak-postcard:has(label:last-child :checked) .ak-trees {
+    transform-origin: right;
+    transform: scaleX(1.14);
+  }
+}
+.ak-moose {
+  transform: translate(866px, 438px);
+  filter: drop-shadow(-1px -1px .6px #ffdba780);
+}
+.ak-leg { transform-origin: 0 -30px; }
+.ak-leg.ak-far { --direction: -1; }
 .ak-head { transform-origin: -20px -39px; }
 .ak-stride { transform-origin: 0 -11px; }
 .ak-summer, .ak-sun { display: none; }
@@ -1664,6 +1682,9 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 @media (max-width: 800px) {
   .ak-postcard { background: var(--sky); }
   .ak-scene { inset: auto 0 0 auto; width: 150%; height: 61vw; }
+  /* Keep the bank connected to the left edge of the cropped mobile scene. */
+  .ak-bank { transform: translate(284px, 9px); }
+  .ak-plane { --start: 355px; --climb: 645px; --exit: 230px; }
   .ak-title { padding: 24px 5vw 60vw; }
   .ak-title label { font-size: 13px; padding-inline: 9px; }
   .alaska h1 { font-size: 15vw; }
@@ -1688,9 +1709,11 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
     }
     & .ak-ripples { animation: tide 10s ease-in-out infinite alternate; }
     & .ak-sun { animation: ak-glow 6s ease-in-out infinite alternate; }
-    & .ak-plane { animation: ak-flight 28s linear -8s infinite; }
-    & .ak-head { animation: ak-drink 17s ease-in-out infinite; }
-    & .ak-family { animation: ak-walk 19s linear -3s infinite; }
+    & .ak-plane { animation: ak-flight 32s linear infinite; }
+    & .ak-moose { animation: ak-visit 36s linear infinite; }
+    & .ak-leg { transform: skewX(calc(var(--direction, 1) * 15deg * sin(var(--ak-phase)))); }
+    & .ak-head { animation: ak-drink 36s ease-in-out infinite; }
+    & .ak-family { animation: ak-walk 19s linear -6s infinite; }
     & .ak-stride { animation: ak-step .55s ease-in-out infinite alternate; }
     & .ak-back { animation-direction: alternate-reverse; }
     &.paused .ak-scene * { animation-play-state: paused; }
@@ -1704,23 +1727,34 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   from { box-shadow: 0 0 1vw .2vw #fff5bf66; }
   to { box-shadow: 0 0 3vw 1vw #fff5bfaa; }
 }
-/* The floatplane enters over the saddle and passes behind the high peak. */
 @keyframes ak-flight {
-  0% { transform: translate(500px, 310px) rotate(-27deg); }
-  25% { transform: translate(627px, 159px) rotate(-19deg); }
-  46% { transform: translate(730px, 124px) rotate(-4deg); }
-  74% { transform: translate(876px, 141px) rotate(9deg); }
-  100% { transform: translate(1000px, 260px) rotate(15deg); }
+  from { transform: translate(var(--start), 354px) rotate(-2deg); }
+  35% { transform: translate(var(--climb), 332px) rotate(-9deg); }
+  to { transform: translate(1245px, var(--exit)) rotate(-7deg); }
+}
+/* Drive each stride from distance traveled so the feet stop at the water. */
+@property --ak-phase {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes ak-visit {
+  0% { transform: translate(1270px, 458px); --ak-phase: 0turn; }
+  23% { transform: translate(970px, 447px); --ak-phase: 9turn; }
+  31%, 63% { transform: translate(866px, 438px); --ak-phase: 12turn; }
+  64% { transform: translate(866px, 438px) scaleX(-1); --ak-phase: 12turn; }
+  72% { transform: translate(970px, 447px) scaleX(-1); --ak-phase: 15turn; }
+  95%, 100% { transform: translate(1270px, 458px) scaleX(-1); --ak-phase: 24turn; }
 }
 @keyframes ak-drink {
-  0%, 22%, 78%, 100% { transform: rotate(0); }
-  42%, 60% { transform: rotate(-56deg) scaleX(1.4); }
-  50% { transform: rotate(-52deg) scaleX(1.37); }
+  0%, 33%, 61%, 100% { transform: rotate(0); }
+  42%, 53% { transform: rotate(-56deg) scaleX(1.4); }
+  48% { transform: rotate(-52deg) scaleX(1.37); }
 }
 @keyframes ak-walk {
-  0% { transform: translateX(-32px); opacity: 0; }
+  0% { transform: translateX(-46px); opacity: 0; }
   12%, 88% { opacity: 1; }
-  100% { transform: translateX(85px); opacity: 0; }
+  100% { transform: translateX(74px); opacity: 0; }
 }
 @keyframes ak-step {
   from { transform: skewX(-16deg); }

@@ -65,6 +65,7 @@ function landscape() {
   </svg>
   <div class="ak-sun"></div>
   <svg viewBox="0 0 1200 500" preserveAspectRatio="none">
+    <use href="#ak-range"/>
     <g class="ak-summer">
       <g class="ak-plane" fill="var(--ink)">
         <path d="M-26-2l-5-12h6l8 10 15 1 5-6h11l6 7 8 1v6H3L-26 1Z"/>
@@ -74,35 +75,11 @@ function landscape() {
         <path stroke="var(--ink)" stroke-width="2" d="M0 4l-5 9M15 4l4 9M30-7v18"/>
       </g>
     </g>
-    <use href="#ak-range"/>
     <path fill="url(#ak-water)" d="M0 380H1200V500H0Z"/>
     <use href="#ak-range" transform="translate(0 570) scale(1 -.5)" opacity=".56"/>
     <path class="ak-ripples" stroke="var(--snow)" opacity=".42" stroke-width="2" d="${ripples}"/>
-    <g class="ak-summer" fill="#180f24">
-      <path d="M430 414l61-6h164l49 6-80 3H488Z"/>
-      <g transform="translate(551 409)">
-        <g class="ak-family">
-          <g id="ak-bear">
-            <path d="M-20-10Q-23-23-8-22L2-24Q9-29 16-20L21-19L24-15L29-14L28-10L19-9L12-6Q-3-3-14-7Z"/>
-            <circle cx="18" cy="-20" r="2.7"/>
-            <path class="ak-stride" d="M-20-14L-18 0H-9L-13-3L-9-12ZM9-13L11 0H20L16-4L17-12Z"/>
-            <path class="ak-stride ak-back" d="M-13-12L-8 0H0L-4-4L-4-11ZM4-10L2 0H10L8-3L11-12Z"/>
-          </g>
-          <use href="#ak-bear" transform="translate(-43 0) scale(.56 .64)"/>
-        </g>
-      </g>
-      <path d="M785 444l54-9 106-6 40 14-129 5Z"/>
-      <g transform="translate(866 438)">
-        <path d="M-26-38Q-21-56-7-50L19-46Q31-46 29-31L22-25Q8-31-7-25Q-23-21-26-38Z"/>
-        <path d="M-23-37L-20-20L-23 0H-18L-14-19L-10-32L-9 0H-4L-3-34ZM12-35L18-19L13-1H18L24-19L23-30L29-17L31-2H36L34-19L28-38Z"/>
-        <g class="ak-head">
-          <path d="M-15-48L-38-57L-45-56L-53-42Q-54-37-46-37L-39-45L-23-29Z"/>
-          <path d="M-40-52Q-58-58-58-75L-53-68L-52-78L-48-67L-44-73L-44-61L-39-56Q-29-61-30-73L-26-66L-21-77L-21-66L-15-71Q-17-56-40-52Z"/>
-        </g>
-      </g>
-    </g>
     <g fill="var(--ink)" transform="translate(0 430)">
-      ${trees}
+      <g class="ak-trees">${trees}</g>
       <path d="M0-23 279-5 393 17 213 23 0 72ZM1200-18 955-8 846 9 1010 17 1200 61Z"/>
       <path d="M933 0V-44L966-73H1020L1052-44H1043V0Z"/>
       <path fill="var(--snow)" d="M922-42 965-78H1022L1057-42H1007L966-70 931-42Z"/>
@@ -113,6 +90,32 @@ function landscape() {
       <path d="M997-62v-26h-3v-6h20v6h-3v26Z"/>
       <path fill="var(--facet)" d="M1006-88h5v26h-5Z"/>
       <path class="ak-windows" fill="#ffcc74" d="M948-37h12v16h-12zM965-37h12v16h-12zM1014-34h16v12h-16z"/>
+    </g>
+    <g class="ak-summer" fill="#180f24">
+      <g class="ak-bank">
+        <path fill="var(--ink)" d="M0 426L220 424H360L405 447 0 449Z"/>
+        <g transform="translate(284 425) scale(.78)">
+          <g class="ak-family">
+            <g id="ak-bear">
+              <path d="M-20-10Q-23-23-8-22L2-24Q9-29 16-20L21-19L24-15L29-14L28-10L19-9L12-6Q-3-3-14-7Z"/>
+              <circle cx="18" cy="-20" r="2.7"/>
+              <path class="ak-stride" d="M-20-14L-18 0H-9L-13-3L-9-12ZM9-13L11 0H20L16-4L17-12Z"/>
+              <path class="ak-stride ak-back" d="M-13-12L-8 0H0L-4-4L-4-11ZM4-10L2 0H10L8-3L11-12Z"/>
+            </g>
+            <use href="#ak-bear" transform="translate(-43 0) scale(.56 .64)"/>
+          </g>
+        </g>
+      </g>
+      <path d="M785 444l54-9 106-6 255 1v38l-244-18-100-2Z"/>
+      <g class="ak-moose">
+        <path d="M-26-38Q-21-56-7-50L19-46Q31-46 29-31L22-25Q8-31-7-25Q-23-21-26-38Z"/>
+        <path class="ak-leg" d="M-23-37L-20-20L-23 0H-18L-14-19L-10-32ZM20-36L29-17L31 0H36L34-19L28-38Z"/>
+        <path class="ak-leg ak-far" d="M-14-34L-9 0H-4L-3-34ZM12-35L18-19L13 0H18L24-19L23-30Z"/>
+        <g class="ak-head">
+          <path d="M-15-48L-38-57L-45-56L-53-42Q-54-37-46-37L-39-45L-23-29Z"/>
+          <path d="M-40-52Q-58-58-58-75L-53-68L-52-78L-48-67L-44-73L-44-61L-39-56Q-29-61-30-73L-26-66L-21-77L-21-66L-15-71Q-17-56-40-52Z"/>
+        </g>
+      </g>
     </g>
   </svg></div>`;
 }
