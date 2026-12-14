@@ -161,8 +161,7 @@ function pocketRacer(preview) {
     clearInterval(timer);
     timer = active ? setInterval(() => draw(++tick), 110) : null;
     control.hidden = false;
-    control.textContent = active ? "Ⅱ" : "▶";
-    control.setAttribute("aria-label", active ? "Pause runner" : "Play runner");
+    control.textContent = active ? "Pause" : "Play";
   }
   const reset = () => play(!motion.matches);
   reset();
