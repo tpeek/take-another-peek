@@ -4,10 +4,18 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "a11y": "node scripts/accessibility.mjs"
+    "a11y": "node scripts/accessibility.mjs",
+    "coverage": "c8 --all --include \"docs/**/*.{js,mjs}\" --reports-dir reports/coverage --reporter text --reporter html --reporter json-summary npm test"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
+    "c8": "12.0.0",
     "playwright": "1.66.0"
+  },
+  "overrides": {
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.8"
+    }
   }
 }
