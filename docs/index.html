@@ -42,6 +42,14 @@
   <meta name="twitter:image" content="https://raw.githubusercontent.com/tpeek/take-another-peek/main/docs/social.png" />
   <meta name="twitter:image:alt" content="Take Another Peek by Tyler Peek, with five gallery rows for Ride, Terminal, Editorial, Swiss and Playground." />
   <title>Tyler Peek — Take Another Peek</title>
+  <script type="module" blocking="render" src="./app.js?v=icons2"></script>
+  <script>
+    // Also cover browsers without render blocking. Failed modules still fire DOMContentLoaded.
+    document.documentElement.dataset.loading = new URLSearchParams(location.search).get("ui") || "shuffle";
+    document.addEventListener("DOMContentLoaded", () => {
+      delete document.documentElement.dataset.loading;
+    }, { once: true });
+  </script>
   <link rel="stylesheet" href="./style.css" />
   <a class="skip" href="#content">Skip to content</a>
   <header>
@@ -109,5 +117,4 @@
     <span id="edition"></span>
     <span><a href="https://github.com/tpeek/take-another-peek">GitHub</a> · <a href="https://www.linkedin.com/in/tylerpeek/">LinkedIn</a></span>
   </footer>
-  <script type="module" src="./app.js?v=icons2"></script>
 </html>

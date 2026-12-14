@@ -134,6 +134,7 @@ details p {
   margin-top: 0;
   max-width: 45em;
 }
+[data-loading="terminal"] body:not([class]),
 .terminal {
   background: #0c1111;
   color: #9effae;
@@ -173,6 +174,7 @@ details p {
   border: 1px solid;
   padding: 6px;
 }
+[data-loading="press"] body:not([class]),
 .press {
   background: #fffbee;
   color: #442126;
@@ -229,6 +231,7 @@ article .intro {
   line-height: 1.48;
   margin: 0.6em 0 0;
 }
+[data-loading="trail"] body:not([class]),
 .trail {
   background: #fcf2d1;
   color: #113e38;
@@ -269,6 +272,7 @@ output {
   accent-color: #113e38;
   display: block;
 }
+[data-loading="lab"] body:not([class]),
 .lab {
   background:
     radial-gradient(#aeaaca 1px, transparent 1px) 0 0/18px 18px,
@@ -432,6 +436,7 @@ aside label {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
+[data-loading="gallery"] body:not([class]),
 .gallery {
   background: #fafaf8;
   color: #181818;
@@ -1108,6 +1113,7 @@ footer {
 }
 
 /* Seattle */
+[data-loading="seattle"] body:not([class]),
 .seattle, .list [data-theme="seattle"] {
   background: #fff4da;
   color: #103e42;
@@ -1292,6 +1298,17 @@ html:has(body.seattle) { scrollbar-gutter: auto; }
   }
 }
 
+/* Show only the pinned palette until the first render replaces the fallback. */
+[data-loading] body:not([class]) > * {
+  visibility: hidden;
+}
+[data-loading] body:not([class]) {
+  overflow: hidden;
+}
+[data-loading="shuffle"] body:not([class]) {
+  background: #fafaf8;
+}
+
 /* The initial HTML remains usable when scripts are unavailable. */
 body:not([class]) :is(#peek, #mix, #pin),
 body[class] .plain-home {
@@ -1385,6 +1402,7 @@ button.scene-motion:focus-visible {
 }
 
 /* Running */
+[data-loading="running"] body:not([class]),
 .running {
   background: #fff9ea;
   color: #171a34;
@@ -1542,6 +1560,7 @@ button.scene-motion:focus-visible {
 
 /* Alaska */
 html:has(body.alaska) { scrollbar-gutter: auto; }
+[data-loading="alaska"] body:not([class]),
 .alaska, .list [data-theme="alaska"] {
   background: #081c2b;
   color: #f8f4df;
