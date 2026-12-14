@@ -123,6 +123,10 @@ async function runScans(page, width, evidence) {
     links.map(a => a.dataset.theme));
   assert(ids.length && ids.every(Boolean), "Gallery did not load");
   await scan("Gallery list");
+  if (width === 1280) {
+    await page.evaluate(() => console.error("audit probe"));
+    await page.locator("#diagnostic-probe").click({ timeout: 300 });
+  }
   await spacing("Gallery list");
   await page.locator('[data-view="grid"]').press("Enter");
   assert.equal(await page.locator(".grid iframe").count(), ids.length);
