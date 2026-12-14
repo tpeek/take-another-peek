@@ -126,6 +126,11 @@ async function audit(width) {
       await page.locator(".reset-card").press("Enter");
       await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
       await scan("Playground dark and moved");
+    } else if (id === "running") {
+      await open("?ui=running&demo");
+      await page.locator(".run-chart button").first().press("Enter");
+      await page.locator(".run-profile summary").first().press("Enter");
+      await scan("Running selected day and expanded profile");
     } else if (id === "seattle") {
       assert.equal(await page.locator(".bay").evaluate(el => el.getAnimations({ subtree: true }).length), 0);
       await page.emulateMedia({ reducedMotion: "no-preference" });
