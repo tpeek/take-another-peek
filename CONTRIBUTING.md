@@ -56,10 +56,14 @@ and full navigations and verifies script sources against the checkout.
 Every .js and .mjs file under docs counts, including unloaded designs.
 Firefox and WebKit run interaction checks separately.
 
-After a successful combined run, see the Actions summary or extract the
-`site-coverage` artifact within 30 days. Failures prevent publication of
-partial results. Coverage has no minimum threshold. Shuffle can change
-which branches run, so small differences between runs are expected.
+Run `npm run coverage:check` immediately after `npm run coverage:combined`
+to enforce the same minimum as CI. Statements, branches, functions and
+lines must each reach 95% across the site. Exactly 95% passes. Missing
+or invalid metrics fail the check.
+
+The Chromium job publishes the Actions summary and the `site-coverage`
+artifact before checking the minimum, so a low score can be investigated
+for 30 days. The standalone Node job does not apply the minimum.
 
 ## Browser regression checks
 
