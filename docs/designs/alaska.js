@@ -6,6 +6,13 @@ export const rowArt = `<svg viewBox="0 0 100 60"><circle cx="74" cy="18" r="13" 
   <path fill="#90f5d4" d="M0 55 39 5 60 36 72 24 100 55Z"/>
   <path fill="#123450" d="M39 5 30 31 41 26 36 42 53 32Z"/></svg>`;
 
+// Render separate limbs so the cub can take quicker steps.
+const bear = `
+  <path d="M-20-10Q-23-23-8-22L2-24Q9-29 16-20L21-19L24-15L29-14L28-10L19-9L12-6Q-3-3-14-7Z"/>
+  <circle cx="18" cy="-20" r="2.7"/>
+  <path class="ak-stride" d="M-20-14L-18 0H-9L-13-3L-9-12ZM9-13L11 0H20L16-4L17-12Z"/>
+  <path class="ak-stride ak-back" d="M-13-12L-8 0H0L-4-4L-4-11ZM4-10L2 0H10L8-3L11-12Z"/>`;
+
 // Repeatable scenery keeps the gallery and screenshot tests in sync.
 function landscape() {
   let seed = 49;
@@ -96,13 +103,10 @@ function landscape() {
         <path fill="var(--ink)" d="M0 426L220 424H360L405 447 0 449Z"/>
         <g transform="translate(284 425) scale(.78)">
           <g class="ak-family">
-            <g id="ak-bear">
-              <path d="M-20-10Q-23-23-8-22L2-24Q9-29 16-20L21-19L24-15L29-14L28-10L19-9L12-6Q-3-3-14-7Z"/>
-              <circle cx="18" cy="-20" r="2.7"/>
-              <path class="ak-stride" d="M-20-14L-18 0H-9L-13-3L-9-12ZM9-13L11 0H20L16-4L17-12Z"/>
-              <path class="ak-stride ak-back" d="M-13-12L-8 0H0L-4-4L-4-11ZM4-10L2 0H10L8-3L11-12Z"/>
+            <g class="ak-adult">${bear}</g>
+            <g transform="translate(-43 0) scale(.56 .64)">
+              <g class="ak-cub">${bear}</g>
             </g>
-            <use href="#ak-bear" transform="translate(-43 0) scale(.56 .64)"/>
           </g>
         </g>
       </g>
