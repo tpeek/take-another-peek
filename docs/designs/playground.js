@@ -9,7 +9,13 @@ export function render() {
   return `<section class="bench"><aside><h2>Profile.tsx</h2><label>Content<select id="topic">
 <option value="">Overview</option>
 ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).join("")}
-</select></label><div class="accent"><label for="accentColor">Accent</label><input id="accentColor" type="color" value="#b4ff63"><button id="randomAccent" aria-label="Random accent color" title="Random accent color"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" transform="rotate(-12)"><rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2"/><path d="M8 8h0M12 12h0M16 16h0" stroke-width="3.5"/></svg></button></div><label>Font
+</select></label><div class="accent">
+  <label for="accentHex">Accent</label>
+  <input id="accentHex" aria-label="Accent hex color" value="#b4ff63" size="7" spellcheck="false"
+    autocapitalize="off" autocomplete="off" aria-describedby="accentError">
+  <input id="accentColor" type="color" aria-label="Accent color picker" value="#b4ff63">
+  <button id="randomAccent" aria-label="Random accent color" title="Random accent color"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" transform="rotate(-12)"><rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2"/><path d="M8 8h0M12 12h0M16 16h0" stroke-width="3.5"/></svg></button>
+</div><div id="accentError" role="status"></div><label>Font
 <select id="profileFont">
  <option value="Arial, sans-serif">Arial</option>
  <option value="system-ui, sans-serif">System UI</option>
@@ -31,8 +37,17 @@ ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).joi
 
 export function setup({ preview } = {}) {
   if (preview) return;
-  const [color, radius, dark] = document.querySelectorAll("input");
-  color.oninput = () => {
+  const color = $("#accentColor");
+  const hex = $("#accentHex");
+  const error = $("#accentError");
+  const radius = $(".bench input[type=range]");
+  const dark = $(".bench input[type=checkbox]");
+  function syncAccent() {
+    hex.value = color.value;
+    hex.removeAttribute("aria-invalid");
+    error.textContent = "";
+  }
+  function applyAccent() {
     const badge = $(".sample b");
     badge.style.background = color.value;
     const [r, g, b] = color.value
@@ -44,6 +59,30 @@ export function setup({ preview } = {}) {
       });
     badge.style.color =
       0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "black" : "white";
+  }
+  color.oninput = () => {
+    syncAccent();
+    applyAccent();
+  };
+  function editAccent() {
+    const match = /^#?([0-9a-f]{6})$/i.exec(hex.value.trim());
+    if (!match) return false;
+    color.value = "#" + match[1];
+    hex.removeAttribute("aria-invalid");
+    error.textContent = "";
+    applyAccent();
+    return true;
+  }
+  function commitAccent() {
+    if (editAccent()) return syncAccent();
+    hex.setAttribute("aria-invalid", "true");
+    error.textContent = "Use six hex digits, like #b4ff63. Escape restores the color.";
+  }
+  hex.oninput = editAccent;
+  hex.onblur = commitAccent;
+  hex.onkeydown = event => {
+    if (event.key === "Enter") commitAccent();
+    if (event.key === "Escape") syncAccent();
   };
   $("#randomAccent").onclick = () => {
     const previous = parseInt(color.value.slice(1), 16);
