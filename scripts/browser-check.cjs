@@ -149,10 +149,15 @@ async function check(name) {
     assert(await page.locator(".ak-smoke").isVisible());
     const summerScene = page.locator(".ak-plane, .ak-family, .ak-head");
     assert.equal(await summerScene.filter({ visible: true }).count(), 3);
-    const cub = page.locator(".ak-cub");
-    assert.deepEqual(await cub.evaluate(el =>
-      el.getAnimations({ subtree: true }).map(a => a.animationName).sort()),
-      ["ak-step", "ak-step", "ak-turn"]);
+    // Sample the paused timeline before, during and after the shoreline stop.
+    const [walking, arrival, resting, returning] = await page.locator(".ak-family").evaluate(el =>
+      [8, 11, 15, 18].map(seconds => {
+        for (const animation of el.getAnimations({ subtree: true })) animation.currentTime = seconds * 1000;
+        return [el, ...el.querySelectorAll(".ak-stride")].map(node => getComputedStyle(node).transform);
+      }));
+    assert.deepEqual(arrival, resting);
+    assert.notEqual(resting[0], returning[0]);
+    for (let i = 1; i <= 4; i++) assert.notEqual(walking[i], resting[i]);
     const summer = await states();
     assert(summer.length >= 3 && summer.every(state => state === "paused"));
     await page.getByRole("button", { name: "Play scenery" }).press("Space");
