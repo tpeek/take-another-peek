@@ -83,6 +83,9 @@ It also exercises Terminal commands and intro interruption, blocked session
 storage, color contrast, ride scrubbing and Seattle chapter changes. Running
 uses local fixtures for older weekly data, invalid snapshots, missing syncs,
 server errors and offline requests, then restores the local snapshot.
+Production entry checks serve the checkout through Playwright interception.
+The analytics pixel and public step data are simulated locally, including
+privacy preferences and a snapshot at the 10K average target.
 A seeded random sequence and Playwright clock keep the journeys repeatable.
 
 A design's `setup`

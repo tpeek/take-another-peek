@@ -161,10 +161,12 @@ async function check(name) {
     await page.goBack();
     assert.equal(await design(), "gallery");
     await require("./theme-checks.cjs")(page);
+    const checkEntry = require("./entry-checks.cjs");
+    await checkEntry(page, navigate, base);
     assert.deepEqual(errors, []);
     if (coverage) {
       entries.push(...await page.coverage.stopJSCoverage());
-      require("./chromium-coverage.cjs")(entries, base);
+      require("./chromium-coverage.cjs")(entries, [base, checkEntry.site]);
     }
     console.log(name, browser.version(), "passed");
   } finally {
