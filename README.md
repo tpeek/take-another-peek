@@ -8,20 +8,20 @@ What happens if a portfolio changes its interface every time you refresh?
 
 Designing and building a website used to take days. With AI, now it takes seconds. Why decide on a single portfolio website when you can have dozens? In this project, the content stays pretty much the same while the layout, typography and interactions change. Click the title to shuffle, pin one to keep it on reload, or open the gallery to compare designs.
 
-[Visit the portfolio](https://tpeek.github.io/take-another-peek/) · [Browse the gallery](https://tpeek.github.io/take-another-peek/gallery/)
+[Visit the portfolio](https://tylerpeek.com/) · [Browse the gallery](https://tylerpeek.com/gallery/)
 
 **8/100 designs live** · [See the roadmap](ROADMAP.md)
 
 | Design | Try it |
 | --- | --- |
-| [Ride](https://tpeek.github.io/take-another-peek/?ui=trail) | Scrub through a 7,400-mile bike ride. |
-| [Terminal](https://tpeek.github.io/take-another-peek/?ui=terminal) | Type `help` to explore the simulated shell. |
-| [Editorial](https://tpeek.github.io/take-another-peek/?ui=press) | Read the profile as a two-column spread. |
-| [Swiss](https://tpeek.github.io/take-another-peek/?ui=swiss) | Expand the typography-led sections. |
-| [Playground](https://tpeek.github.io/take-another-peek/?ui=lab) | Change the typeface, color, corner radius and theme. |
-| [Seattle](https://tpeek.github.io/take-another-peek/?ui=seattle) | Take a ferry across Elliott Bay. |
-| [Running](https://tpeek.github.io/take-another-peek/?ui=running) | Follow a pixel runner through the forest and explore daily steps and personal records. |
-| [Alaska](https://tpeek.github.io/take-another-peek/?ui=alaska) | Switch between northern lights and midnight sun over a mountain lake. |
+| [Ride](https://tylerpeek.com/?ui=trail) | Scrub through a 7,400-mile bike ride. |
+| [Terminal](https://tylerpeek.com/?ui=terminal) | Type `help` to explore the simulated shell. |
+| [Editorial](https://tylerpeek.com/?ui=press) | Read the profile as a two-column spread. |
+| [Swiss](https://tylerpeek.com/?ui=swiss) | Expand the typography-led sections. |
+| [Playground](https://tylerpeek.com/?ui=lab) | Change the typeface, color, corner radius and theme. |
+| [Seattle](https://tylerpeek.com/?ui=seattle) | Take a ferry across Elliott Bay. |
+| [Running](https://tylerpeek.com/?ui=running) | Follow a pixel runner through the forest and explore daily steps and personal records. |
+| [Alaska](https://tylerpeek.com/?ui=alaska) | Switch between northern lights and midnight sun over a mountain lake. |
 
 ## Testing
 
