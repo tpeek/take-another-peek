@@ -6,7 +6,6 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 
 ## Up next
 
-- [ ] **Finish HTTPS setup.** Verify the certificate for `tylerpeek.com`, enforce HTTPS and update the canonical, sharing and crawler URLs together. Test the gallery and pinned links over HTTPS.
 - [ ] **Verify analytics end to end.** Confirm a real visit reaches GoatCounter and test the traffic alerts with simulated counts.
 - [ ] **Test with assistive technology.** Start with VoiceOver in Safari and record results against the [accessibility plan](ACCESSIBILITY-PLAN.md).
 - [ ] **Show more work.** Expand the shared stories about UI libraries, leading a team and cycling across 48 states. Publish projects with a demo, source link and a decision worth explaining.

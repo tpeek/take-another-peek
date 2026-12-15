@@ -8,8 +8,8 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 
 ## Portfolio
 
-- [Take Another Peek](http://tylerpeek.com/): Tyler’s professional background and personal projects.
-- [Design gallery](http://tylerpeek.com/gallery/): Different interfaces for the same portfolio. A link with a ui parameter selects a design.
+- [Take Another Peek](https://tylerpeek.com/): Tyler’s professional background and personal projects.
+- [Design gallery](https://tylerpeek.com/gallery/): Different interfaces for the same portfolio. A link with a ui parameter selects a design.
 - [Source code](https://github.com/tpeek/take-another-peek): The portfolio uses HTML, CSS and vanilla JavaScript.
 
 ## More from Tyler
