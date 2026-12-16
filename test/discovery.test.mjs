@@ -41,3 +41,13 @@ test("The static gallery links to every registered theme", () => {
   assert.ok(ids.length);
   assert.deepEqual(links, ids);
 });
+
+test("Project demos and repositories are discoverable with and without JavaScript", () => {
+  for (const project of ["elsewhere", "games"]) {
+    for (const url of [`https://tpeek.github.io/${project}/`, `https://github.com/tpeek/${project}`]) {
+      assert.ok(sections.building.paragraphs.some(p => p.includes(`href="${url}"`)), url);
+      assert.ok(home.includes(`href="${url}"`), url);
+      assert.ok(summary.includes(url), url);
+    }
+  }
+});
