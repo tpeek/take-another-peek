@@ -71,27 +71,53 @@ async function runScans(page, width, evidence) {
     if (errors.length > start) await evidence.capture(errors.slice(start).join("\n"));
   }
   async function checkFocus(name) {
-    // Follow the real tab sequence without activating outbound links.
+    // Start at the skip link even after interacting with gallery controls.
     const count = await page.locator("a[href], button, input, select, summary, [tabindex='0']").count();
-    for (let i = 0; i <= count; i++) {
+    const skip = page.locator(".skip");
+    if (await page.evaluate(() => document.activeElement === document.body)) {
       await page.keyboard.press("Tab");
-      const issue = await page.evaluate(() => {
+      assert(await skip.evaluate(el => el === document.activeElement), name + " skip link must be first");
+    } else await skip.focus();
+    const sequence = await page.evaluateHandle(() => [document.activeElement]);
+    async function step(key, reverse) {
+      await page.keyboard.press(key);
+      const issue = await page.evaluate(({ visited, reverse }) => {
         const el = document.activeElement;
         if (el === document.body) return "end";
-        const box = el.getBoundingClientRect();
-        const style = getComputedStyle(el);
+        if (reverse && visited.pop() !== el) return "unexpected reverse order at " + el.outerHTML.slice(0, 80);
+        if (!reverse) visited.push(el);
+        // The visible Alaska label carries the ring for its transparent radio.
+        const target = el.closest(".ak-title label") || el;
+        const box = target.getBoundingClientRect();
+        const style = getComputedStyle(target);
         if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth ||
             (style.outlineStyle === "none" && style.boxShadow === "none"))
           return el.id || el.outerHTML.slice(0, 80);
-      });
-      if (issue === "end") return;
-      if (issue) {
-        const reason = name + " check keyboard focus on " + issue;
-        errors.push(reason);
-        await evidence.capture(reason);
-      }
+      }, { visited: sequence, reverse });
+      assert(!issue, name + " " + key + " focus issue: " + issue);
     }
-    errors.push(name + " keyboard focus did not leave the page");
+    try {
+      const last = page.locator("footer a").last();
+      for (let i = 0; i < count && !await last.evaluate(el => el === document.activeElement); i++)
+        await step("Tab", false);
+      assert(await last.evaluate(el => el === document.activeElement), name + " did not reach footer");
+      assert(await sequence.evaluate(visited =>
+        Array.from(document.querySelectorAll("header button, header a, #designs a, footer a"))
+          .every(el => !el.getClientRects().length || visited.includes(el))), name + " skipped navigation");
+      const length = await sequence.evaluate(visited => {
+        visited.pop();
+        return visited.length;
+      });
+      for (let i = 0; i < length; i++) await step("Shift+Tab", true);
+      assert(await page.locator(".skip:focus-visible").count(), name + " did not return to skip link");
+      // A page boundary must release focus instead of looping within a widget.
+      await page.keyboard.press("Shift+Tab");
+      assert(await page.evaluate(() => document.activeElement === document.body), name + " trapped focus");
+      await page.keyboard.press("Tab");
+      assert(await skip.evaluate(el => el === document.activeElement), name + " could not re-enter");
+    } finally {
+      await sequence.dispose();
+    }
   }
   async function spacing(state) {
     const style = await page.addStyleTag({ content: `
@@ -111,9 +137,14 @@ async function runScans(page, width, evidence) {
     await page.addScriptTag({ content: axe.source });
   }
   async function scaledLayout(name) {
-    await page.emulateMedia({ forcedColors: "active" });
+    await page.emulateMedia({ forcedColors: "active", contrast: "more" });
     const style = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     try {
+      const selections = page.locator('.switch [aria-pressed="true"], .crossings [aria-pressed="true"], .ak-title label:has(:checked)');
+      if (await page.locator(".switch, .crossings, .ak-title").count()) {
+        assert.equal(await selections.count(), 1);
+        assert.equal(await selections.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+      }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 0 || !(await page.locator("main").isVisible())) {
         const reason = name + " at " + width + "px with forced colors and enlarged text, overflow " + overflow;
@@ -122,7 +153,7 @@ async function runScans(page, width, evidence) {
       }
     } finally {
       await style.evaluate(el => el.remove());
-      await page.emulateMedia({ forcedColors: "none" });
+      await page.emulateMedia({ forcedColors: "none", contrast: "no-preference" });
     }
   }
   // Exercise the original HTML while leaving axe available for the audit.
@@ -130,7 +161,11 @@ async function runScans(page, width, evidence) {
   for (const path of ["", "gallery/"]) {
     await open(path);
     assert(await page.locator(".plain-profile").isVisible());
-    await scan(path ? "Static gallery" : "Static profile");
+    const name = path ? "Static gallery" : "Static profile";
+    await scan(name);
+    await checkFocus(name);
+    await scaledLayout(name);
+    await spacing(name);
   }
   await page.unroute("**/app.js*");
   await open("gallery/");
@@ -138,11 +173,17 @@ async function runScans(page, width, evidence) {
     links.map(a => a.dataset.theme));
   assert(ids.length && ids.every(Boolean), "Gallery did not load");
   await scan("Gallery list");
+  await checkFocus("Gallery list");
   await spacing("Gallery list");
   await scaledLayout("Gallery list");
   await page.locator('[data-view="grid"]').press("Enter");
   assert.equal(await page.locator(".grid iframe").count(), ids.length);
   await scan("Gallery grid");
+  await spacing("Gallery grid");
+  await scaledLayout("Gallery grid");
+  await checkFocus("Gallery grid");
+  await page.locator('[data-view="list"]').press("Space");
+  assert.equal(await page.locator("iframe").count(), 0);
   for (const id of ids) {
     await open("?ui=" + id);
     assert.equal(await page.getAttribute("body", "class"), id);
@@ -150,17 +191,22 @@ async function runScans(page, width, evidence) {
     await scan(name);
     await spacing(name);
     await scaledLayout(name);
-    await page.keyboard.press("Tab");
-    assert(await page.locator(".skip:focus-visible").count(), name + " skip link");
+    if (id === "running") await page.locator(".run-chart button").first().waitFor();
+    await checkFocus(name);
     await page.keyboard.press("Enter");
     assert(await page.locator("main:focus").count(), name + " skip destination");
-    await checkFocus(name);
     if (id === "trail") {
       assert(await page.getByRole("slider", { name: /Trip progress/ }).count());
       await page.locator(".trip input").press("ArrowLeft");
       await page.locator("#shuffleQuote").press("Enter");
       await scan("Ride scrubbed");
     } else if (id === "terminal") {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await open("?ui=terminal");
+      assert.equal(await page.getAttribute("#log", "aria-busy"), "true");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.locator("#log:not([aria-busy])").waitFor({ timeout: 1500 });
+      assert.equal(await page.locator("#log b").count(), 3);
       await page.locator("#keys button").last().press("Enter");
       await scan("Terminal cleared");
       await page.fill(".console input", "help");
@@ -169,33 +215,60 @@ async function runScans(page, width, evidence) {
     } else if (id === "swiss") {
       for (const summary of await page.locator("summary").all()) await summary.press("Enter");
       await scan("Swiss expanded");
+      await checkFocus("Swiss expanded");
     } else if (id === "lab") {
       assert.equal(await page.locator(".bench > :first-child").evaluate(el => el.classList.contains("sample")), width <= 740);
+      await page.fill("#accentHex", "invalid");
+      await page.locator("#accentHex").press("Enter");
+      assert.equal(await page.getAttribute("#accentHex", "aria-invalid"), "true");
+      await scan("Playground invalid accent");
+      await page.locator("#accentHex").press("Escape");
+      assert.equal(await page.getAttribute("#accentHex", "aria-invalid"), null);
       await page.locator("input[type=checkbox]").press("Space");
       await page.selectOption("#topic", "ride");
       await page.getByRole("button", { name: "Move left" }).click();
       assert(await page.locator(".reset-card").isVisible());
       await page.locator(".reset-card").press("Enter");
-      await page.getByRole("group", { name: /Profile card/ }).press("ArrowRight");
+      assert(await page.locator(".sample:focus").count());
+      await page.keyboard.press("ArrowRight");
       await scan("Playground dark and moved");
+      await page.keyboard.press("Escape");
+      assert(await page.locator(".reset-card").isHidden());
     } else if (id === "alaska") {
       await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
       assert(await page.getByRole("radio", { name: "Midnight sun" }).isChecked());
-      await page.locator(".alaska summary").first().press("Enter");
+      for (const summary of await page.locator(".alaska summary").all()) await summary.press("Enter");
+      await checkFocus("Alaska expanded");
       await scan("Alaska midnight sun and expanded profile");
     } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
       await page.locator(".run-chart button").first().press("Enter");
-      await page.locator(".run-profile summary").first().press("Enter");
+      for (const summary of await page.locator(".running summary").all()) await summary.press("Enter");
+      await checkFocus("Running expanded");
       await scan("Running selected day and expanded profile");
+      await page.locator(".run-chart button").first().press("Space");
+      assert.equal(await page.locator('.run-chart [aria-pressed="true"]').count(), 0);
+      assert.equal(await page.locator(".run-log small").first().textContent(), "Week total");
     } else if (id === "seattle") {
       assert.equal(await page.locator(".bay").evaluate(el => el.getAnimations({ subtree: true }).length), 0);
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await scan("Seattle moving");
+      await page.locator(".crossings button").last().press("Enter");
+      assert(await page.locator(".ferry").evaluate(el => el.getAnimations().length > 0));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.waitForFunction(() => document.querySelector(".ferry").getAnimations().length === 0,
+        null, { timeout: 1500 });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.locator(".bay-motion").press("Enter");
       assert(await page.locator(".bay").evaluate(el =>
         el.getAnimations({ subtree: true }).every(animation => animation.playState === "paused")));
+      for (const button of await page.locator(".crossings button").all()) {
+        await button.press("Enter");
+        assert.equal(await button.getAttribute("aria-pressed"), "true");
+        assert.equal(await page.locator('.crossings [aria-pressed="true"]').count(), 1);
+        await scan("Seattle chapter " + await button.innerText());
+      }
       await page.locator(".crossings button").nth(4).press("Enter");
       await scan("Seattle paused with bike trip");
       await page.emulateMedia({ reducedMotion: "reduce" });
