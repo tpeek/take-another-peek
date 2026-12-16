@@ -14,5 +14,7 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 
 ## More from Tyler
 
+- [Elsewhere](https://tpeek.github.io/elsewhere/) collects ambient animations. [Source](https://github.com/tpeek/elsewhere)
+- [Games](https://tpeek.github.io/games/) collects standalone browser games. [Source](https://github.com/tpeek/games)
 - [LinkedIn](https://www.linkedin.com/in/tylerpeek/): Professional profile and contact.
 - [Cycling journal](https://snakebiked.blogspot.com/): Firsthand accounts from the bike trip.

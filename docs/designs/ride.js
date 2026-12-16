@@ -174,7 +174,7 @@ export function render() {
     <blockquote aria-live="polite" aria-atomic="true" cite="${url}">“${quote}”</blockquote>
     <figcaption><a href="${url}">Cycling journal · ${day} ↗</a></figcaption>
   </figure>`;
-  return `<section class="land"><div>7,400 MILES &nbsp; / &nbsp; 48 STATES &nbsp; / &nbsp; 111 DAYS</div>${nameTag}${body("about", true)}<div class="ride-scene">${scene}<button type="button" id="playRide" class="scene-motion paused" aria-label="Replay ride" hidden></button></div><section class="trip"><label>Trip progress <output aria-live="off"></output><input aria-label="Trip progress in miles" type="range" min="0" max="7400" step="1" value="7400"></label></section><h2>${sections.ride.title}</h2>${body("ride")}${excerpt}<section class="dayjob"><h2>${sections.work.title}</h2>${body("work", true)}</section></section>`;
+  return `<section class="land"><div>7,400 MILES &nbsp; / &nbsp; 48 STATES &nbsp; / &nbsp; 111 DAYS</div>${nameTag}${body("about", true)}<div class="ride-scene">${scene}<button type="button" id="playRide" class="scene-motion paused" aria-label="Replay ride" hidden></button></div><section class="trip"><label>Trip progress <output aria-live="off"></output><input aria-label="Trip progress in miles" type="range" min="0" max="7400" step="1" value="7400"></label></section><h2>${sections.ride.title}</h2>${body("ride")}${excerpt}<section class="dayjob"><h2>${sections.work.title}</h2>${body("work", true)}</section><section class="dayjob"><h2>${sections.building.title}</h2>${body("building")}</section></section>`;
 }
 
 export function setup({ preview }) {
