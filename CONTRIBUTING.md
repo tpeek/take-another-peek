@@ -190,10 +190,10 @@ manually, especially contrast over artwork.
 The Accessibility workflow runs on PRs into main, pushes to main, Mondays at
 09:37 UTC and manual dispatch. Violations, failed assertions, page errors and
 horizontal overflow fail the check. GitHub Actions shows a job summary and
-retains the reports for 30 days. A required merge check would need a repository
-rule. The check runs independently of Pages deployment.
+retains the reports for 30 days. The accessibility check is required on main
+and runs independently of Pages deployment.
 
-See the [initial audit and manual checklist](ACCESSIBILITY.md).
+See the [initial audit](ACCESSIBILITY.md), [latest review](ACCESSIBILITY-REVIEW.md) and [manual journeys](ACCESSIBILITY-PLAN.md).
 
 ## Running and Garmin
 
