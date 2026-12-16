@@ -178,19 +178,20 @@ details p {
 .press {
   background: #fffbee;
   color: #442126;
-  font-family: Georgia;
+  font-family: Georgia, serif;
 }
 article {
   padding: 40px 0;
 }
-center {
+.editorial-location {
+  text-align: center;
   letter-spacing: 0.19em;
-  font: 14px Arial;
+  font: 14px Arial, sans-serif;
   color: #a12115;
 }
 article h1 {
   text-align: center;
-  font: italic min(16vw, 215px)/1 Georgia;
+  font: italic min(16vw, 215px)/1 Georgia, serif;
   letter-spacing: -0.095em;
   color: #ad2518;
   padding-bottom: 1.4vw;
@@ -246,7 +247,7 @@ article .intro {
   font-size: 14px;
 }
 .land h1 {
-  font: bold 9vw/1.1 Georgia;
+  font: bold 9vw/1.1 Georgia, serif;
   letter-spacing: -0.075em;
 }
 .land p {
@@ -309,6 +310,8 @@ aside label {
   gap: 15px;
 }
 .sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
   position: relative;
   width: min(540px, 100%);
   border-radius: 28px;
@@ -328,9 +331,6 @@ aside label {
 .sample.dragging, .sample b {
   user-select: none;
 }
-.sample b {
-  touch-action: none;
-}
 .reset-card {
   position: absolute;
   top: 26px;
@@ -342,6 +342,7 @@ aside label {
   display: none;
 }
 .sample b {
+  touch-action: none;
   display: inline-block;
   background: #b4ff63;
   padding: 18px;
@@ -502,7 +503,7 @@ iframe {
   color: #686865;
 }
 .caption small {
-  font: 14px Arial;
+  font: 14px Arial, sans-serif;
   background: #191919;
   color: white;
   padding: 4px 10px;
@@ -598,7 +599,7 @@ iframe {
 }
 .list small {
   margin-left: 0;
-  font: 13px Arial;
+  font: 13px Arial, sans-serif;
   border: 1px solid currentColor;
   background: transparent;
   color: inherit;
@@ -1022,10 +1023,6 @@ aside select {
 aside select:hover {
   background-color: #eeecff;
 }
-.sample {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
 #log b {
   display: block;
   color: #9effae;
@@ -1050,7 +1047,7 @@ details[open] {
   margin: 0.5em 0;
 }
 .land h2 {
-  font: bold clamp(26px, 3vw, 46px) Georgia;
+  font: bold clamp(26px, 3vw, 46px) Georgia, serif;
   margin-top: 1em;
 }
 .land .dayjob {

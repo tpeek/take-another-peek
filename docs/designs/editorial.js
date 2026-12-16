@@ -7,7 +7,7 @@ export function render() {
   const feature = (id) =>
     `<section><h2>${sections[id].title}</h2>${body(id)}</section>`;
   return `<article>
-    <center>IN PROFILE &nbsp; / &nbsp; SEATTLE, WA</center>
+    <div class="editorial-location">IN PROFILE &nbsp; / &nbsp; SEATTLE, WA</div>
     <h1>Tyler Peek</h1>
     <section class="intro" aria-label="About me">${body("about")}</section>
     <div class="columns">${feature("work")}${feature("story")}</div>

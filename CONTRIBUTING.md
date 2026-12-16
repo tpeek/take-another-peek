@@ -2,13 +2,19 @@
 
 ## Run locally
 
-Serve the static files from the repository root with Python 3.
+From the repository root with Node 22.22.2, run
 
 ```sh
-python3 -m http.server 8475 --bind 127.0.0.1 --directory docs
+npm run dev
 ```
 
-Open [the portfolio](http://127.0.0.1:8475/) or [the gallery](http://127.0.0.1:8475/gallery/). No install or build step is needed. Run `node --test` with Node 22 or later to check shuffling and routing.
+Open [the portfolio](http://127.0.0.1:8475/) or [the gallery](http://127.0.0.1:8475/gallery/). No install or build step is needed. Run `node --test` with the project Node version to check shuffling and routing.
+
+The preview serves only files under `docs/` and listens on loopback. Set `PORT` to change the default. The [preview policy](scripts/headers.js) permits same-origin gallery frames and pins both inline loading guards by SHA-256. Update the hashes if you edit those scripts. GitHub Pages controls its own response headers.
+
+Use `npm run check` after [installing the test tools](README.md#run-locally). Chromium checks the Running page and gallery against 30 requests, 1 MiB decoded and 200 KiB of scripts per page. Review the printed totals before changing [these limits](scripts/load-budget.cjs). Accessibility checks include forced colors with a 200% root font size at both widths.
+
+ESLint, HTML validation and Stylelint check site code. The stylesheet combines independently scoped themes, so selector specificity order is exempt. `npm run format` formats the configuration and new development tools only.
 
 ## Add a design
 
@@ -37,7 +43,7 @@ cache buster are sent as parameters. The browser omits the referrer.
 For local spike checks, create a GoatCounter API token with read access
 to statistics only. Store it as `GOATCOUNTER_TOKEN=...` in the ignored
 `.env.local` at the repository root. Keep secrets out of `docs/`.
-Run `node --env-file=.env.local scripts/traffic.mjs` with Node 22 or later.
+Run `node --env-file=.env.local scripts/traffic.mjs` with the project Node version.
 The script checks the last complete UTC hour and the 24 hours ending at
 that boundary. It prints counts and flags 50 hourly or 1,000 daily visitors.
 Scheduling and notifications are separate from the site.
@@ -167,7 +173,7 @@ and llms.txt together.
 
 ## Accessibility
 
-Run from the repository root with Node 22 or later. No preview server is required.
+Run from the repository root with the project Node version. No preview server is required.
 
 ```sh
 npm ci --ignore-scripts

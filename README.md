@@ -33,18 +33,22 @@ Visual comparisons are advisory. Every design gets a full-page screenshot on des
 
 ### Run locally
 
-From the repository root with Node 22 and Python 3, install the test tools and start the preview.
+Use Node 22.22.2 from `.nvmrc` or another version supported by `package.json`. From the repository root, install the test tools and start the preview.
 
 ```sh
 npm ci --ignore-scripts
 npx playwright install chromium firefox webkit
-python3 -m http.server 8475 --bind 127.0.0.1 --directory docs
+npm run dev
 ```
 
-In a second terminal, run the checks you need.
+Run `npm run check` for lint, dependency auditing, Node tests, combined coverage, three browser engines and accessibility. It starts its own temporary server. Run visual comparisons separately against `origin/main`.
+
+For individual browser or coverage runs, leave the preview running and use a second terminal.
 
 | Check | Command |
 | --- | --- |
+| JavaScript, CSS, HTML and tooling formatting | `npm run lint` |
+| High and critical dependency advisories | `npm run audit` |
 | Node tests | `npm test` |
 | Node + Chromium coverage and minimums | `npm run coverage:combined && npm run coverage:check` |
 | Firefox and WebKit interactions | `npm run browser -- firefox && npm run browser -- webkit` |
@@ -55,7 +59,7 @@ Open a GitHub Actions run to download `site-coverage`, `visual-regression` or `a
 
 ## Contributing
 
-See the [contributing guide](CONTRIBUTING.md) to run the site locally, add a design or test your changes.
+See the [security policy](SECURITY.md) to report vulnerabilities. See the [contributing guide](CONTRIBUTING.md) to run the site locally, add a design or test your changes.
 
 ## License
 
