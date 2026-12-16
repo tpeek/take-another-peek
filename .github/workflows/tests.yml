@@ -2,6 +2,8 @@ name: Tests
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +23,9 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm test
+      - run: npm run audit
 
   browser:
     name: Browser interactions (${{ matrix.engine }})
@@ -43,7 +47,7 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Exercise local preview
         run: |
-          python3 -m http.server 8475 --bind 127.0.0.1 --directory docs &
+          node scripts/serve.js &
           server=$!
           trap 'kill "$server"' EXIT
           curl --fail --silent --show-error --retry 5 --retry-connrefused http://127.0.0.1:8475/ >/dev/null
@@ -90,6 +94,7 @@ jobs:
         run: npm run coverage:check
 
   visual:
+    if: github.event_name != 'push'
     name: Visual regression (desktop and mobile)
     runs-on: ubuntu-latest
     timeout-minutes: 15

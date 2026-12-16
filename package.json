@@ -10,12 +10,24 @@
     "coverage:combined": "c8 npm run test:combined",
     "test:combined": "npm test && node scripts/browser-check.cjs chromium --coverage",
     "coverage:check": "node scripts/check-coverage.mjs",
-    "visual": "playwright test --config visual/playwright.config.mjs"
+    "visual": "playwright test --config visual/playwright.config.mjs",
+    "dev": "node scripts/serve.js",
+    "lint": "eslint . && stylelint \"docs/**/*.css\" && html-validate \"docs/**/*.html\" && prettier --check package.json eslint.config.js \".*rc.json\" .htmlvalidate.json scripts/serve.js scripts/headers.js scripts/check-site.js scripts/load-budget.cjs test/server.test.mjs",
+    "audit": "npm audit --audit-level=high",
+    "check": "npm run lint && npm run audit && node scripts/check-site.js",
+    "format": "prettier --write package.json eslint.config.js \".*rc.json\" .htmlvalidate.json scripts/serve.js scripts/headers.js scripts/check-site.js scripts/load-budget.cjs test/server.test.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "axe-core": "4.14.1",
     "c8": "12.0.0",
-    "playwright": "1.66.0"
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "html-validate": "11.28.0",
+    "playwright": "1.66.0",
+    "prettier": "3.10.3",
+    "stylelint": "18.2.0",
+    "stylelint-config-recommended": "19.1.0"
   },
   "overrides": {
     "test-exclude": {
@@ -34,5 +46,8 @@
       "html",
       "json-summary"
     ]
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   }
 }

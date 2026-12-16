@@ -7,7 +7,7 @@ test("Every design appears once per round, including across reloads", () => {
     deck = [];
   for (let round = 0; round < 10; round++) {
     const seen = new Set();
-    for (const _ of ids) {
+    for (let i = 0; i < ids.length; i++) {
       const result = draw(ids, current, deck, () => 0.45);
       assert.notEqual(result.id, current);
       seen.add(result.id);

@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+  <head>
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -51,10 +52,12 @@
     }, { once: true });
   </script>
   <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
   <a class="skip" href="#content">Skip to content</a>
   <header>
     <a class="plain-home" href="./">Take Another Peek</a>
-    <button id="peek" aria-label="Take Another Peek — Shuffle designs">
+    <button type="button" id="peek" aria-label="Take Another Peek — Shuffle designs">
       <strong
         >Take Another
         <span class="surname"
@@ -64,7 +67,7 @@
     </button>
     <nav>
       <a id="views" href="./gallery/">Gallery (8)</a
-      ><button id="mix">
+      ><button type="button" id="mix">
         <svg
           aria-hidden="true"
           width="21"
@@ -81,7 +84,7 @@
             d="M8 8h0m8 0h0m-4 4h0m-4 4h0m8 0h0"
           /></svg
         >Shuffle</button
-      ><button id="pin" hidden aria-label="Pin design" aria-pressed="false">
+      ><button type="button" id="pin" hidden aria-label="Pin design" aria-pressed="false">
         <svg
           aria-hidden="true"
           width="19"
@@ -117,4 +120,5 @@
     <span id="edition"></span>
     <span><a href="https://github.com/tpeek/take-another-peek">GitHub</a> · <a href="https://www.linkedin.com/in/tylerpeek/">LinkedIn</a></span>
   </footer>
+  </body>
 </html>

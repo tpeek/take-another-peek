@@ -110,6 +110,21 @@ async function runScans(page, width, evidence) {
     await page.goto(base + path);
     await page.addScriptTag({ content: axe.source });
   }
+  async function scaledLayout(name) {
+    await page.emulateMedia({ forcedColors: "active" });
+    const style = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    try {
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 0 || !(await page.locator("main").isVisible())) {
+        const reason = name + " at " + width + "px with forced colors and enlarged text, overflow " + overflow;
+        errors.push(reason);
+        await evidence.capture(reason);
+      }
+    } finally {
+      await style.evaluate(el => el.remove());
+      await page.emulateMedia({ forcedColors: "none" });
+    }
+  }
   // Exercise the original HTML while leaving axe available for the audit.
   await page.route("**/app.js*", route => route.fulfill({ contentType: "text/javascript", body: "" }));
   for (const path of ["", "gallery/"]) {
@@ -124,6 +139,7 @@ async function runScans(page, width, evidence) {
   assert(ids.length && ids.every(Boolean), "Gallery did not load");
   await scan("Gallery list");
   await spacing("Gallery list");
+  await scaledLayout("Gallery list");
   await page.locator('[data-view="grid"]').press("Enter");
   assert.equal(await page.locator(".grid iframe").count(), ids.length);
   await scan("Gallery grid");
@@ -133,6 +149,7 @@ async function runScans(page, width, evidence) {
     const name = await page.innerText("#edition");
     await scan(name);
     await spacing(name);
+    await scaledLayout(name);
     await page.keyboard.press("Tab");
     assert(await page.locator(".skip:focus-visible").count(), name + " skip link");
     await page.keyboard.press("Enter");

@@ -25,6 +25,7 @@ async function check(name) {
   let diagnostics;
   try {
     await require("./loading-checks.cjs")(browser, base);
+    if (name === "chromium") await require("./load-budget.cjs")(browser, base);
     const page = await browser.newPage({
       viewport: { width: 375, height: 800 },
       hasTouch: true,
