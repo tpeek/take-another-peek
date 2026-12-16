@@ -104,6 +104,11 @@ export function setup({ preview }) {
   const stopSpacing = 150;
   const msPerStop = 550;
   let crossing;
+  // The destination is already set underneath the temporary travel animation.
+  function stopCrossing() {
+    crossing?.cancel();
+  }
+  reducedMotion.addEventListener("change", stopCrossing);
 
   function sailTo(index) {
     // Read the current position before cancelling an unfinished crossing.
@@ -126,4 +131,8 @@ export function setup({ preview }) {
       document.querySelector(".seattle section").innerHTML = chapter(topics[i]);
     };
   });
+  return () => {
+    reducedMotion.removeEventListener("change", stopCrossing);
+    stopCrossing();
+  };
 }

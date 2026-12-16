@@ -7,11 +7,12 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 ## Up next
 
 - [ ] **Verify analytics end to end.** Confirm a real visit reaches GoatCounter and test the traffic alerts with simulated counts.
-- [ ] **Test with assistive technology.** Start with VoiceOver in Safari and record results against the [accessibility plan](ACCESSIBILITY-PLAN.md).
+- [ ] **Test with assistive technology.** Run the [first VoiceOver session in Safari](ACCESSIBILITY-PLAN.md#first-voiceover-session) and record actual announcements.
 - [ ] **Show more work.** Expand the shared stories about UI libraries, leading a team and cycling across 48 states. Publish projects with a demo, source link and a decision worth explaining.
 
 ## Completed testing milestones
 
+- [x] **Expand accessibility testing.** [58 automated scans and a WCAG 2.2 A/AA matrix](ACCESSIBILITY-REVIEW.md) cover all eight designs, both gallery layouts and static pages. Tests check reverse keyboard navigation, selection cues in high contrast and changes to motion preferences.
 - [x] **Publish coverage on pull requests.** [Node tests](https://github.com/tpeek/take-another-peek/pull/13) and [combined Chromium coverage](https://github.com/tpeek/take-another-peek/pull/15) produce an Actions summary and a downloadable report for every site JavaScript file.
 - [x] **Test visitor journeys in three browsers.** [Chromium, Firefox and WebKit](https://github.com/tpeek/take-another-peek/pull/14) exercise shuffle, pinning, reloads, history, keyboard navigation, gallery previews and playback controls.
 - [x] **Test Running with local data.** [Fixture tests](https://github.com/tpeek/take-another-peek/pull/16) cover weekly snapshots without history, missing syncs, invalid dates, offline requests and recovery.

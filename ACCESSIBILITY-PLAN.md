@@ -4,16 +4,20 @@ Our goal is [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) across every desi
 
 The [initial audit](ACCESSIBILITY.md) records the first 34 automated scans and the issues found during review. The scans found no automatic violations after fixes. Contrast over artwork, assistive technology and full manual coverage still need verification. Keep dated results separate from this plan.
 
+See the [December 16 review and criterion matrix](ACCESSIBILITY-REVIEW.md) for the eight-design audit. Run the remaining manual checks on a pinned design before moving on to the next one.
+
 ## 1. Start on the Mac
 
 Use a pinned URL for each design so a reload keeps the test reproducible. Also test the unpinned homepage. Record the commit and browser version before starting.
 
-- [ ] Run the [automated checks](CONTRIBUTING.md#accessibility). Inspect incomplete results, including text over gradients, patterned backgrounds and custom controls.
+- [x] Run the [automated checks](CONTRIBUTING.md#accessibility) and group incomplete results. All 36 entries in the December 16 run concerned contrast.
+- [ ] Finish the [contrast review](ACCESSIBILITY-REVIEW.md#contrast-samples) across motion and interaction states.
 - [ ] Put the mouse aside. Use Tab, Shift+Tab, Enter, Space, Escape and arrow keys. Check that focus stays visible, follows a sensible order, reaches every control and can leave every component.
 - [ ] Start with a 1280 CSS pixel browser viewport. Test actual browser zoom at 200% and 400% where supported. Check enlarged text and custom spacing separately. Look for clipped controls, hidden focus, overlapping artwork and horizontal scrolling.
 - [ ] Enable increased contrast and reduced motion. Check selected, pressed, hover and focus states. Change motion preferences while an animation is playing.
 - [ ] In Safari, turn on VoiceOver. Navigate by landmarks, headings, links and form controls. Complete the tasks below by listening. Record missing, duplicate or excessively frequent announcements.
-- [ ] Disable JavaScript. Confirm the profile, gallery descriptions, contact links and cycling journal remain reachable.
+- [x] Disable JavaScript in Chromium, Firefox and WebKit. Check that the profile, design links, LinkedIn and cycling journal remain available.
+- [ ] Read each static gallery description with VoiceOver and verify the destination of each link.
 
 ## 2. Exercise complete visitor journeys
 
@@ -27,6 +31,15 @@ Use a pinned URL for each design so a reload keeps the test reproducible. Also t
 | Swiss | Expand and collapse every section. The section name and expanded state are announced, and collapsed links are skipped. |
 | Playground | Change content, font, accent, radius and dark mode. Move and reset the card with keys and taps. The card stays reachable and swiping text scrolls the page. |
 | Seattle | Pause the scenery and change chapters. The selected chapter and its content are clear without seeing the ferry. Reduced motion removes animated travel. |
+| Running | Pause and resume the runner. Select a day with Space, verify the date and steps, then select it again to restore the weekly total. Expand the profile and step history. Listen for changes during loading and failure. |
+| Alaska | Use the arrow keys to switch between Northern lights and Midnight sun. Verify the checked label, pause the scenery and navigate the expanded profile. Check header focus against both skies. |
+
+### First VoiceOver session
+
+1. Open [the gallery](https://tylerpeek.com/gallery/) in Safari. Use Command+F5 to start VoiceOver and Control+Option+U to open the rotor. Check the headings, landmarks and links.
+2. Choose Grid. Expect one link per design with no nested preview content. Open Terminal, interrupt typing, enter `help` and `clear`, and confirm you can find the input again.
+3. Return to Gallery, open Running and select a day. Record the exact speech for the count, date and selection. Check that automatic animation updates stay quiet.
+4. Record the outcome using the fields in section 4. Continue through the other journeys before closing the screen reader review.
 
 ## 3. Verify on other platforms
 
@@ -44,15 +57,7 @@ Repeat the relevant journeys on each platform. Record unavailable combinations a
 
 ## 4. Track evidence and close gaps
 
-Create a criterion-by-criterion matrix using the [W3C quick reference](https://www.w3.org/WAI/WCAG22/quickref/). Include every Level A and AA criterion. Start with the rows below and expand them as each surface is assessed.
-
-| Criterion | Surface | Current evidence | Next check |
-| --- | --- | --- | --- |
-| 1.4.3 Contrast | Patterned themes and controls | Sampled colors in the initial audit | Verify remaining backgrounds and control states |
-| 1.4.10 Reflow | All pages | 320 CSS pixel scans | Confirm at real browser zoom |
-| 2.1.1 Keyboard | All interactions | Selected keyboard paths automated | Complete forward and reverse navigation |
-| 2.5.7 Dragging Movements | Playground | Tap controls implemented | Verify movement and reset on physical devices |
-| 4.1.3 Status Messages | Dynamic content | Accessibility tree inspected | Listen with screen readers |
+Use the [55-criterion matrix](ACCESSIBILITY-REVIEW.md#wcag-22-tracking-matrix) for current coverage. Add a dated review for each subsequent pass and link back to the relevant criteria. Revisit exclusions when content or interactions change.
 
 For each result, record the date, commit, design and state, platform and versions, steps, expected and observed behavior, status and evidence link. Use **Pending**, **Pass**, **Fail** or **Not applicable**. Explain exclusions. Keep partial coverage pending.
 

@@ -1792,3 +1792,21 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   12%, 38%, 46%, 82% { fill: #ffb75c; filter: drop-shadow(0 0 2px #ff872b55); }
   19%, 43%, 71%, 92% { fill: #ffce78; filter: drop-shadow(0 0 4px #ff922d77); }
 }
+
+/* Preserve the selected state when high contrast settings replace the fills. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  :is(.switch, .crossings) button[aria-pressed="true"],
+  .ak-title label:has(:checked) {
+    text-decoration: underline double;
+    text-underline-offset: .2em;
+  }
+}
+.alaska :focus-visible:not(main) { outline-color: #9ff4db; }
+.alaska:has(.ak-title label:last-child :checked) header :focus-visible { outline-color: #281f3d; }
+@media (forced-colors: active) {
+  .run-chart i { background: CanvasText; }
+  .run-chart button[aria-pressed="true"] i { background: Highlight; }
+  .scene-motion::before { forced-color-adjust: none; color: ButtonText; }
+  .scene-motion { border: 1px solid ButtonText; }
+  .ak-title label:has(:focus-visible) { outline-color: Highlight; }
+}

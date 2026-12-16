@@ -9,7 +9,8 @@ export function render() {
 
 export function setup({ preview } = {}) {
   const log = $("#log");
-  let skip = preview || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let skip = preview || motion.matches;
   let finishReply;
   function skipIntro() {
     skip = true;
@@ -17,6 +18,7 @@ export function setup({ preview } = {}) {
   }
   $(".console").addEventListener("pointerdown", skipIntro, { once: true });
   $(".console").addEventListener("keydown", skipIntro, { once: true });
+  if (!skip) motion.addEventListener("change", skipIntro, { once: true });
   const commands = ["whoami", ...topics, "help", "clear"];
   function run(input, compact = false) {
     const cmd = input.trim().toLowerCase();
@@ -97,4 +99,5 @@ export function setup({ preview } = {}) {
     run($("input").value);
     $("input").value = "";
   };
+  return () => motion.removeEventListener("change", skipIntro);
 }

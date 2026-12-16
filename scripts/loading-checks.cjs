@@ -46,6 +46,17 @@ module.exports = async function checkLoading(browser, base) {
     for (const path of ["", "gallery/"]) {
       await plain.goto(base + path);
       assert(await plain.locator(".plain-profile").isVisible());
+      assert(await plain.locator("main h1").isVisible());
+      assert(await plain.getByRole("link", { name: "LinkedIn" }).isVisible());
+      if (path) {
+        const links = plain.locator(".plain-profile li a");
+        const targets = await links.evaluateAll(nodes => nodes.map(a => new URL(a.href).searchParams.get("ui")));
+        assert(targets.length && targets.every(Boolean) && new Set(targets).size === targets.length);
+        assert.equal(await plain.locator("#views").textContent(), "Gallery (" + targets.length + ")");
+      } else {
+        assert(await plain.getByRole("link", { name: "Read my cycling journal" }).isVisible());
+        assert(await plain.getByRole("link", { name: "Explore the designs" }).isVisible());
+      }
     }
   } finally {
     await plain.close();
