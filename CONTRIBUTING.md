@@ -182,17 +182,16 @@ in sync with `docs/content.js`. Add each new design to the static list in
 `docs/gallery/index.html` in registry order. Run `node --test` and check
 both pages with JavaScript disabled.
 
-Pinned themes are presentations of the same profile. Only the profile
-and gallery belong in the sitemap. When HTTPS works on the custom domain,
-update the canonical, Open Graph and JSON-LD URLs, robots.txt, sitemap.xml
-and llms.txt together.
+Pinned themes are presentations of the same profile. Keep the profile, gallery and projects directory in the sitemap.
+For a new project, add an article in `docs/projects/index.html` with a local preview,
+live link and repository link. Update `docs/llms.txt` and the discovery test.
 
 ### Google Search Console
 
 Use the `https://tylerpeek.com/` property in [Search Console](https://search.google.com/search-console/).
 Keep the `google-site-verification` tag in `docs/index.html` when editing the homepage.
 In **Sitemaps**, check that Google processed the [live sitemap](https://tylerpeek.com/sitemap.xml)
-and compare discovered pages with the deployed URLs. Inspect the profile and gallery separately to confirm indexing.
+and compare discovered pages with the deployed URLs. Inspect the profile, gallery and projects directory separately to confirm indexing.
 
 ## Accessibility
 

@@ -1,0 +1,147 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #fafaf8;
+  color: #181818;
+  font:
+    1.125rem/1.5 Arial,
+    sans-serif;
+  width: min(90%, 80rem);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  text-decoration-thickness: 0.14em;
+}
+a:focus-visible {
+  outline: 3px solid #183cc4;
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  background: white;
+  padding: 0.75rem;
+  z-index: 1;
+}
+.skip:focus {
+  top: 1rem;
+}
+header,
+footer,
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1rem;
+}
+header,
+footer {
+  padding: 1.5rem 0;
+}
+header {
+  border-bottom: 1px solid;
+}
+header > a {
+  font-size: 1.32rem;
+  font-weight: bold;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+}
+header > a:hover {
+  text-decoration: underline;
+}
+footer {
+  margin-top: auto;
+  border-top: 1px solid;
+}
+main {
+  padding: clamp(2rem, 5vw, 5rem) 0;
+}
+h1,
+h2 {
+  line-height: 1.05;
+  margin: 0;
+  letter-spacing: -0.065em;
+}
+h1 {
+  font-size: clamp(3rem, 7vw, 6rem);
+  margin-bottom: 0.6em;
+}
+h1 span {
+  color: #d63711;
+}
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem 2vw;
+}
+@media (min-width: 43rem) {
+  section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 78rem) {
+  section {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+article {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+h2 {
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+h2 a {
+  text-decoration: none;
+}
+h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+h2 a:hover,
+h2 a:focus-visible {
+  text-decoration: underline;
+}
+h2 span {
+  float: right;
+  font-weight: normal;
+  font-size: 0.8em;
+}
+img,
+svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid;
+  margin-bottom: 1.25rem;
+}
+svg {
+  background: #101620;
+  padding: 0 10%;
+}
+p {
+  margin: 0.8rem 0 1.25rem;
+  max-width: 44ch;
+}
+article > a {
+  margin-top: auto;
+  align-self: start;
+  position: relative;
+  font-size: 1rem;
+  padding-block: 0.25rem;
+}
