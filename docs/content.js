@@ -55,11 +55,8 @@ export const sections = {
   building: {
     title: "What I'm building",
     paragraphs: [
-      "I've always had more ideas for apps than time to build them. I'm working on changing that.",
-      "I want to build small, interesting things, put them out into the world, and see what happens.",
-      "This portfolio is one of those experiments.",
-      `<a href="https://elsewhere.tylerpeek.com/"><strong>Elsewhere</strong></a> · <a href="https://github.com/tpeek/elsewhere" aria-label="Elsewhere source on GitHub">Source</a><br />I built a gallery of ambient animations, from drifting jellyfish to snow falling under a streetlamp. The idea is to turn an idle screen into something worth looking at.`,
-      `<a href="https://games.tylerpeek.com/"><strong>Games</strong></a> · <a href="https://github.com/tpeek/games" aria-label="Games source on GitHub">Source</a><br />Grow a pixel garden, slip through walls, or erase a black box one click at a time. I keep each game in a single HTML file so you can save it and play offline.`,
+      "I've always had more ideas for apps than time to build them. Lately, I've been picking one small idea at a time and putting it on the web.",
+      `<a href="/projects/">Explore my projects</a>`,
     ],
   },
 };

@@ -26,8 +26,10 @@ test("The projects directory links to each demo and repository without scripts",
   for (const page of [home, gallery]) assert.ok(page.includes('href="/projects/"'));
   for (const name of ["games", "elsewhere", "meanwhile"]) {
     const url = name === "meanwhile" ? "https://tpeek.github.io/meanwhile/" : `https://${name}.tylerpeek.com/`;
-    assert.ok(projects.includes(`href="${url}"`));
-    assert.ok(projects.includes(`href="https://github.com/tpeek/${name}"`));
+    for (const link of [url, `https://github.com/tpeek/${name}`]) {
+      assert.ok(projects.includes(`href="${link}"`));
+      assert.ok(summary.includes(link));
+    }
   }
 });
 
@@ -53,13 +55,11 @@ test("The static gallery links to every registered theme", () => {
   assert.deepEqual(links, ids);
 });
 
-test("Project demos and repositories are discoverable with and without JavaScript", () => {
-  for (const project of ["elsewhere", "games"]) {
-    for (const url of [`https://${project}.tylerpeek.com/`, `https://github.com/tpeek/${project}`]) {
-      assert.ok(sections.building.paragraphs.some(p => p.includes(`href="${url}"`)), url);
-      assert.ok(home.includes(`href="${url}"`), url);
-      assert.ok(summary.includes(url), url);
-    }
+test("The shared building section and static profile point to the projects directory", () => {
+  const fallback = home.split("<h2>What I'm building</h2>")[1].split("<h2>")[0];
+  for (const copy of [sections.building.paragraphs.join(""), fallback]) {
+    assert.deepEqual([...copy.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ["/projects/"]);
+    assert.ok(copy.includes("Explore my projects"));
   }
 });
 
