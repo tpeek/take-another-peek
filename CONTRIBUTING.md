@@ -40,6 +40,22 @@ Shuffles, in-page navigation, previews, local development, Global Privacy
 Control and Do Not Track are excluded. Only the entry path and a random
 cache buster are sent as parameters. The browser omits the referrer.
 
+To verify collection, note today’s gallery count in GoatCounter, open the live
+gallery once in a top-level tab, then refresh only the dashboard after processing.
+Look for `/gallery` in the current hour. A repeat visit may share an existing visitor.
+
+The scheduled dashboard review runs at 9 a.m. and 11 p.m. Pacific. It checks
+every completed hour since the last review and each dashboard calendar day
+touched by that interval. Alert at 50 visitors in a completed hour or 1,000
+in a calendar day. Skip ongoing spikes and previously reported daily totals.
+For a morning dry run, include yesterday’s last hour and ignore the current
+partial hour. A simulated 49 visitors and 999 daily should stay quiet, while
+50 hourly or 1,000 daily should trigger the corresponding alert.
+
+Run `node --test test/traffic.test.mjs` to simulate counts in the optional
+API checker without a token or network traffic. These tests verify thresholds
+and rolling windows. They do not send notifications.
+
 For local spike checks, create a GoatCounter API token with read access
 to statistics only. Store it as `GOATCOUNTER_TOKEN=...` in the ignored
 `.env.local` at the repository root. Keep secrets out of `docs/`.

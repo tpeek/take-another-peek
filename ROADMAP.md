@@ -6,15 +6,21 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 
 ## Up next
 
-- [ ] **Verify analytics end to end.** Confirm a real visit reaches GoatCounter and test the traffic alerts with simulated counts.
-- [ ] **Show more work.** Expand the shared stories about UI libraries, leading a team and cycling across 48 states. Publish projects with a demo, source link and a decision worth explaining.
+- [ ] **Expand the portfolio stories.** Share a design decision from the UI libraries, a lesson from leading a team and a moment from cycling across 48 states.
+
+## Published work and analytics
+
+- [x] **Verify analytics end to end.** On December 16, 2026, a live gallery visit appeared in GoatCounter as `/gallery`. [Simulated counts](test/traffic.test.mjs) verify the alert thresholds of 50 visitors per hour and 1,000 per day. See the [verification steps](CONTRIBUTING.md#traffic).
+- [x] **Protect visitor privacy.** [Entry tracking](docs/core.mjs) reports only the home or gallery path. Query strings, embedded previews and Terminal input stay out of analytics.
+- [x] **Feature Elsewhere and Games.** [All eight designs](https://github.com/tpeek/take-another-peek/pull/26) include project descriptions, live demos and source links.
 
 ## Completed testing milestones
 
+- [x] **Set initial load budgets.** [Chromium checks](scripts/load-budget.cjs) limit requests, decoded bytes and script bytes for Running and the gallery.
+- [x] **Test the fallback profile.** [Browser checks](scripts/loading-checks.cjs) cover the home and gallery pages with JavaScript disabled or the app module unavailable.
 - [x] **Complete the initial accessibility review.** The [WCAG 2.2 A/AA matrix](ACCESSIBILITY-REVIEW.md#wcag-22-tracking-matrix) records 41 passes within scope and 14 exclusions across eight designs, both galleries and static pages. Verified [VoiceOver rotor navigation](ACCESSIBILITY-REVIEW.md#gallery-rotor-verification) in Safari. The [plan](ACCESSIBILITY-PLAN.md#3-verify-on-other-platforms) tracks remaining device and user testing.
 - [x] **Run the first Safari listening test.** [VoiceOver observations](ACCESSIBILITY-REVIEW.md#safari-listening-test) cover Grid, Terminal and Running.
-
-- [x] **Expand accessibility testing.** [78 automated scans and a WCAG 2.2 A/AA matrix](ACCESSIBILITY-REVIEW.md) cover all eight designs, both gallery layouts and static pages. Tests check reverse keyboard navigation, selection cues in high contrast and changes to motion preferences.
+- [x] **Expand accessibility testing.** [78 automated scans and a WCAG 2.2 A/AA matrix](ACCESSIBILITY-REVIEW.md) cover all eight designs, both gallery layouts and static pages. Tests cover reverse keyboard navigation, motion preference changes, and selection cues and enlarged text in forced colors.
 - [x] **Publish coverage on pull requests.** [Node tests](https://github.com/tpeek/take-another-peek/pull/13) and [combined Chromium coverage](https://github.com/tpeek/take-another-peek/pull/15) produce an Actions summary and a downloadable report for every site JavaScript file.
 - [x] **Test visitor journeys in three browsers.** [Chromium, Firefox and WebKit](https://github.com/tpeek/take-another-peek/pull/14) exercise shuffle, pinning, reloads, history, keyboard navigation, gallery previews and playback controls.
 - [x] **Test Running with local data.** [Fixture tests](https://github.com/tpeek/take-another-peek/pull/16) cover weekly snapshots without history, missing syncs, invalid dates, offline requests and recovery.
@@ -30,9 +36,9 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 
 ## Growing the collection
 
-- [ ] **Loading speed.** Load the active design first and preload the next one. Measure initial load and shuffle time as the collection grows.
+- [ ] **Loading speed.** Load the active design first and preload the next one. Measure first render and shuffle time as the collection grows.
 - [ ] **Gallery.** Add search, filters, favorites and keyboard shortcuts.
-- [ ] **Design analytics.** Distinguish random views from deliberate selections, pins and shuffles. Keep previews and terminal input out of analytics.
+- [ ] **Design analytics.** Distinguish random views from deliberate selections, pins and shuffles. Preserve the existing privacy exclusions.
 - [ ] **Language picker.** Make it keyboard accessible across designs and the gallery. Show language names in their own language and remember the choice across shuffles and visits.
 - [ ] **Translations.** Move copy and accessibility labels into translation files with English fallback. Localize dates, numbers and units. Set page language and direction, test long text and right-to-left layouts, and review with fluent speakers.
 
