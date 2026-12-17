@@ -257,10 +257,10 @@ async function runScans(page, width, evidence) {
   // Exercise the original HTML while leaving axe available for the audit.
   await page.route("**/app.js*", route => route.fulfill({ contentType: "text/javascript", body: "" }));
   let staticDesigns;
-  for (const path of ["", "gallery/"]) {
+  for (const path of ["", "gallery/", "projects/"]) {
     await open(path);
-    assert(await page.locator(".plain-profile").isVisible());
-    if (path) {
+    if (path !== "projects/") assert(await page.locator(".plain-profile").isVisible());
+    if (path === "gallery/") {
       staticDesigns = await page.locator(".plain-profile li a").evaluateAll(links =>
         links.map(link => ({
           name: link.querySelector("strong").textContent.trim(),
@@ -272,7 +272,7 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.getByRole("link", { name: label, exact: true }).count(), 1);
       }
     }
-    const name = path ? "Static gallery" : "Static profile";
+    const name = path === "projects/" ? "Projects" : path ? "Static gallery" : "Static profile";
     await scan(name);
     await checkFocus(name);
     await page.keyboard.press("Enter");
