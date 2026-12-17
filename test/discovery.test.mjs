@@ -51,3 +51,17 @@ test("Project demos and repositories are discoverable with and without JavaScrip
     }
   }
 });
+
+test("Sharing cards match the canonical pages and the published image", () => {
+  const image = readFileSync(new URL("../docs/social.png", import.meta.url));
+  for (const page of [home, gallery]) {
+    const meta = key => page.match(new RegExp('(?:property|name)="' + key + '" content="([^"]+)"'))[1];
+    assert.equal(meta("og:url"), canonical(page));
+    assert.equal(meta("og:site_name"), "Take Another Peek");
+    assert.equal(meta("og:image"), canonical(home) + "social.png");
+    assert.equal(meta("twitter:image"), meta("og:image"));
+    assert.equal(meta("og:image:alt"), meta("twitter:image:alt"));
+    assert.equal(Number(meta("og:image:width")), image.readUInt32BE(16));
+    assert.equal(Number(meta("og:image:height")), image.readUInt32BE(20));
+  }
+});
