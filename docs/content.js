@@ -55,7 +55,9 @@ export const sections = {
   building: {
     title: "What I'm building",
     paragraphs: [
-      "I've always had more ideas for apps than time to build them. Lately, I've been picking one small idea at a time and putting it on the web.",
+      "I've always had more ideas for apps than time to build them. I'm working on changing that.",
+      "I want to build small, interesting things, put them out into the world, and see what happens.",
+      "This portfolio is one of those experiments.",
       `<a href="/projects/">Explore my projects</a>`,
     ],
   },
