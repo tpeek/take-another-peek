@@ -2,22 +2,29 @@
 
 Our goal is [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/) across every design, the gallery, shared navigation and the pages available without JavaScript. Visitors should be able to read Tyler’s profile, explore his work, reach his links and change designs using their preferred input and reading tools.
 
-The [initial audit](ACCESSIBILITY.md) records the first 34 automated scans and the issues found during review. The scans found no automatic violations after fixes. Contrast over artwork, assistive technology and full manual coverage still need verification. Keep dated results separate from this plan.
+The [initial audit](ACCESSIBILITY.md) records the first 34 automated scans and the issues found during review. The scans found no automatic violations after fixes. The follow-up review covers sampled contrast and VoiceOver. Broader device testing continues. Keep dated results separate from this plan.
 
-See the [December 16 review and criterion matrix](ACCESSIBILITY-REVIEW.md) for the eight-design audit. Run the remaining manual checks on a pinned design before moving on to the next one.
+**Initial review complete, December 16, 2026.** The [review and criterion matrix](ACCESSIBILITY-REVIEW.md) record 41 passes within scope and 14 exclusions. [Platform follow-up](#3-verify-on-other-platforms) remains open. The [design PR checklist](#5-keep-new-themes-accessible) applies each time a design changes.
 
 ## 1. Start on the Mac
 
 Use a pinned URL for each design so a reload keeps the test reproducible. Also test the unpinned homepage. Record the commit and browser version before starting.
 
-- [x] Run the [automated checks](CONTRIBUTING.md#accessibility) and group incomplete results. All 36 entries in the December 16 run concerned contrast.
-- [ ] Finish the [contrast review](ACCESSIBILITY-REVIEW.md#contrast-samples) across motion and interaction states.
-- [ ] Put the mouse aside. Use Tab, Shift+Tab, Enter, Space, Escape and arrow keys. Check that focus stays visible, follows a sensible order, reaches every control and can leave every component.
-- [ ] Start with a 1280 CSS pixel browser viewport. Test actual browser zoom at 200% and 400% where supported. Check enlarged text and custom spacing separately. Look for clipped controls, hidden focus, overlapping artwork and horizontal scrolling.
-- [ ] Enable increased contrast and reduced motion. Check selected, pressed, hover and focus states. Change motion preferences while an animation is playing.
-- [ ] In Safari, turn on VoiceOver. Navigate by landmarks, headings, links and form controls. Complete the tasks below by listening. Record missing, duplicate or excessively frequent announcements.
+- [x] Run the [automated checks](CONTRIBUTING.md#accessibility) and group incomplete results. All 47 entries in the expanded run concerned contrast.
+- [x] Sample text and control colors in the [contrast review](ACCESSIBILITY-REVIEW.md#contrast-samples) across motion and interaction states.
+- [x] Check keyboard traversal, widget activation and exit using Tab, Shift+Tab, Enter, Space, Escape and arrow keys. See the [keyboard results](ACCESSIBILITY-REVIEW.md#keyboard-activation-and-semantics).
+- [x] Check visible focus changes on each background, including both Alaska skies and the dark Playground card.
+- [x] Test horizontal reflow at real 200% and 400% browser zoom from 1280 CSS pixels in Chromium.
+- [x] Check text spacing, internal control clipping and exposed keyboard focus at both zoom levels.
+- [x] Repeat the [font-size measurements](ACCESSIBILITY-REVIEW.md#reflow-and-interaction-follow-up) for inline labels and other starting widths.
+- [x] Review [rendered motion samples](ACCESSIBILITY-REVIEW.md#rendered-motion-review) and animation timings.
+- [x] Test focus at short viewport heights and [recheck Playground](ACCESSIBILITY-REVIEW.md#short-viewport-focus).
+- [x] Check selection, pin state, hover and keyboard focus with increased contrast and forced colors. Change motion preferences during playback.
+- [x] Listen to [Safari navigation and live updates](ACCESSIBILITY-REVIEW.md#third-safari-session), including invalid input and failed requests.
+- [x] Exercise [touch controls](ACCESSIBILITY-REVIEW.md#touch-and-contrast-checks) in mobile browser emulation.
 - [x] Disable JavaScript in Chromium, Firefox and WebKit. Check that the profile, design links, LinkedIn and cycling journal remain available.
-- [ ] Read each static gallery description with VoiceOver and verify the destination of each link.
+- [x] Verify [VoiceOver rotor navigation](ACCESSIBILITY-REVIEW.md#gallery-rotor-verification) in Safari for Headings, Landmarks and Links.
+- [x] Hear all eight [static gallery descriptions](ACCESSIBILITY-REVIEW.md#static-gallery-listening-test) in VoiceOver and verify each destination.
 
 ## 2. Exercise complete visitor journeys
 
@@ -36,21 +43,23 @@ Use a pinned URL for each design so a reload keeps the test reproducible. Also t
 
 ### First VoiceOver session
 
-1. Open [the gallery](https://tylerpeek.com/gallery/) in Safari. Use Command+F5 to start VoiceOver and Control+Option+U to open the rotor. Check the headings, landmarks and links.
+See the [third Safari session](ACCESSIBILITY-REVIEW.md#third-safari-session) for repeated help, weekly totals, failed loads, validation, quotes and chapter changes. The [static gallery listening test](ACCESSIBILITY-REVIEW.md#static-gallery-listening-test) covered the descriptions. Repeat the rotor check in step 1 when gallery structure changes. Allow time for group hints to finish before activating controls.
+
+1. Open [the gallery](https://tylerpeek.com/gallery/) in Safari. Use Command+F5 to start VoiceOver and Control+Option+U to open the rotor. In the [VoiceOver rotor](https://support.apple.com/guide/voiceover/voiceover-rotor-mchlp2719/mac), use Left and Right to choose Headings, Landmarks or Links. Use Up and Down to choose an item and Return to jump to it. Reopen the rotor for each category. Listen for the Design Gallery heading, the main landmark and a named design link. Record where the cursor lands.
 2. Choose Grid. Expect one link per design with no nested preview content. Open Terminal, interrupt typing, enter `help` and `clear`, and confirm you can find the input again.
 3. Return to Gallery, open Running and select a day. Record the exact speech for the count, date and selection. Check that automatic animation updates stay quiet.
 4. Record the outcome using the fields in section 4. Continue through the other journeys before closing the screen reader review.
 
 ## 3. Verify on other platforms
 
-Repeat the relevant journeys on each platform. Record unavailable combinations as pending. Browser emulation can help reproduce layout problems but cannot verify speech or physical gestures.
+The following checks remain pending. Repeat the relevant journeys when the reader or device is available. Browser emulation can help reproduce layout problems but cannot verify speech or physical gestures.
 
 | Platform | Browser and input | Priority checks |
 | --- | --- | --- |
-| macOS | Safari with VoiceOver | Rotor navigation, reading order, live updates |
+| macOS | Safari with VoiceOver | Complete the remaining listening journeys in section 2 |
 | Windows | Firefox with NVDA | Browse and forms modes, keyboard operation, Windows contrast themes |
-| iPhone | Safari with VoiceOver | Swipe order, touch exploration, large text, orientation changes |
-| Android | Chrome with TalkBack | Activation, scrolling, sliders and announcements |
+| iPhone | Safari with VoiceOver | Swipe order, touch exploration, large text, rotation and focus with the keyboard open |
+| Android | Chrome with TalkBack | Activation, scrolling, sliders, announcements and focus with the keyboard open |
 
 - [ ] Test switch navigation on a supported device, including alternatives to dragging.
 - [ ] Invite people who use assistive technology to try the journeys. Record obstacles and retest fixes with them when possible.

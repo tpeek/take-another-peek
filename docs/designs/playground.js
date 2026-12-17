@@ -6,16 +6,17 @@ export const name = "Playground";
 export const rowArt = '<b class="shapes"><i></i><i></i><i></i></b>';
 
 export function render() {
-  return `<section class="bench"><aside><h2>Profile.tsx</h2><label>Content<select id="topic">
+  return `<section class="bench"><aside aria-label="Profile controls"><div class="profile-file">Profile.tsx</div><label>Content<select id="topic">
 <option value="">Overview</option>
 ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).join("")}
 </select></label><div class="accent">
   <label for="accentHex">Accent</label>
   <input id="accentHex" aria-label="Accent hex color" value="#b4ff63" size="7" spellcheck="false"
-    autocapitalize="off" autocomplete="off" aria-describedby="accentError">
+    autocapitalize="off" autocomplete="off" aria-describedby="accentHint accentError">
   <input id="accentColor" type="color" aria-label="Accent color picker" value="#b4ff63">
   <button id="randomAccent" aria-label="Random accent color" title="Random accent color"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" transform="rotate(-12)"><rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2"/><path d="M8 8h0M12 12h0M16 16h0" stroke-width="3.5"/></svg></button>
-</div><div id="accentError" role="status"></div><label>Font
+</div><small id="accentHint">Use six hex digits, like #b4ff63.</small>
+<div id="accentError" role="status" aria-atomic="true"></div><label>Font
 <select id="profileFont">
  <option value="Arial, sans-serif">Arial</option>
  <option value="system-ui, sans-serif">System UI</option>
@@ -76,7 +77,7 @@ export function setup({ preview } = {}) {
   function commitAccent() {
     if (editAccent()) return syncAccent();
     hex.setAttribute("aria-invalid", "true");
-    error.textContent = "Use six hex digits, like #b4ff63. Escape restores the color.";
+    error.textContent = "Invalid accent. Enter six hex digits or press Escape to restore the color.";
   }
   hex.oninput = editAccent;
   hex.onblur = commitAccent;
@@ -98,8 +99,10 @@ export function setup({ preview } = {}) {
   // Keep keyboard order aligned with the card-first layout on narrow screens.
   const narrow = matchMedia("(max-width: 740px)");
   function orderCard() {
+    const focused = document.activeElement;
     if (narrow.matches) bench.prepend(card);
     else bench.append(card);
+    if (card.contains(focused)) focused.focus();
   }
   orderCard();
   narrow.addEventListener("change", orderCard);
@@ -132,7 +135,7 @@ export function setup({ preview } = {}) {
     if (event.button !== 0 || !event.isPrimary || event.target.closest("button, a"))
       return;
     if (event.pointerType !== "mouse" && !event.target.closest(".sample b")) return;
-    dragStart = { id: event.pointerId, x: event.clientX - offsetX, y: event.clientY - offsetY };
+    dragStart = { id: event.pointerId, offsetX, offsetY, x: event.clientX - offsetX, y: event.clientY - offsetY };
     card.setPointerCapture(event.pointerId);
     card.classList.add("dragging");
   };
@@ -142,6 +145,7 @@ export function setup({ preview } = {}) {
   };
   const endDrag = (event) => {
     if (dragStart?.id !== event.pointerId) return;
+    if (event.type !== "pointerup") placeCard(dragStart.offsetX, dragStart.offsetY);
     dragStart = undefined;
     card.classList.remove("dragging");
   };

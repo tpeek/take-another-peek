@@ -13,6 +13,32 @@ const results = [];
 const errors = [];
 await mkdir("reports", { recursive: true });
 
+// Run in the page. Keep the existing 24px minimum for controls and check
+// undersized links against WCAG 2.5.8's spacing and inline exceptions.
+function checkTargets(elements) {
+  const targets = elements.filter(el => el.checkVisibility({ visibilityProperty: true }) &&
+      !el.matches(".skip:not(:focus)"))
+    .map(el => {
+      const target = el.closest(".ak-title label") || el;
+      const rect = target.getBoundingClientRect();
+      return {
+        target, rect, small: rect.width < 24 || rect.height < 24,
+        x: rect.left + rect.width / 2, y: rect.top + rect.height / 2,
+      };
+    });
+  return targets.filter(({ target, small, x, y }) => {
+    if (!small) return false;
+    if (!target.matches("a")) return true;
+    if (target.closest("p") && getComputedStyle(target).display === "inline") return false;
+    return targets.some(other => {
+      if (other.target === target) return false;
+      const { left, right, top, bottom } = other.rect;
+      const distance = Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+      return distance < 12 || (other.small && Math.hypot(other.x - x, other.y - y) < 24);
+    });
+  }).map(({ target }) => target.outerHTML.slice(0, 90));
+}
+
 async function audit(width) {
   const page = await browser.newPage({
     viewport: { width, height: 860 },
@@ -49,8 +75,27 @@ async function runScans(page, width, evidence) {
   });
   async function scan(state) {
     const start = errors.length;
-    if (await page.getByRole("heading", { level: 1 }).count() !== 1)
-      errors.push(state + " should have one primary heading");
+    for (const role of ["banner", "navigation", "main", "contentinfo"]) {
+      if (await page.getByRole(role).count() !== 1) errors.push(state + " should have one " + role);
+    }
+    const primary = page.getByRole("heading", { level: 1 });
+    if (await primary.count() !== 1 || !await page.getByRole("heading").first().and(primary).count())
+      errors.push(state + " should start with its single primary heading");
+    const small = await page.locator("a[href], button, input, select, summary").evaluateAll(checkTargets);
+    if (small.length) errors.push(state + " small targets at " + width + "px: " + small.join(", "));
+    // CSS casing and extra spaces can differ from the accessible name.
+    const mismatches = await page.evaluate(() => {
+      const normalize = text => text.toLowerCase().replace(/\s/g, "");
+      return [...document.querySelectorAll("button[aria-label], a[aria-label], input[aria-label]")]
+        .filter(el => el.checkVisibility())
+        .filter(el => {
+          const visible = el.tagName === "INPUT"
+            ? el.labels?.[0]?.firstChild?.textContent : el.innerText;
+          return visible && /[a-z0-9]/i.test(visible) &&
+            !normalize(el.getAttribute("aria-label")).includes(normalize(visible));
+        }).map(el => el.outerHTML.slice(0, 100));
+    });
+    if (mismatches.length) errors.push(state + " label missing from name " + mismatches.join(", "));
     const result = await page.evaluate(async tags => {
       const { violations, incomplete, passes } = await window.axe.run(document, {
         runOnly: { type: "tag", values: tags },
@@ -60,10 +105,18 @@ async function runScans(page, width, evidence) {
       });
       return {
         violations, incomplete, passes: passes.length,
+        titleSize: parseFloat(getComputedStyle(document.querySelector("h1") || document.body).fontSize),
         overflow: document.documentElement.scrollWidth - innerWidth,
       };
     }, tags);
     assert(result.passes > 0, "No rules ran");
+    // A 1280px window at 400% zoom has a 320px layout viewport.
+    // Guard against viewport units cancelling the user's magnification.
+    if (width === 320) {
+      const wide = results.find(row => row.width === 1280 && row.state === state);
+      if (wide && result.titleSize * 4 < wide.titleSize * 2)
+        errors.push(state + " primary heading does not reach twice its original size at 400% zoom");
+    }
     results.push({ state, width, ...result });
     if (result.overflow > 0) errors.push(`${state} (${width}px) overflows by ${result.overflow}px`);
     for (const rule of result.violations) errors.push(`${state} (${width}px) — ${rule.id}`);
@@ -78,6 +131,8 @@ async function runScans(page, width, evidence) {
       await page.keyboard.press("Tab");
       assert(await skip.evaluate(el => el === document.activeElement), name + " skip link must be first");
     } else await skip.focus();
+    assert(await skip.evaluate(el => el.offsetWidth >= 24 && el.offsetHeight >= 24),
+      name + " skip link too small on focus");
     const sequence = await page.evaluateHandle(() => [document.activeElement]);
     async function step(key, reverse) {
       await page.keyboard.press(key);
@@ -90,6 +145,13 @@ async function runScans(page, width, evidence) {
         const target = el.closest(".ak-title label") || el;
         const box = target.getBoundingClientRect();
         const style = getComputedStyle(target);
+        // Inline links may wrap. Check each visible fragment for an unobstructed point.
+        const exposed = Array.from(target.getClientRects()).some(rect => {
+          const x = (Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2;
+          const y = (Math.max(0, rect.top) + Math.min(innerHeight, rect.bottom)) / 2;
+          return target.contains(document.elementFromPoint(x, y));
+        });
+        if (!exposed) return "covered " + target.outerHTML.slice(0, 100);
         if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth ||
             (style.outlineStyle === "none" && style.boxShadow === "none"))
           return el.id || el.outerHTML.slice(0, 80);
@@ -102,8 +164,8 @@ async function runScans(page, width, evidence) {
         await step("Tab", false);
       assert(await last.evaluate(el => el === document.activeElement), name + " did not reach footer");
       assert(await sequence.evaluate(visited =>
-        Array.from(document.querySelectorAll("header button, header a, #designs a, footer a"))
-          .every(el => !el.getClientRects().length || visited.includes(el))), name + " skipped navigation");
+        Array.from(document.querySelectorAll("a[href], button, select, input:not([type=radio]), input:checked, summary, [tabindex='0']"))
+          .every(el => !el.checkVisibility({ visibilityProperty: true }) || visited.includes(el))), name + " skipped a visible control");
       const length = await sequence.evaluate(visited => {
         visited.pop();
         return visited.length;
@@ -124,6 +186,24 @@ async function runScans(page, width, evidence) {
       * { letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important }
       p { margin-bottom: 2em !important }
     ` });
+    if (await page.locator("#accentHex").count()) {
+      const clipped = await page.evaluate(() => {
+        const field = document.querySelector("#accentHex");
+        const issues = field.scrollWidth > field.clientWidth ? [field.id] : [];
+        const context = document.createElement("canvas").getContext("2d");
+        for (const select of document.querySelectorAll("aside select")) {
+          const css = getComputedStyle(select);
+          context.font = css.fontSize + " " + css.fontFamily;
+          context.letterSpacing = css.letterSpacing;
+          context.wordSpacing = css.wordSpacing;
+          const available = select.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+          for (const option of select.options)
+            if (context.measureText(option.text).width > available) issues.push(option.text);
+        }
+        return issues;
+      });
+      assert.deepEqual(clipped, [], "Clipped Playground controls at " + width + "px");
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (overflow > 0) {
       const reason = state + " overflows with custom text spacing at " + width;
@@ -137,13 +217,31 @@ async function runScans(page, width, evidence) {
     await page.addScriptTag({ content: axe.source });
   }
   async function scaledLayout(name) {
+    const selected = page.locator('.switch [aria-pressed="true"], .crossings [aria-pressed="true"], .ak-title label:has(:checked)');
+    async function checkSelection() {
+      if (!await page.locator(".switch, .crossings, .ak-title").count()) return;
+      assert.equal(await selected.count(), 1);
+      assert.equal(await selected.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+    }
+    await checkSelection();
     await page.emulateMedia({ forcedColors: "active", contrast: "more" });
     const style = await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     try {
-      const selections = page.locator('.switch [aria-pressed="true"], .crossings [aria-pressed="true"], .ak-title label:has(:checked)');
-      if (await page.locator(".switch, .crossings, .ak-title").count()) {
-        assert.equal(await selections.count(), 1);
-        assert.equal(await selections.evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+      await checkSelection();
+      if (await page.locator("#pin").isVisible()) {
+        const pin = page.locator("#pin");
+        const icon = pin.locator("svg");
+        const rotation = () => icon.evaluate(el => getComputedStyle(el).transform);
+        assert.equal(await pin.getAttribute("aria-pressed"), "true");
+        const pinned = await rotation();
+        await pin.press("Space");
+        assert.equal(await pin.getAttribute("aria-pressed"), "false");
+        assert.notEqual(await rotation(), pinned, name + " pin needs a forced-colors cue");
+        assert(await pin.evaluate(el => el.matches(":focus-visible") && getComputedStyle(el).outlineStyle !== "none"));
+        await pin.press("Space");
+        await page.locator("#views").hover();
+        assert.equal(await page.locator("#views").evaluate(el => getComputedStyle(el).textDecorationLine), "underline");
+        await page.mouse.move(0, 0);
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (overflow > 0 || !(await page.locator("main").isVisible())) {
@@ -158,12 +256,27 @@ async function runScans(page, width, evidence) {
   }
   // Exercise the original HTML while leaving axe available for the audit.
   await page.route("**/app.js*", route => route.fulfill({ contentType: "text/javascript", body: "" }));
+  let staticDesigns;
   for (const path of ["", "gallery/"]) {
     await open(path);
     assert(await page.locator(".plain-profile").isVisible());
+    if (path) {
+      staticDesigns = await page.locator(".plain-profile li a").evaluateAll(links =>
+        links.map(link => ({
+          name: link.querySelector("strong").textContent.trim(),
+          label: link.textContent.trim(),
+          url: link.href,
+        })));
+      for (const { name, label } of staticDesigns) {
+        assert(label.startsWith(name + " "), "Missing static description for " + name);
+        assert.equal(await page.getByRole("link", { name: label, exact: true }).count(), 1);
+      }
+    }
     const name = path ? "Static gallery" : "Static profile";
     await scan(name);
     await checkFocus(name);
+    await page.keyboard.press("Enter");
+    assert(await page.locator("main:focus").count(), name + " static skip destination");
     await scaledLayout(name);
     await spacing(name);
   }
@@ -172,12 +285,28 @@ async function runScans(page, width, evidence) {
   const ids = await page.locator("#designs a").evaluateAll(links =>
     links.map(a => a.dataset.theme));
   assert(ids.length && ids.every(Boolean), "Gallery did not load");
+  assert.equal(staticDesigns.length, ids.length, "Static gallery is missing designs");
+  // These are the entries a reader can navigate by heading, landmark or link.
+  // Verify the browser semantics separately from the native VoiceOver rotor.
+  async function checkGalleryNavigation() {
+    const gallery = page.getByRole("main", { name: "Design gallery", exact: true });
+    assert.equal(await gallery.count(), 1);
+    assert.equal(await gallery.getByRole("heading", { level: 1, name: "Design Gallery", exact: true }).count(), 1);
+    assert.equal(await gallery.getByRole("link").count(), ids.length);
+    for (const { name, url } of staticDesigns) {
+      const link = gallery.getByRole("link", { name });
+      assert.equal(await link.count(), 1, "Expected one gallery link for " + name);
+      assert.equal(await link.evaluate(el => el.href), url, "Gallery destination for " + name);
+    }
+  }
+  await checkGalleryNavigation();
   await scan("Gallery list");
   await checkFocus("Gallery list");
   await spacing("Gallery list");
   await scaledLayout("Gallery list");
   await page.locator('[data-view="grid"]').press("Enter");
   assert.equal(await page.locator(".grid iframe").count(), ids.length);
+  await checkGalleryNavigation();
   await scan("Gallery grid");
   await spacing("Gallery grid");
   await scaledLayout("Gallery grid");
@@ -185,16 +314,45 @@ async function runScans(page, width, evidence) {
   await page.locator('[data-view="list"]').press("Space");
   assert.equal(await page.locator("iframe").count(), 0);
   for (const id of ids) {
+    const destination = new URL("?ui=" + id, base).href;
+    const matches = staticDesigns.filter(link => link.url === destination);
+    assert.equal(matches.length, 1, "Expected one static link for " + id);
     await open("?ui=" + id);
+    assert.equal(await page.locator("main").getAttribute("aria-label"), matches[0].name + " design",
+      "Static gallery label does not match destination " + id);
     assert.equal(await page.getAttribute("body", "class"), id);
     const name = await page.innerText("#edition");
     await scan(name);
     await spacing(name);
     await scaledLayout(name);
+    assert.equal(await page.title(), name.replace(/ UI$/, "") + " — Tyler Peek — Take Another Peek");
     if (id === "running") await page.locator(".run-chart button").first().waitFor();
     await checkFocus(name);
+    if (id === "lab" && width === 1280) {
+      // A sticky control panel used to leave the font selector below the fold.
+      await page.setViewportSize({ width, height: 300 });
+      await checkFocus(name + " short viewport");
+      await page.setViewportSize({ width, height: 860 });
+    }
+    // The shuffle wordmark changes ink on focus in several designs.
+    await page.keyboard.press("Tab");
+    assert(await page.locator("#peek:focus-visible").count(), name + " wordmark focus");
+    await scan(name + " wordmark focused");
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
     assert(await page.locator("main:focus").count(), name + " skip destination");
+    if (width === 320) {
+      // The Playground card changes DOM position at the stacking breakpoint.
+      const target = id === "lab" ? page.locator(".sample")
+        : page.locator("main :is(button, input, a[href], summary, select):visible").first();
+      await target.focus();
+      for (const viewport of [{ width: 860, height: 320 }, { width, height: 860 }]) {
+        await page.setViewportSize(viewport);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert(await target.evaluate(el => el === document.activeElement), name + " lost focus after rotation");
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " orientation overflow");
+      }
+    }
     if (id === "trail") {
       assert(await page.getByRole("slider", { name: /Trip progress/ }).count());
       await page.locator(".trip input").press("ArrowLeft");
@@ -212,21 +370,30 @@ async function runScans(page, width, evidence) {
       await page.fill(".console input", "help");
       await page.keyboard.press("Enter");
       await scan("Terminal help");
+      await page.locator(".console input").fill("building");
+      await page.keyboard.press("Enter");
+      await scan("Terminal projects");
+      await checkFocus("Terminal projects");
     } else if (id === "swiss") {
       for (const summary of await page.locator("summary").all()) await summary.press("Enter");
       await scan("Swiss expanded");
       await checkFocus("Swiss expanded");
     } else if (id === "lab") {
       assert.equal(await page.locator(".bench > :first-child").evaluate(el => el.classList.contains("sample")), width <= 740);
+      assert.equal(await page.getByRole("complementary", { name: "Profile controls" }).count(), 1);
+      const accent = page.getByRole("textbox", { name: "Accent hex color" });
+      assert.equal(await accent.evaluate(el => el.labels[0].innerText), "Accent");
+      assert.match(await page.innerText("#accentHint"), /six hex digits/);
       await page.fill("#accentHex", "invalid");
       await page.locator("#accentHex").press("Enter");
       assert.equal(await page.getAttribute("#accentHex", "aria-invalid"), "true");
+      assert.match(await page.innerText("#accentError"), /Invalid accent.*six hex digits.*Escape/);
       await scan("Playground invalid accent");
       await page.locator("#accentHex").press("Escape");
       assert.equal(await page.getAttribute("#accentHex", "aria-invalid"), null);
       await page.locator("input[type=checkbox]").press("Space");
       await page.selectOption("#topic", "ride");
-      await page.getByRole("button", { name: "Move left" }).click();
+      await page.getByRole("button", { name: "Move left" }).press("Space");
       assert(await page.locator(".reset-card").isVisible());
       await page.locator(".reset-card").press("Enter");
       assert(await page.locator(".sample:focus").count());
@@ -234,6 +401,9 @@ async function runScans(page, width, evidence) {
       await scan("Playground dark and moved");
       await page.keyboard.press("Escape");
       assert(await page.locator(".reset-card").isHidden());
+      await page.selectOption("#topic", "building");
+      await scan("Playground dark projects");
+      await checkFocus("Playground dark projects");
     } else if (id === "alaska") {
       await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
       assert(await page.getByRole("radio", { name: "Midnight sun" }).isChecked());
@@ -269,6 +439,7 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.locator('.crossings [aria-pressed="true"]').count(), 1);
         await scan("Seattle chapter " + await button.innerText());
       }
+      await checkFocus("Seattle projects");
       await page.locator(".crossings button").nth(4).press("Enter");
       await scan("Seattle paused with bike trip");
       await page.emulateMedia({ reducedMotion: "reduce" });

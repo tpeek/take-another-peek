@@ -25,7 +25,13 @@ async function terminal(page) {
     assert(await input.evaluate(el => el === document.activeElement));
     return log.locator(":scope > div:last-child > div").textContent();
   }
+  const status = page.locator('.console [role="status"]');
+  assert.equal(await status.textContent(), "");
   const help = await submit("  HeLP  ");
+  assert.equal(await status.textContent(), help.replace("whoami", "w h o a m i"));
+  const spoken = await status.textContent();
+  assert.equal(await submit("help"), help);
+  assert.equal(await status.textContent(), "Again. " + spoken);
   assert.match(help, /^Commands: whoami, .*help, clear$/);
   const before = await log.textContent();
   await submit("   ");
@@ -38,6 +44,7 @@ async function terminal(page) {
   assert.equal(await log.locator("h2").last().textContent(), "Tyler Peek");
   const key = name => page.getByRole("button", { name, exact: true });
   await key("clear").press("Space");
+  assert.equal(await status.textContent(), "Command history cleared.");
   assert.equal(await log.textContent(), "Tyler Peek");
   assert.equal(await log.locator("h1").count(), 1);
   await key("about").click();
@@ -88,9 +95,11 @@ async function running(page) {
   await scenario(route => route.fulfill({ json: week }), async () => {
     await output.waitFor();
     assert.match(await log.innerText(), /2020/);
+    assert.equal(await page.textContent("#step-status"), "Week total, 28,000 steps.");
     assert.equal(await output.innerText(), "28,000");
     assert.equal(await days.count(), 7);
     await days.first().press("Enter");
+    assert.match(await page.textContent("#step-status"), /Wednesday.*0 steps/);
     assert.equal(await output.innerText(), "0");
     assert.match(await log.locator("small").textContent(), /Wednesday/);
     await days.last().press("Space");
@@ -98,6 +107,7 @@ async function running(page) {
     assert.equal(await days.first().getAttribute("aria-pressed"), "false");
     assert.equal(await days.last().getAttribute("aria-pressed"), "true");
     await days.last().click();
+    assert.equal(await page.textContent("#step-status"), "Week total, 28,000 steps.");
     assert.equal(await output.innerText(), "28,000");
     assert.equal(await log.locator("small").textContent(), "Week total");
     assert.equal(await log.locator('[aria-pressed="true"]').count(), 0);
@@ -113,6 +123,7 @@ async function running(page) {
   ]) {
     await scenario(reply, async () => {
       await log.getByText(message, { exact: true }).waitFor();
+      assert.equal(await page.textContent("#step-status"), message);
       assert.equal(await days.count(), 0);
       assert.equal(await output.count(), 0);
     });

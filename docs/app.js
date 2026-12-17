@@ -66,6 +66,7 @@ function render(id) {
   }
   document.body.className = id;
   const design = entries[id];
+  document.title = design.name + " — " + title;
   $("main").setAttribute("aria-label", design.name + " design");
   $("main").innerHTML = design.render();
   $("#edition").textContent = design.name + " UI";
@@ -176,7 +177,6 @@ function load(restored) {
   pinButton.hidden = preview || isGallery();
   views.removeAttribute("aria-current");
   if (isGallery()) return gallery();
-  document.title = title;
   const pin = new URLSearchParams(location.search).get("ui");
   showPin(ids.includes(pin));
   // Restore Back/Forward without consuming a shuffle. Reload still draws anew.
