@@ -4,11 +4,13 @@ export const name = "Terminal";
 export const rowArt = '<b class="prompt">&gt; <i></i></b>';
 
 export function render() {
-  return `<section class="console"><div id="log" role="log" aria-label="Command history" aria-live="polite"></div><form><label>~ % <input aria-label="Command" autocomplete="off" placeholder="Type help"></label></form><div id="keys"></div></section>`;
+  return `<section class="console"><div id="log" role="log" aria-label="Command history" aria-live="off"></div><div class="visually-hidden" role="status" aria-atomic="true"></div><form><label>~ % <input aria-label="Command" autocomplete="off" placeholder="Type help"></label></form><div id="keys"></div></section>`;
 }
 
 export function setup({ preview } = {}) {
   const log = $("#log");
+  // Keep the animated introduction silent and announce only requested replies.
+  const status = $('.console [role="status"]');
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let skip = preview || motion.matches;
   let finishReply;
@@ -20,6 +22,10 @@ export function setup({ preview } = {}) {
   $(".console").addEventListener("keydown", skipIntro, { once: true });
   if (!skip) motion.addEventListener("change", skipIntro, { once: true });
   const commands = ["whoami", ...topics, "help", "clear"];
+  function announce(message) {
+    // VoiceOver can suppress consecutive live updates with identical text.
+    status.textContent = status.textContent === message ? "Again. " + message : message;
+  }
   function run(input, compact = false) {
     const cmd = input.trim().toLowerCase();
     if (!cmd) return;
@@ -28,6 +34,7 @@ export function setup({ preview } = {}) {
       const heading = document.createElement("h1");
       heading.className = "visually-hidden";
       heading.textContent = "Tyler Peek";
+      announce("Command history cleared.");
       return log.replaceChildren(heading);
     }
     const line = document.createElement("div");
@@ -48,6 +55,12 @@ export function setup({ preview } = {}) {
             : "Unknown command. Try help.";
     line.append(prompt, reply);
     log.append(line);
+    if (!compact) {
+      // Spell out the first command, which VoiceOver pronounces as “homie”.
+      announce(cmd === "help"
+        ? reply.innerText.replace("whoami", "w h o a m i")
+        : reply.innerText);
+    }
     return reply;
   }
 

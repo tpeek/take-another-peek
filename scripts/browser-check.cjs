@@ -56,10 +56,13 @@ async function check(name) {
     const design = () => page.getAttribute("body", "class");
     await navigate(base);
     const original = await design();
+    const originalTitle = await page.title();
     await page.click("#views");
     await page.goBack();
     assert.equal(await design(), original);
+    assert.equal(await page.title(), originalTitle);
     await page.goForward();
+    assert.equal(await page.title(), "Design Gallery — Take Another Peek");
     assert.equal(await design(), "gallery");
     await page.goBack();
     await navigate();
@@ -99,12 +102,25 @@ async function check(name) {
     await card.press("Escape");
     assert.equal((await card.boundingBox()).x, initial);
     await page.setViewportSize({ width: 320, height: 800 });
+    await page.waitForSelector(".bench > .sample:first-child");
+    assert(await card.evaluate(el => document.activeElement === el));
     await card.press("Shift+ArrowRight");
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await reset.click();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.evaluate(() => scrollTo(0, 0));
     const badge = await card.locator("b").boundingBox();
+    await page.mouse.move(badge.x + 10, badge.y + 10);
+    // Engines assign different IDs to the mouse pointer.
+    const pointer = await card.evaluateHandle(el => ({ id: new Promise(resolve =>
+      el.addEventListener("pointerdown", event => resolve(event.pointerId), { once: true })) }));
+    await page.mouse.down();
+    await page.mouse.move(1439, 850);
+    assert(await reset.isVisible());
+    await card.dispatchEvent("pointercancel", { pointerId: await pointer.evaluate(p => p.id) });
+    await pointer.dispose();
+    await page.mouse.up();
+    assert(await reset.isHidden());
     await page.mouse.move(badge.x + 10, badge.y + 10);
     await page.mouse.down();
     await page.mouse.move(1439, 850);

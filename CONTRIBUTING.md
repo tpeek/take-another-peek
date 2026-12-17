@@ -182,6 +182,12 @@ npm run a11y
 ```
 
 The check discovers designs from the gallery and loads local files in Chromium.
+It checks landmarks, heading order, target dimensions and link spacing,
+including states with the wordmark focused.
+The 1280 and 320 pixel runs compare primary heading sizes. At a 320 pixel
+layout width the heading must be at least half its 1280 pixel CSS size so
+400% browser zoom can double its apparent size. Check actual zoom and
+custom spacing separately. The automated comparison only models reflow.
 When adding a design, add its important interaction states in
 `scripts/accessibility.mjs`. Inspect `reports/accessibility.md` for the summary
 and `reports/accessibility.json` for rule details. Review incomplete checks

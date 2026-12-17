@@ -3,7 +3,7 @@ import { body, nameTag, sections, topics } from "../profile.js";
 
 export const name = "Running";
 const stripes = '<path fill="currentColor" d="M0 40 21 0h14L14 40zm22 0L43 0h14L36 40zm22 0L65 0h14L58 40z"/>';
-export const rowArt = `<svg viewBox="0 0 80 40">${stripes}</svg>`;
+export const rowArt = `<svg aria-hidden="true" viewBox="0 0 80 40">${stripes}</svg>`;
 
 const track = `<div class="run-scene">
   <canvas width="128" height="84" aria-hidden="true"></canvas>
@@ -180,6 +180,7 @@ export function render() {
       <p>Software engineer &amp; engineering leader</p>
     </div>${track}
   </div>
+  <div class="visually-hidden" role="status" aria-atomic="true" id="step-status"></div>
   <section class="run-log" aria-label="Step log"><p>Loading step log…</p></section>
   <section class="run-profile" aria-label="Profile">
     ${topics.map((id,i)=>`<details><summary><span>${String(i+1).padStart(2,"0")}</span>${sections[id].title}</summary>${body(id)}</details>`).join("")}
@@ -219,7 +220,7 @@ function records(h, end) {
   </section>`;
 }
 
-function paint(log, data, demo, preview) {
+function paint(log, data, demo, preview, status) {
   const { days, total, average, best } = summarizeWeek(data);
   const captions = [`Daily avg · ${count.format(average)}`, `Best · ${count.format(best)}`];
   log.innerHTML = `<div>
@@ -227,7 +228,7 @@ function paint(log, data, demo, preview) {
     <p class="run-dates">${dateRange.formatRange(days[0].date, days[6].date)}</p>
     <div>
       <small>Week total</small>
-      <output>${count.format(total)}</output>
+      <output aria-live="off">${count.format(total)}</output>
     </div>
     <p class="run-metrics">${captions.join(" &nbsp; / &nbsp; ")}</p>
   </div>
@@ -239,6 +240,12 @@ function paint(log, data, demo, preview) {
   </div>`;
   if (data.history) log.insertAdjacentHTML("afterend", records(data.history, data.end));
   if (preview) return;
+  const announce = () => {
+    const label = log.querySelector("small").textContent;
+    const value = log.querySelector("output").textContent;
+    status.textContent = label + ", " + value + " steps.";
+  };
+  announce();
   const buttons = log.querySelectorAll("button");
   buttons.forEach((button,i) => {
     button.onclick = () => {
@@ -246,6 +253,7 @@ function paint(log, data, demo, preview) {
       buttons.forEach(b => b.setAttribute("aria-pressed", selected && b === button));
       log.querySelector("small").textContent = selected ? dayLabel.format(days[i].date) : "Week total";
       log.querySelector("output").textContent = count.format(selected ? days[i].steps : total);
+      announce();
     };
   });
 }
@@ -258,14 +266,16 @@ export function setup({ preview }) {
 
 function loadSteps(preview) {
   const log = document.querySelector(".run-log");
+  const status = document.querySelector("#step-status");
   const local = ["localhost", "127.0.0.1"].includes(location.hostname);
   const demo = local && new URLSearchParams(location.search).has("demo");
   if (demo) {
-    paint(log, { end: "2026-12-12", steps: [8231, 13200, 6910, 10426, 15990, 8512, 12604] }, true, preview);
+    paint(log, { end: "2026-12-12", steps: [8231, 13200, 6910, 10426, 15990, 8512, 12604] }, true, preview, status);
     return;
   }
   const waiting = () => {
-    log.innerHTML = "<div><h2>Step log</h2><p>Waiting for the first Garmin sync.</p></div>";
+    log.innerHTML = `<div><h2>Step log</h2><p>Waiting for the first Garmin sync.</p></div>`;
+    status.textContent = log.querySelector("p").textContent;
   };
 
   const controller = new AbortController();
@@ -281,10 +291,13 @@ function loadSteps(preview) {
     })
     .then(data => {
       if (data === null) return waiting();
-      paint(log, data, false, preview);
+      paint(log, data, false, preview, status);
     })
     .catch(() => {
-      if (log.isConnected) log.textContent = "The step log is unavailable right now.";
+      if (log.isConnected) {
+        log.textContent = "The step log is unavailable right now.";
+        status.textContent = log.textContent;
+      }
     })
     .finally(() => clearTimeout(timeout));
   return () => controller.abort();
