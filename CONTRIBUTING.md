@@ -187,6 +187,13 @@ and gallery belong in the sitemap. When HTTPS works on the custom domain,
 update the canonical, Open Graph and JSON-LD URLs, robots.txt, sitemap.xml
 and llms.txt together.
 
+### Google Search Console
+
+Use the `https://tylerpeek.com/` property in [Search Console](https://search.google.com/search-console/).
+Keep the `google-site-verification` tag in `docs/index.html` when editing the homepage.
+In **Sitemaps**, check that Google processed the [live sitemap](https://tylerpeek.com/sitemap.xml)
+and compare discovered pages with the deployed URLs. Inspect the profile and gallery separately to confirm indexing.
+
 ## Accessibility
 
 Run from the repository root with the project Node version. No preview server is required.
