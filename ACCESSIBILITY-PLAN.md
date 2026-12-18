@@ -40,6 +40,7 @@ Use a pinned URL for each design so a reload keeps the test reproducible. Also t
 | Seattle | Pause the scenery and change chapters. The selected chapter and its content are clear without seeing the ferry. Reduced motion removes animated travel. |
 | Running | Pause and resume the runner. Select a day with Space, verify the date and steps, then select it again to restore the weekly total. Expand the profile and step history. Listen for changes during loading and failure. |
 | Alaska | Use the arrow keys to switch between Northern lights and Midnight sun. Verify the checked label, pause the scenery and navigate the expanded profile. Check header focus against both skies. |
+| Hiking | Choose a trail stop. Focus lands on that section’s heading and the stop is announced as current. The map artwork and elevation strip stay quiet while scrolling. Reduced motion moves the hiker from stop to stop only. |
 
 ### First VoiceOver session
 

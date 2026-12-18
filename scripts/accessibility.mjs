@@ -410,7 +410,18 @@ async function runScans(page, width, evidence) {
       for (const summary of await page.locator(".alaska summary").all()) await summary.press("Enter");
       await checkFocus("Alaska expanded");
       await scan("Alaska midnight sun and expanded profile");
-    } else if (id === "running") {
+    } else if (id === "hiking") {
+      const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
+      const headings = page.locator("main").getByRole("heading", { level: 2 });
+      assert.equal(await stops.count(), await headings.count());
+      for (const index of [3, 6]) {
+        await stops.nth(index).press("Enter");
+        assert(await headings.nth(index).evaluate(el => el === document.activeElement));
+        await page.waitForFunction(i =>
+          document.querySelectorAll(".hk-stop")[i].getAttribute("aria-current") === "location", index);
+        assert.equal(await page.locator("main [aria-current]").count(), 1);
+        await scan("Hiking stop " + (index + 1));
+      }
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
       await page.locator(".run-chart button").first().press("Enter");

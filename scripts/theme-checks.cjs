@@ -259,6 +259,63 @@ async function controls(page) {
   await page.click("#views");
 }
 
+async function hiking(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "hiking");
+  const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
+  const headings = page.locator("main h2");
+  const feet = page.locator(".hk-profile output");
+  const hiker = page.locator(".hk-hiker");
+  const position = () => hiker.evaluate(el => el.style.left + el.style.top);
+  const current = index => page.waitForFunction(i => {
+    const marked = [...document.querySelectorAll(".hk-stop")].map(stop => stop.hasAttribute("aria-current"));
+    return marked.indexOf(true) === i && marked.lastIndexOf(true) === i;
+  }, index);
+  await current(0);
+  assert.equal(await stops.count(), await headings.count());
+  const trailhead = await feet.textContent();
+  for (const index of [3, 6, 1]) {
+    await stops.nth(index).press("Enter");
+    await current(index);
+    assert(await headings.nth(index).evaluate(el => el === document.activeElement));
+    const top = await headings.nth(index).evaluate(el => el.getBoundingClientRect().top);
+    assert(top >= 0 && top < 800, "Stop " + (index + 1) + " should be in view");
+    if (index === 6) assert.equal(await feet.textContent(), "7,400 ft");
+  }
+
+  // With reduced motion the hiker waits at a stop until the next one is reached.
+  const nudge = () => page.evaluate(() => new Promise(resolve => {
+    addEventListener("scroll", () => resolve(), { once: true });
+    scrollBy({ top: 60, behavior: "instant" });
+  }));
+  const waiting = await position();
+  await nudge();
+  assert.equal(await position(), waiting);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(before => {
+    const { left, top } = document.querySelector(".hk-hiker").style;
+    return left + top !== before;
+  }, waiting);
+  const moving = await position();
+  await nudge();
+  assert.notEqual(await position(), moving);
+  await stops.nth(2).click();
+  await current(2);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await current(0);
+  assert.equal(await feet.textContent(), trailhead);
+
+  // A tall window fits the whole climb. Every stop remains usable.
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 1440, height: 4000 });
+  await current(6);
+  await page.setViewportSize(size);
+  await current(0);
+  await page.click("#views");
+  await page.evaluate(() => dispatchEvent(new Event("scroll")));
+  assert.equal(await hiker.count(), 0);
+}
+
 async function withoutStorage(page) {
   // Last scenario in this document. Simulate a browser blocking session storage.
   await page.evaluate(() => {
@@ -283,5 +340,6 @@ module.exports = async function checkThemes(page) {
   await terminal(page);
   await running(page);
   await controls(page);
+  await hiking(page);
   await withoutStorage(page);
 };
