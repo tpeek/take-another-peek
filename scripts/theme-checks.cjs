@@ -265,7 +265,9 @@ async function hiking(page) {
   const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
   const headings = page.locator("main h2");
   const feet = page.locator(".hk-profile output");
-  const hiker = page.locator(".hk-hiker");
+  const hiker = page.locator(".hk-map .hk-hiker");
+  const closeup = page.locator(".hk-closeup");
+  const camera = () => page.locator(".hk-camera").evaluate(el => el.style.translate);
   const position = () => hiker.evaluate(el => el.style.left + el.style.top);
   const current = index => page.waitForFunction(i => {
     const marked = [...document.querySelectorAll(".hk-stop")].map(stop => stop.hasAttribute("aria-current"));
@@ -274,12 +276,23 @@ async function hiking(page) {
   await current(0);
   assert.equal(await stops.count(), await headings.count());
   const trailhead = await feet.textContent();
+  // The close-up stays hidden while the full map is on screen.
+  assert(await closeup.isHidden());
   for (const index of [3, 6, 1]) {
     await stops.nth(index).press("Enter");
     await current(index);
     assert(await headings.nth(index).evaluate(el => el === document.activeElement));
     const top = await headings.nth(index).evaluate(el => el.getBoundingClientRect().top);
-    assert(top >= 0 && top < 800, "Stop " + (index + 1) + " should be in view");
+    assert(await closeup.isVisible());
+    const covered = await closeup.evaluate(el => el.getBoundingClientRect().bottom);
+    assert(top >= covered && top < 800, "Stop " + (index + 1) + " should be in view");
+    assert.equal(await page.locator(".hk-camera .here").innerText(), String(index + 1));
+    const { view, marker } = await closeup.evaluate(el => ({
+      view: el.getBoundingClientRect().toJSON(),
+      marker: el.querySelector(".hk-hiker").getBoundingClientRect().toJSON(),
+    }));
+    assert(marker.left >= view.left && marker.right <= view.right && marker.top >= view.top && marker.bottom <= view.bottom,
+      "The close-up should show the hiker at stop " + (index + 1));
     if (index === 6) assert.equal(await feet.textContent(), "7,400 ft");
   }
 
@@ -289,26 +302,32 @@ async function hiking(page) {
     scrollBy({ top: 60, behavior: "instant" });
   }));
   const waiting = await position();
+  const still = await camera();
   await nudge();
   assert.equal(await position(), waiting);
+  assert.equal(await camera(), still);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(before => {
     const { left, top } = document.querySelector(".hk-hiker").style;
     return left + top !== before;
   }, waiting);
   const moving = await position();
+  const panned = await camera();
   await nudge();
   assert.notEqual(await position(), moving);
+  assert.notEqual(await camera(), panned);
   await stops.nth(2).click();
   await current(2);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await current(0);
   assert.equal(await feet.textContent(), trailhead);
+  await closeup.waitFor({ state: "hidden" });
 
   // A tall window fits the whole climb. Every stop remains usable.
   const size = page.viewportSize();
   await page.setViewportSize({ width: 1440, height: 4000 });
   await current(6);
+  assert(await closeup.isHidden());
   await page.setViewportSize(size);
   await current(0);
   await page.click("#views");

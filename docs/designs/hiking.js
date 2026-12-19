@@ -148,6 +148,13 @@ function locate(distance) {
 }
 const line = points => "M" + points.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L");
 
+const names = labels => `<g class="hk-names">
+      <g class="hk-levels">${labels}</g>
+      <g class="hk-water"><text x="${lake.x}" y="${lake.y - 2}">Elsewhere<tspan x="${lake.x}" dy="13">Lake</tspan></text>
+        <text transform="translate(${creekX(548) + 16} 560) rotate(84)">Five Minors Creek</text></g>
+      <text class="hk-ridge" transform="translate(120 352) rotate(28)">Code Review Ridge</text>
+      <text x="${summit.x + 22}" y="${summit.y + 22}" class="hk-spot">7400</text>
+    </g>`;
 function topography() {
   const samples = sample(elevation);
   const minor = [], index = [], labels = [];
@@ -167,20 +174,18 @@ function topography() {
     return [creekX(y), y];
   });
   return `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">
+    <g id="hk-land">
     <path class="hk-alpine" d="${contour(samples, 5400)}"/>
     <path class="hk-contours" d="${minor.join("")}"/>
     <path class="hk-contours hk-index" d="${index.join("")}"/>
     <path class="hk-creek" d="${line(creek)}"/>
     <path class="hk-lake" d="${contour(sample(shore), .5)}"/>
-    <g class="hk-names">
-      <g class="hk-levels">${labels.join("")}</g>
-      <g class="hk-water"><text x="${lake.x}" y="${lake.y - 2}">Elsewhere<tspan x="${lake.x}" dy="13">Lake</tspan></text>
-        <text transform="translate(${creekX(548) + 16} 560) rotate(84)">Five Minors Creek</text></g>
-      <text class="hk-ridge" transform="translate(120 352) rotate(28)">Code Review Ridge</text>
-      <text x="${summit.x + 22}" y="${summit.y + 22}" class="hk-spot">7400</text>
     </g>
+    ${names(labels.join(""))}
+    <g id="hk-route">
     <path class="hk-trail" d="${line(trail)}"/>
     <path class="hk-walked" pathLength="1" d="${line(trail)}"/>
+    </g>
   </svg>`;
 }
 
@@ -195,22 +200,33 @@ function profile() {
   </svg>`;
 }
 
+const marker = `<div class="hk-hiker" aria-hidden="true"><svg viewBox="0 0 24 24">
+  <circle cx="12.6" cy="4" r="2.3"/><rect x="5.6" y="7.2" width="4.6" height="7" rx="1.6"/>
+  <path d="M12 8.4 11.6 14 15 17v4.6M11.6 14 10 18l-3 3.6M12.4 9.2l4 3M17.4 9l1.4 12.6"/>
+</svg></div>`;
+const at = ({ x, y }) => `left:${x / width * 100}%;top:${y / height * 100}%`;
+
+// On phones a second view of the map follows the hiker behind the elevation strip.
+const closeup = () => `<div class="hk-closeup"><div class="hk-camera">
+  <svg viewBox="0 0 ${width} ${height}"><use href="#hk-land"/>${names("")}<use href="#hk-route"/></svg>
+  ${stops.map((stop, i) => `<i style="${at(stop)}">${i + 1}</i>`).join("")}
+  ${marker}
+</div></div>`;
+
 export function render() {
   return `<div class="hk">
     <div class="hk-sheet">
       <div class="hk-map">
         ${topography()}
         ${nameTag}
-        <div role="group" aria-label="Trail stops">${stops.map(({ x, y, side = "right" }, i) =>
-          `<button type="button" class="hk-stop hk-${side}" style="left:${x / width * 100}%;top:${y / height * 100}%">${i + 1}
+        <div role="group" aria-label="Trail stops">${stops.map((stop, i) =>
+          `<button type="button" class="hk-stop hk-${stop.side || "right"}" style="${at(stop)}">${i + 1}
             <span>${sections[topics[i]].title}</span></button>`).join("")}</div>
-        <div class="hk-hiker" aria-hidden="true"><svg viewBox="0 0 24 24">
-          <circle cx="12.6" cy="4" r="2.3"/><rect x="5.6" y="7.2" width="4.6" height="7" rx="1.6"/>
-          <path d="M12 8.4 11.6 14 15 17v4.6M11.6 14 10 18l-3 3.6M12.4 9.2l4 3M17.4 9l1.4 12.6"/>
-        </svg></div>
+        ${marker}
       </div>
       <div class="hk-profile" aria-hidden="true">
-        <div><b></b><output></output></div>
+        ${closeup()}
+        <div class="hk-reading"><b></b><output></output></div>
         ${profile()}
       </div>
     </div>
@@ -222,7 +238,10 @@ export function render() {
 export function setup({ preview }) {
   const buttons = [...document.querySelectorAll(".hk-stop")];
   const headings = [...document.querySelectorAll(".hk-log h2")];
-  const hiker = $(".hk-hiker"), progress = $("#hk-progress rect");
+  const hikers = document.querySelectorAll(".hk-hiker");
+  const strip = $(".hk-profile"), view = $(".hk-closeup"), camera = $(".hk-camera");
+  const dots = camera.querySelectorAll("i");
+  const progress = $("#hk-progress rect");
   const place = $(".hk-profile b"), feet = $(".hk-profile output");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -232,8 +251,15 @@ export function setup({ preview }) {
     const from = stops[last].distance, to = (stops[last + 1] || stops[last]).distance;
     const distance = from + (to - from) * (position - last);
     const [x, y] = locate(distance);
-    hiker.style.left = x / width * 100 + "%";
-    hiker.style.top = y / height * 100 + "%";
+    for (const hiker of hikers) {
+      hiker.style.left = x / width * 100 + "%";
+      hiker.style.top = y / height * 100 + "%";
+    }
+    // Keep the hiker in the clear part of the close-up without showing past the map's edge.
+    const pan = (point, focus, map, frame) => Math.min(0, Math.max(frame - map, focus - point * map));
+    camera.style.translate =
+      pan(x / width, view.clientWidth / 2, camera.clientWidth, view.clientWidth) + "px "
+      + pan(y / height, 68, camera.clientHeight, view.clientHeight) + "px";
     $(".hk-walked").style.strokeDashoffset = 1 - distance;
     progress.setAttribute("width", distance * 600);
     place.textContent = last + 1 + " · " + sections[topics[last]].title;
@@ -241,6 +267,7 @@ export function setup({ preview }) {
     buttons.forEach((button, i) => {
       if (i === last) button.setAttribute("aria-current", "location");
       else button.removeAttribute("aria-current");
+      dots[i].classList.toggle("here", i === last);
     });
   }
   if (preview) return hikeTo(4.5);
@@ -248,7 +275,9 @@ export function setup({ preview }) {
   // Scroll offsets that put the hiker at each stop. Short final sections share the end of the page.
   function offsets() {
     const end = document.documentElement.scrollHeight - innerHeight;
-    const marks = headings.map(heading => heading.getBoundingClientRect().top + scrollY - 110);
+    // Leave room for the close-up on phones.
+    const lead = Math.max(110, view.clientHeight + 24);
+    const marks = headings.map(heading => heading.getBoundingClientRect().top + scrollY - lead);
     for (let i = marks.length - 1, limit = end; i >= 0; i--, limit -= 60) {
       marks[i] = Math.max(0, Math.min(marks[i], limit));
     }
@@ -263,6 +292,9 @@ export function setup({ preview }) {
     const between = ahead === undefined || motion.matches ? 0
       : Math.max(0, (scrollY - marks[last]) / (ahead - marks[last]));
     hikeTo(last + between);
+    // Reveal the close-up once the strip sticks, as the full map scrolls away.
+    view.classList.toggle("following",
+      strip.getBoundingClientRect().top <= parseFloat(getComputedStyle(strip).top) + 1);
   }
   buttons.forEach((button, i) => {
     button.onclick = () => {

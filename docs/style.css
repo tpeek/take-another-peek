@@ -1985,9 +1985,10 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 .hk-hiker svg { display: block; fill: #fff; stroke: none; }
 .hk-hiker path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hk-profile { margin-top: 16px; }
-.hk-profile > div { display: flex; justify-content: space-between; gap: 1em; font-size: 16px; }
+.hk-closeup { display: none; }
+.hk-reading { display: flex; justify-content: space-between; gap: 1em; font-size: 16px; }
 .hk-profile output { float: none; font-variant-numeric: tabular-nums; }
-.hk-profile svg { display: block; width: 100%; height: 48px; }
+.hk-profile > svg { display: block; width: 100%; height: 48px; }
 .hk-ground { fill: #c3a27c; }
 .hk-climbed { fill: var(--trail); }
 .hk-log { max-width: 62ch; }
@@ -2035,24 +2036,58 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   .hiking #peek:is(:hover,:focus-visible) strong { transform: rotate(-4deg); }
 }
 @media (max-width: 800px) {
-  html:has(body.hiking) { scroll-padding-top: 90px; }
+  html:has(body.hiking) { scroll-padding-top: 160px; }
   .hk { display: block; padding-top: 22px; }
   /* Unwrap the sheet so the elevation strip can follow the whole climb. */
   .hk-sheet { display: contents; }
   .hk-profile {
     z-index: 1;
     margin: 18px -5vw 28px;
-    padding: 8px 5vw 0;
+    padding: 5px 5vw 0;
     border-bottom: 1px solid;
-    background: #e6f0d8;
   }
-  .hk-profile svg { height: 34px; }
+  .hk-profile > svg { height: 28px; }
   .hk-stop { width: 26px; height: 26px; font-size: 14px; }
   .hk-hiker { width: 28px; height: 28px; translate: -50% calc(-100% - 18px); }
   .hk-log section { padding-left: 46px; }
 }
 @media (max-width: 800px) and (min-height: 560px) {
-  .hk-profile { position: sticky; top: 0; }
+  /* The strip sticks partway down so the close-up can fill the space above and behind it. */
+  .hk-profile { --clear: 92px; position: sticky; top: var(--clear); background: #e6f0d8; }
+  /* Tint the map behind the reading and graph while letting it show through. */
+  .hk-profile::after { content: ""; position: absolute; z-index: -1; inset: 0; background: #e6f0d8b8; }
+  .hk-profile > svg { opacity: .85; }
+  .hk-closeup {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--clear)) 0 0;
+    overflow: hidden;
+    background: #cbe0ae;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .hk-closeup.following { visibility: visible; opacity: 1; }
+  .hk-camera { position: relative; width: max(600px, 100vw); aspect-ratio: 10 / 11; }
+  .hk-camera > svg { display: block; width: 100%; height: 100%; }
+  .hk-camera i {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-content: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--sign);
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--sign);
+    font: bold 13px/1 Arial, sans-serif;
+  }
+  .hk-camera i.here { background: var(--sign); color: #fff; }
+  .hk-camera .hk-hiker { width: 26px; height: 26px; translate: -50% calc(-100% - 14px); }
+}
+@media (max-width: 800px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .hk-closeup { transition: opacity .25s, visibility .25s; }
 }
 
 /* Keep selection distinct from the single underline on hover. */
@@ -2070,5 +2105,7 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   .scene-motion::before { forced-color-adjust: none; color: ButtonText; }
   .scene-motion { border: 1px solid ButtonText; }
   .ak-title label:has(:focus-visible) { outline-color: Highlight; }
-  .hk-map, .hk-profile svg, .hk-hiker { forced-color-adjust: none; }
+  .hk-map, .hk-profile > svg, .hk-hiker { forced-color-adjust: none; }
+  .hk-closeup { display: none; }
+  .hk-profile, .hk-profile::after { background: Canvas; }
 }
