@@ -280,6 +280,11 @@ async function hiking(page) {
   // The whole map fills the width before anyone scrolls.
   const whole = await page.evaluate(() => document.body.offsetWidth);
   assert.equal(await mapWidth(), whole);
+  // Place names are drawn in map units. Check their size on screen.
+  const names = await page.locator(".hk-ridge, .hk-water").evaluateAll((nodes, scale) =>
+    nodes.map(el => ({ size: parseFloat(getComputedStyle(el).fontSize) * scale, opacity: getComputedStyle(el).opacity })), whole / 600);
+  assert.equal(names.length, 2);
+  for (const { size, opacity } of names) assert(size >= 10 && opacity === "1", "Place names should be readable on the whole map");
   for (const index of [3, 6, 1]) {
     await stops.nth(index).press("Enter");
     await current(index);

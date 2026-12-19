@@ -176,7 +176,7 @@ function topography() {
     <path class="hk-lake" d="${contour(sample(shore), .5)}"/>
     <g class="hk-names">
       <g class="hk-levels">${labels.join("")}</g>
-      <g class="hk-water"><text x="${lake.x}" y="${lake.y - 2}">Elsewhere<tspan x="${lake.x}" dy="13">Lake</tspan></text>
+      <g class="hk-water"><text x="${lake.x}" y="${lake.y - 2}">Elsewhere<tspan x="${lake.x}" dy="1.1em">Lake</tspan></text>
         <text transform="translate(${creekX(548) + 16} 560) rotate(84)">Five Minors Creek</text></g>
       <text class="hk-ridge" transform="translate(120 352) rotate(28)">Code Review Ridge</text>
       <text x="${summit.x + 22}" y="${summit.y + 22}" class="hk-spot">7400</text>
@@ -240,12 +240,18 @@ export function setup({ preview }) {
   // Zoom from the whole map to the hiker while the map slides away. x and y are in map widths.
   function zoom(x, y) {
     const distance = slide();
+    const view = map.clientWidth;
+    // Place names keep a readable size on screen however far the map is zoomed.
+    const label = (size, near) => {
+      map.style.setProperty("--near", near);
+      map.style.setProperty("--label", (10.5 + 1.5 * near) * width / size + "px");
+    };
     if (!distance) {
       camera.removeAttribute("style");
-      map.style.setProperty("--near", 0);
+      label(view, 0);
       return;
     }
-    const view = map.clientWidth, depth = map.clientHeight;
+    const depth = map.clientHeight;
     const hidden = Math.max(0, -sheet.getBoundingClientRect().top);
     const start = sheet.parentElement.getBoundingClientRect().top + scrollY;
     const progress = Math.min(1, Math.max(0, scrollY / (start + distance)));
@@ -258,7 +264,7 @@ export function setup({ preview }) {
     const top = Math.min(hidden, Math.max(depth - size * ground / width, mix(y * view, distance + 68) - y * size));
     camera.style.width = size + "px";
     camera.style.translate = left + "px " + top + "px";
-    map.style.setProperty("--near", near);
+    label(size, near);
   }
 
   // Whole numbers are stops. Fractions are the trail between them.

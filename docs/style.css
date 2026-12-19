@@ -1961,8 +1961,11 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
 .hk-stop.hk-left span { left: auto; right: calc(100% + 7px); }
 .hk-stop.hk-below span { top: calc(100% + 13px); left: 50%; translate: -50% -50%; }
 @container (max-width: 440px) {
-  /* Place names appear as the map zooms in. */
-  .hk-names { opacity: var(--near, 0); }
+  .hk-names :is(.hk-water, .hk-ridge) { font-size: var(--label, 17px); }
+  /* Spread the ridge out once there is room beside the trail. */
+  .hk-names .hk-ridge { letter-spacing: calc(.02em + .2em * var(--near, 0)); }
+  /* Elevations would crowd the whole map, so they appear as it zooms in. */
+  .hk-names :is(.hk-levels, .hk-spot) { opacity: var(--near, 0); }
   /* Keep the titles in the accessible names without widening the page. */
   .hk-stop:nth-child(n) span { inset: 0; width: 1px; height: 1px; translate: none; overflow: hidden; clip-path: inset(50%); }
 }
