@@ -16,8 +16,19 @@ await mkdir("reports", { recursive: true });
 // Run in the page. Keep the existing 24px minimum for controls and check
 // undersized links against WCAG 2.5.8's spacing and inline exceptions.
 function checkTargets(elements) {
+  // On phones the Hiking map sticks over the page. A pointer cannot reach stops clipped
+  // outside it or links that have scrolled behind it.
+  const unreachable = el => {
+    const sheet = document.querySelector(".hk-sheet");
+    if (!sheet) return false;
+    const { left, right, top, bottom } = sheet.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const within = x > left && x < right && y > top && y < bottom;
+    return sheet.contains(el) !== within;
+  };
   const targets = elements.filter(el => el.checkVisibility({ visibilityProperty: true }) &&
-      !el.matches(".skip:not(:focus)"))
+      !el.matches(".skip:not(:focus)") && !unreachable(el))
     .map(el => {
       const target = el.closest(".ak-title label") || el;
       const rect = target.getBoundingClientRect();

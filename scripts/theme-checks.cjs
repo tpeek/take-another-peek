@@ -265,8 +265,9 @@ async function hiking(page) {
   const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
   const headings = page.locator("main h2");
   const feet = page.locator(".hk-profile output");
-  const hiker = page.locator(".hk-map .hk-hiker");
-  const closeup = page.locator(".hk-closeup");
+  const hiker = page.locator(".hk-hiker");
+  const sheet = page.locator(".hk-sheet");
+  const mapWidth = () => page.locator(".hk-camera").evaluate(el => Math.round(el.getBoundingClientRect().width));
   const camera = () => page.locator(".hk-camera").evaluate(el => el.style.translate);
   const position = () => hiker.evaluate(el => el.style.left + el.style.top);
   const current = index => page.waitForFunction(i => {
@@ -276,23 +277,21 @@ async function hiking(page) {
   await current(0);
   assert.equal(await stops.count(), await headings.count());
   const trailhead = await feet.textContent();
-  // The close-up stays hidden while the full map is on screen.
-  assert(await closeup.isHidden());
+  // The whole map fills the width before anyone scrolls.
+  const whole = await page.evaluate(() => document.body.offsetWidth);
+  assert.equal(await mapWidth(), whole);
   for (const index of [3, 6, 1]) {
     await stops.nth(index).press("Enter");
     await current(index);
     assert(await headings.nth(index).evaluate(el => el === document.activeElement));
     const top = await headings.nth(index).evaluate(el => el.getBoundingClientRect().top);
-    assert(await closeup.isVisible());
-    const covered = await closeup.evaluate(el => el.getBoundingClientRect().bottom);
-    assert(top >= covered && top < 800, "Stop " + (index + 1) + " should be in view");
-    assert.equal(await page.locator(".hk-camera .here").innerText(), String(index + 1));
-    const { view, marker } = await closeup.evaluate(el => ({
-      view: el.getBoundingClientRect().toJSON(),
-      marker: el.querySelector(".hk-hiker").getBoundingClientRect().toJSON(),
-    }));
-    assert(marker.left >= view.left && marker.right <= view.right && marker.top >= view.top && marker.bottom <= view.bottom,
-      "The close-up should show the hiker at stop " + (index + 1));
+    // A strip of the zoomed map stays on screen with the hiker inside it.
+    assert.equal(await mapWidth(), 600);
+    const view = await sheet.evaluate(el => ({ bottom: el.getBoundingClientRect().bottom, width: innerWidth }));
+    assert(view.bottom > 100 && top >= view.bottom && top < 800, "Stop " + (index + 1) + " should be in view");
+    const marker = await hiker.boundingBox();
+    assert(marker.x >= 0 && marker.x + marker.width <= view.width && marker.y >= 0 && marker.y + marker.height <= view.bottom,
+      "The map should show the hiker at stop " + (index + 1));
     if (index === 6) assert.equal(await feet.textContent(), "7,400 ft");
   }
 
@@ -316,18 +315,46 @@ async function hiking(page) {
   await nudge();
   assert.notEqual(await position(), moving);
   assert.notEqual(await camera(), panned);
+  // Moving focus back to the stops brings the whole map into view.
+  await stops.nth(1).press("Enter");
+  await current(1);
+  await stops.last().focus();
+  await current(0);
+  for (const stop of await stops.all()) {
+    const { y, height } = await stop.boundingBox();
+    assert(y >= 0 && y + height <= 800, "Every stop should be on screen");
+  }
   await stops.nth(2).click();
   await current(2);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await current(0);
   assert.equal(await feet.textContent(), trailhead);
-  await closeup.waitFor({ state: "hidden" });
+
+  // The map zooms to the hiker in small steps as it slides away.
+  const steps = await page.evaluate(async () => {
+    const frames = [];
+    for (let y = 0; y <= 480; y += 10) {
+      const scrolled = y && new Promise(resolve => addEventListener("scroll", resolve, { once: true }));
+      scrollTo({ top: y, behavior: "instant" });
+      await scrolled;
+      const { left, top } = document.querySelector(".hk-hiker").getBoundingClientRect();
+      frames.push({ left, top, width: document.querySelector(".hk-camera").getBoundingClientRect().width });
+    }
+    return frames;
+  });
+  assert.equal(Math.round(steps[0].width), whole);
+  assert.equal(Math.round(steps.at(-1).width), 600);
+  steps.slice(1).forEach((step, i) => {
+    assert(step.width >= steps[i].width, "The map should only zoom in");
+    assert(step.width - steps[i].width < 15 && Math.hypot(step.left - steps[i].left, step.top - steps[i].top) < 25,
+      "The map should not jump at " + (i + 1) * 10 + "px");
+  });
 
   // A tall window fits the whole climb. Every stop remains usable.
   const size = page.viewportSize();
   await page.setViewportSize({ width: 1440, height: 4000 });
   await current(6);
-  assert(await closeup.isHidden());
+  assert.equal(await page.locator(".hk-camera").getAttribute("style"), null);
   await page.setViewportSize(size);
   await current(0);
   await page.click("#views");
