@@ -84,8 +84,9 @@ function synth() {
     },
   };
   return {
-    // Browsers hold audio until a visitor presses something.
-    wake: () => context.resume(),
+    // Browsers hold audio until a visitor presses something. Without a sound device
+    // this waits until the design closes, then rejects.
+    wake: () => context.resume().catch(() => {}),
     // The wait is in milliseconds.
     play(track, step, wait = 0) {
       if (!output) {

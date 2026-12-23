@@ -379,6 +379,11 @@ async function drums(page) {
         super();
         window.contexts.push(this);
       }
+      // Without a sound device, closing rejects a resume that is still waiting.
+      resume() {
+        super.resume().catch(() => {});
+        return Promise.reject(new Error("Closed before resume completed"));
+      }
     };
     const { start } = AudioScheduledSourceNode.prototype;
     for (const type of [OscillatorNode, AudioBufferSourceNode])
