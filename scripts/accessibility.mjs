@@ -482,6 +482,29 @@ async function runScans(page, width, evidence) {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
       await scan("Drum Machine link");
       await checkFocus("Drum Machine link");
+    } else if (id === "eyes") {
+      const lines = page.getByRole("list", { name: "Chart lines" }).getByRole("button");
+      const dial = page.getByRole("slider", { name: "Focus" });
+      const copy = page.getByRole("region", { name: "Section in focus" });
+      for (const index of [3, 6]) {
+        await lines.nth(index).press("Enter");
+        const title = await lines.nth(index).textContent();
+        assert.equal(await copy.getByRole("heading").textContent(), title);
+        assert.equal(await page.locator("main [aria-current]").count(), 1);
+        assert((await dial.getAttribute("aria-valuetext")).startsWith(title + ", 20/"));
+        await scan("Eye Exam line " + (index + 1));
+      }
+      await checkFocus("Eye Exam projects");
+      const blurred = () => page.locator(".ex-line span, .ex-copy").evaluateAll(nodes =>
+        nodes.filter(el => !["none", "blur(0px)"].includes(getComputedStyle(el).filter)).length);
+      assert(await blurred() > 0);
+      await page.emulateMedia({ contrast: "more" });
+      assert.equal(await blurred(), 0);
+      await page.emulateMedia({ contrast: "no-preference" });
+      await page.getByRole("button", { name: "Glasses" }).press("Space");
+      await page.mouse.move(0, 0);
+      assert.equal(await blurred(), 0);
+      await scan("Eye Exam glasses");
     } else if (id === "kaleidoscope") {
       const panels = page.locator("main details");
       await panels.nth(4).locator("summary").press("Enter");

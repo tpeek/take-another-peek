@@ -10,6 +10,7 @@ import * as alaska from "./designs/alaska.js";
 import * as hiking from "./designs/hiking.js";
 import * as boardgame from "./designs/boardgame.js";
 import * as drums from "./designs/drums.js";
+import * as eyes from "./designs/eyes.js";
 import * as kaleidoscope from "./designs/kaleidoscope.js";
 const { home, isGallery } = routes(import.meta.url, location);
 const entries = {
@@ -24,6 +25,7 @@ const entries = {
   hiking,
   boardgame,
   drums,
+  eyes,
   kaleidoscope,
 };
 const $ = (s) => document.querySelector(s),
@@ -44,7 +46,7 @@ function shuffle() {
 }
 function setFavicon(id) {
   if (preview) return;
-  const path = ["trail", "terminal", "lab", "press", "seattle", "running", "alaska", "hiking", "boardgame", "drums", "kaleidoscope"].includes(id)
+  const path = ["trail", "terminal", "lab", "press", "seattle", "running", "alaska", "hiking", "boardgame", "drums", "eyes", "kaleidoscope"].includes(id)
     ? "icons/" + id
     : "favicon";
   // Replace the whole link so browsers re-evaluate it on in-page shuffles.
