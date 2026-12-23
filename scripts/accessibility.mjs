@@ -174,8 +174,9 @@ async function runScans(page, width, evidence) {
       for (let i = 0; i < count && !await last.evaluate(el => el === document.activeElement); i++)
         await step("Tab", false);
       assert(await last.evaluate(el => el === document.activeElement), name + " did not reach footer");
+      // Arrow keys reach the controls a composite widget takes out of the Tab order.
       assert(await sequence.evaluate(visited =>
-        Array.from(document.querySelectorAll("a[href], button, select, input:not([type=radio]), input:checked, summary, [tabindex='0']"))
+        Array.from(document.querySelectorAll("a[href], button:not(.dm-pad[tabindex='-1']), select, input:not([type=radio]), input:checked, summary, [tabindex='0']"))
           .every(el => !el.checkVisibility({ visibilityProperty: true }) || visited.includes(el))), name + " skipped a visible control");
       const length = await sequence.evaluate(visited => {
         visited.pop();
@@ -454,6 +455,33 @@ async function runScans(page, width, evidence) {
         await scan("Board Game card " + name);
       }
       await checkFocus("Board Game projects card");
+    } else if (id === "drums") {
+      const pads = page.getByRole("group", { name: "Beat" }).locator("[aria-pressed]");
+      assert.equal(await pads.count(), 112);
+      await pads.first().press("ArrowDown");
+      await page.keyboard.press("ArrowRight");
+      assert(await pads.nth(17).evaluate(el => el === document.activeElement && el.matches(":focus-visible")));
+      await page.keyboard.press("Space");
+      assert.equal(await page.getByRole("button", { name: "Snare 2", exact: true }).getAttribute("aria-pressed"), "true");
+      await page.locator(".dm-play").press("Enter");
+      await page.locator(".dm-now").first().waitFor();
+      await scan("Drum Machine playing");
+      await page.getByRole("button", { name: "Stop", exact: true }).press("Enter");
+      assert.equal(await page.locator(".dm-now").count(), 0);
+      await page.getByRole("button", { name: "Clear", exact: true }).press("Enter");
+      await page.getByRole("status").getByText("All steps cleared.").waitFor();
+      assert.equal(await page.locator('.dm-pad[aria-pressed="true"]').count(), 0);
+      await scan("Drum Machine cleared");
+      await checkFocus("Drum Machine cleared");
+      await page.getByRole("button", { name: "Change every 4 bars" }).press("Space");
+      await page.getByRole("combobox", { name: "Sounds" }).selectOption("8-bit");
+      await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("Blocked")); });
+      await page.getByRole("button", { name: "Copy link" }).press("Enter");
+      await page.getByRole("textbox", { name: "Link to this beat" }).waitFor();
+      // Scan from the top so the pinned bar is not partway over a track.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await scan("Drum Machine link");
+      await checkFocus("Drum Machine link");
     } else if (id === "kaleidoscope") {
       const panels = page.locator("main details");
       await panels.nth(4).locator("summary").press("Enter");
