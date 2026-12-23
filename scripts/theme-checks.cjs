@@ -565,6 +565,77 @@ async function drums(page) {
   await load("Clear", "All steps cleared.");
   assert(!(await pattern()).join("").includes("#"));
 
+  // Drag to fill steps, starting with the first. Dragging from a filled step clears.
+  await page.locator(".dm-grid").scrollIntoViewIfNeeded();
+  const middle = async name => {
+    const { x, y, width, height } = await pad(name).boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  const drag = async (...names) => {
+    await page.mouse.move(...await middle(names[0]));
+    await page.mouse.down();
+    for (const name of names.slice(1)) await page.mouse.move(...await middle(name));
+    await page.mouse.up();
+  };
+  const row = async index => (await pattern())[index];
+  await heard();
+  // One quick move still fills the steps in between.
+  await drag("Snare 2", "Snare 7");
+  assert.equal(await row(1), ".######.........");
+  assert(await heard() > 0);
+  // Coming back to the first step does not toggle it again.
+  await drag("Snare 4", "Snare 6", "Snare 4");
+  assert.equal(await row(1), ".##...#.........");
+  assert.equal(await heard(), 0);
+  // The next click and key press still work.
+  await pad("Snare 2").press("Space");
+  await pad("Snare 3").click();
+  await pad("Snare 7").click();
+  assert(!(await pattern()).join("").includes("#"));
+  // Other buttons, gaps and drags let go outside the grid do nothing.
+  await page.mouse.move(...await middle("Click 1"));
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(...await middle("Click 4"));
+  await page.mouse.up({ button: "right" });
+  await drag("Click sound", "Click 4");
+  await page.mouse.move(...await middle("Keys 9"));
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await page.mouse.move(...await middle("Keys 12"));
+  assert(!(await row(2)).includes("#"));
+  // A finger moving mostly up or down is scrolling. Sideways fills steps.
+  const swipe = (from, to) => page.evaluate(([start, end]) => {
+    const grid = document.querySelector(".dm-grid");
+    // Synthetic pointers cannot be captured.
+    grid.setPointerCapture = () => {};
+    const send = (type, [clientX, clientY], buttons) => document.elementFromPoint(clientX, clientY)
+      .dispatchEvent(new PointerEvent(type, { clientX, clientY, buttons, pointerType: "touch", bubbles: true }));
+    send("pointerdown", start, 1);
+    send("pointermove", end, 1);
+    send("pointercancel", end, 0);
+    delete grid.setPointerCapture;
+  }, [from, to]);
+  await swipe(await middle("Ride 3"), await middle("Click 4"));
+  assert(!(await pattern()).join("").includes("#"));
+  await swipe(await middle("Ride 3"), await middle("Ride 5"));
+  assert.equal(await row(4), "..###...........");
+  // Some browsers also send a click when a drag ends where it began.
+  await pad("Ride 3").dispatchEvent("click", { detail: 1 });
+  assert.equal(await row(4), "..###...........");
+  await load("Clear", "All steps cleared.");
+
+  // Every kit plays every voice.
+  const kit = page.getByRole("combobox", { name: "Sounds" });
+  for (const name of ["Soft", "8-bit", "Classic"]) {
+    await kit.selectOption(name);
+    await heard();
+    for (const voice of await page.locator(".dm-voice").all()) {
+      await voice.press("Enter");
+      assert(await heard() > 0, name + " " + await voice.textContent() + " should sound");
+    }
+  }
+
   // Playback moves one step at a time and wraps around the bar.
   await pad("Click 1").press("Enter");
   await heard();
@@ -600,6 +671,72 @@ async function drums(page) {
   assert.equal(await step(), -1);
   assert.equal(await heard(), 0);
 
+  // Two tracks change after every fourth bar and the others carry on.
+  const vary = pad("Change every 4 bars");
+  const lit = () => page.locator(".dm-lit").count();
+  await pad("Peek beat").press("Enter");
+  await page.clock.runFor(50);
+  assert.equal(await status.textContent(), "Peek beat loaded.");
+  await vary.press("Enter");
+  assert.equal(await vary.getAttribute("aria-pressed"), "true");
+  assert.equal(await lit(), 0);
+  await play.press("Enter");
+  await page.clock.runFor(80);
+  assert.equal(await lit(), 1);
+  await page.clock.runFor(1600 * 3);
+  assert.equal(await lit(), 4);
+  assert.deepEqual(await pattern(), peek);
+  await page.clock.runFor(1600);
+  assert.equal(await lit(), 1);
+  const varied = await pattern();
+  assert.deepEqual(varied.flatMap((line, i) => line === peek[i] ? [] : [i]), [0, 6]);
+  // Turning it off keeps the beat as it is.
+  await vary.press("Enter");
+  assert.equal(await lit(), 0);
+  await page.clock.runFor(1600 * 5);
+  assert.deepEqual(await pattern(), varied);
+  await play.press("Enter");
+
+  // Copy a link to the beat, or show it when the clipboard is blocked.
+  const clipboard = blocked => page.evaluate(fail => Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: async text => {
+      if (fail) throw Error("Blocked");
+      window.copied = String(text);
+    } },
+  }), blocked);
+  const link = page.locator(".dm-link");
+  await kit.selectOption("Soft");
+  await clipboard(true);
+  await pad("Copy link").press("Enter");
+  await link.waitFor();
+  assert(await link.evaluate(el => el === document.activeElement && el.selectionEnd === el.value.length));
+  await clipboard(false);
+  await pad("Copy link").press("Enter");
+  await link.waitFor({ state: "hidden" });
+  const address = new URL(await page.evaluate(() => window.copied));
+  assert.equal(address.href, await link.inputValue());
+  assert.equal(address.searchParams.get("tempo"), "150");
+  // Follow links within this document. Anything malformed falls back to the default.
+  const visit = search => page.evaluate(to => {
+    history.pushState(null, "", to);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }, address.pathname + search);
+  await visit(address.search);
+  assert.deepEqual(await pattern(), varied);
+  assert.equal(await tempo.inputValue(), "150");
+  assert.equal(await kit.inputValue(), "Soft");
+  assert.match(await status.textContent(), /^Shared beat loaded/);
+  for (const search of ["&beat=xyz&tempo=999&kit=toString", "&beat=" + "f".repeat(29) + "&tempo=90.5&kit="]) {
+    await visit("?ui=drums" + search);
+    assert.deepEqual(await pattern(), peek);
+    assert.equal(await tempo.inputValue(), "118");
+    assert.equal(await kit.inputValue(), "Classic");
+    assert.equal(await status.textContent(), "");
+  }
+  // The beat still plays after loading from a link.
+  await pad("Kick sound").press("Enter");
+
   // A background tab stops the beat. Leaving the design releases its audio.
   await play.press("Enter");
   await page.clock.runFor(100);
@@ -617,11 +754,11 @@ async function drums(page) {
   await page.clock.runFor(500);
   assert.equal(await heard(), 0);
   await page.clock.resume();
-  await page.waitForFunction(() => window.contexts.length === 1 && window.contexts[0].state === "closed");
+  await page.waitForFunction(() => window.contexts.length === 2 && window.contexts.every(context => context.state === "closed"));
   // Leaving without playing never creates any audio.
   await open(page, "drums");
   await page.click("#views");
-  assert.equal(await page.evaluate(() => window.contexts.length), 1);
+  assert.equal(await page.evaluate(() => window.contexts.length), 2);
 }
 
 async function withoutStorage(page) {

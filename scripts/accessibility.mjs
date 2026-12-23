@@ -473,6 +473,15 @@ async function runScans(page, width, evidence) {
       assert.equal(await page.locator('.dm-pad[aria-pressed="true"]').count(), 0);
       await scan("Drum Machine cleared");
       await checkFocus("Drum Machine cleared");
+      await page.getByRole("button", { name: "Change every 4 bars" }).press("Space");
+      await page.getByRole("combobox", { name: "Sounds" }).selectOption("8-bit");
+      await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("Blocked")); });
+      await page.getByRole("button", { name: "Copy link" }).press("Enter");
+      await page.getByRole("textbox", { name: "Link to this beat" }).waitFor();
+      // Scan from the top so the pinned bar is not partway over a track.
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      await scan("Drum Machine link");
+      await checkFocus("Drum Machine link");
     } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
