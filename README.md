@@ -10,7 +10,7 @@ Designing and building a website used to take days. With AI, now it takes second
 
 [Visit the portfolio](https://tylerpeek.com/) · [Browse the gallery](https://tylerpeek.com/gallery/)
 
-**9/100 designs live** · [See the roadmap](ROADMAP.md)
+**10/100 designs live** · [See the roadmap](ROADMAP.md)
 
 | Design | Try it |
 | --- | --- |
@@ -23,6 +23,7 @@ Designing and building a website used to take days. With AI, now it takes second
 | [Running](https://tylerpeek.com/?ui=running) | Follow a pixel runner through the forest and explore daily steps and personal records. |
 | [Alaska](https://tylerpeek.com/?ui=alaska) | Switch between northern lights and midnight sun over a mountain lake. |
 | [Hiking](https://tylerpeek.com/?ui=hiking) | Climb a topographic map as you read, from the trailhead to the summit. |
+| [Eye Exam](https://tylerpeek.com/?ui=eyes) | Turn the focus dial to read down an eye chart, or put on glasses. |
 
 ## Testing
 

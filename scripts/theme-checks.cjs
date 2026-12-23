@@ -367,6 +367,89 @@ async function hiking(page) {
   assert.equal(await hiker.count(), 0);
 }
 
+async function eyeExam(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "eyes");
+  const lines = page.locator(".ex-line");
+  const dial = page.getByRole("slider", { name: "Focus" });
+  const copy = page.locator(".ex-copy");
+  const glasses = page.getByRole("button", { name: "Glasses" });
+  const softness = locator => locator.evaluate(el => Number(el.style.getPropertyValue("--soft")));
+  const blur = locator => locator.evaluate(el => getComputedStyle(el).filter);
+  const titles = await lines.allTextContents();
+  const inFocus = async index => {
+    assert.deepEqual(await lines.evaluateAll(nodes => nodes.flatMap((el, i) => el.hasAttribute("aria-current") ? [i] : [])), [index]);
+    assert.equal(await copy.locator("h2").textContent(), titles[index]);
+    assert((await dial.getAttribute("aria-valuetext")).startsWith(titles[index] + ", 20/"));
+    assert.equal(Number(await dial.inputValue()), index);
+    assert.equal(await softness(copy), 0);
+    assert.equal(await softness(lines.nth(index)), 0);
+  };
+  assert.equal(titles.length, 7);
+  await inFocus(0);
+  // With reduced motion, lines change at once and the dial only rests on whole lines.
+  await lines.nth(4).press("Enter");
+  await inFocus(4);
+  assert(await softness(lines.first()) > await softness(lines.nth(3)));
+  await dial.press("ArrowDown");
+  await inFocus(3);
+  await dial.press("Home");
+  await inFocus(0);
+  await dial.press("ArrowLeft");
+  await inFocus(0);
+  await dial.press("Control+ArrowRight");
+  await dial.press("End");
+  await inFocus(6);
+  await dial.press("ArrowRight");
+  await inFocus(6);
+  const drag = value => dial.evaluate((el, at) => {
+    el.value = at;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, value);
+  await drag(2.4);
+  await inFocus(2);
+
+  // With motion, dragging softens the text between lines. Letting go settles on the nearest.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await page.clock.runFor(1000);
+  await drag(2.4);
+  assert.equal(await softness(copy), 0.8);
+  assert.equal(await copy.locator("h2").textContent(), titles[2]);
+  await drag(2.6);
+  assert.equal(await copy.locator("h2").textContent(), titles[3]);
+  await dial.dispatchEvent("change");
+  await page.clock.runFor(1000);
+  await inFocus(3);
+  // Quick key presses add up instead of restarting from the line on screen.
+  await dial.press("ArrowRight");
+  await dial.press("ArrowRight");
+  await page.clock.runFor(1000);
+  await inFocus(5);
+
+  // Glasses sharpen every line and come off again.
+  await page.locator("h1").hover();
+  assert.notEqual(await blur(lines.first().locator("span")), "none");
+  await glasses.press("Space");
+  assert.equal(await glasses.getAttribute("aria-pressed"), "true");
+  for (const line of await lines.locator("span").all()) assert.equal(await blur(line), "none");
+  await glasses.press("Space");
+  assert.equal(await glasses.getAttribute("aria-pressed"), "false");
+  assert.notEqual(await blur(lines.first().locator("span")), "none");
+
+  // Turning on reduced motion mid-pull finishes it. Leaving stops one.
+  await lines.first().press("Enter");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForFunction(() => document.querySelector(".ex input").value === "0");
+  await inFocus(0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await lines.last().press("Enter");
+  await page.click("#views");
+  await page.clock.runFor(1000);
+  assert.equal(await copy.count(), 0);
+}
+
 async function withoutStorage(page) {
   // Last scenario in this document. Simulate a browser blocking session storage.
   await page.evaluate(() => {
@@ -392,5 +475,6 @@ module.exports = async function checkThemes(page) {
   await running(page);
   await controls(page);
   await hiking(page);
+  await eyeExam(page);
   await withoutStorage(page);
 };

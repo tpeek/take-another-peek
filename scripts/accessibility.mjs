@@ -433,6 +433,30 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.locator("main [aria-current]").count(), 1);
         await scan("Hiking stop " + (index + 1));
       }
+    } else if (id === "eyes") {
+      const lines = page.getByRole("list", { name: "Chart lines" }).getByRole("button");
+      const dial = page.getByRole("slider", { name: "Focus" });
+      const copy = page.getByRole("region", { name: "Section in focus" });
+      for (const index of [3, 6]) {
+        await lines.nth(index).press("Enter");
+        const title = await lines.nth(index).textContent();
+        assert.equal(await copy.getByRole("heading").textContent(), title);
+        assert.equal(await page.locator("main [aria-current]").count(), 1);
+        assert((await dial.getAttribute("aria-valuetext")).startsWith(title + ", 20/"));
+        await scan("Eye Exam line " + (index + 1));
+      }
+      await checkFocus("Eye Exam projects");
+      const blurred = () => page.locator(".ex-line span, .ex-copy").evaluateAll(nodes =>
+        nodes.filter(el => !["none", "blur(0px)"].includes(getComputedStyle(el).filter)).length);
+      assert(await blurred() > 0);
+      await page.emulateMedia({ contrast: "more" });
+      assert.equal(await blurred(), 0);
+      await page.emulateMedia({ contrast: "no-preference" });
+      await page.getByRole("button", { name: "Glasses" }).press("Space");
+      await page.mouse.move(0, 0);
+      assert.equal(await blurred(), 0);
+      await scan("Eye Exam glasses");
+    } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
       await page.locator(".run-chart button").first().press("Enter");
