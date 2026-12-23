@@ -174,8 +174,9 @@ async function runScans(page, width, evidence) {
       for (let i = 0; i < count && !await last.evaluate(el => el === document.activeElement); i++)
         await step("Tab", false);
       assert(await last.evaluate(el => el === document.activeElement), name + " did not reach footer");
+      // Arrow keys reach the controls a composite widget takes out of the Tab order.
       assert(await sequence.evaluate(visited =>
-        Array.from(document.querySelectorAll("a[href], button, select, input:not([type=radio]), input:checked, summary, [tabindex='0']"))
+        Array.from(document.querySelectorAll("a[href], button:not(.dm-pad[tabindex='-1']), select, input:not([type=radio]), input:checked, summary, [tabindex='0']"))
           .every(el => !el.checkVisibility({ visibilityProperty: true }) || visited.includes(el))), name + " skipped a visible control");
       const length = await sequence.evaluate(visited => {
         visited.pop();
@@ -433,6 +434,25 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.locator("main [aria-current]").count(), 1);
         await scan("Hiking stop " + (index + 1));
       }
+    } else if (id === "drums") {
+      const pads = page.getByRole("group", { name: "Beat" }).locator("[aria-pressed]");
+      assert.equal(await pads.count(), 112);
+      await pads.first().press("ArrowDown");
+      await page.keyboard.press("ArrowRight");
+      assert(await pads.nth(17).evaluate(el => el === document.activeElement && el.matches(":focus-visible")));
+      await page.keyboard.press("Space");
+      assert.equal(await page.getByRole("button", { name: "Snare 2", exact: true }).getAttribute("aria-pressed"), "true");
+      await page.locator(".dm-play").press("Enter");
+      await page.locator(".dm-now").first().waitFor();
+      await scan("Drum Machine playing");
+      await page.getByRole("button", { name: "Stop", exact: true }).press("Enter");
+      assert.equal(await page.locator(".dm-now").count(), 0);
+      await page.getByRole("button", { name: "Clear", exact: true }).press("Enter");
+      await page.getByRole("status").getByText("All steps cleared.").waitFor();
+      assert.equal(await page.locator('.dm-pad[aria-pressed="true"]').count(), 0);
+      await scan("Drum Machine cleared");
+      await checkFocus("Drum Machine cleared");
+    } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
       await page.locator(".run-chart button").first().press("Enter");

@@ -367,6 +367,153 @@ async function hiking(page) {
   assert.equal(await hiker.count(), 0);
 }
 
+async function drums(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Record when each sound starts instead of listening to it.
+  await page.evaluate(() => {
+    window.contexts = [];
+    window.starts = [];
+    const { AudioContext, AudioScheduledSourceNode } = window;
+    window.AudioContext = class extends AudioContext {
+      constructor() {
+        super();
+        window.contexts.push(this);
+      }
+    };
+    const { start } = AudioScheduledSourceNode.prototype;
+    for (const type of [OscillatorNode, AudioBufferSourceNode])
+      type.prototype.start = function (at) {
+        window.starts.push(at);
+        return start.call(this, at);
+      };
+  });
+  const heard = () => page.evaluate(() => window.starts.splice(0).length);
+  await open(page, "drums");
+  const pads = page.locator(".dm-pad");
+  const pad = name => page.getByRole("button", { name, exact: true });
+  const play = page.locator(".dm-play");
+  const status = page.locator('.dm [role="status"]');
+  const pattern = () => pads.evaluateAll(nodes => Array.from({ length: 7 }, (_, row) =>
+    nodes.slice(row * 16, row * 16 + 16).map(el => el.getAttribute("aria-pressed") === "true" ? "#" : ".").join("")));
+  const step = () => pads.evaluateAll(nodes => nodes.findIndex(el => el.classList.contains("dm-now")));
+  const peek = [
+    "###.###.###.#.#.",
+    "#.#.#...#...#.#.",
+    "#.#.#...#...#.#.",
+    "###.##..##..##..",
+    "#...#...#...#.#.",
+    "#...#...#...#.#.",
+    "#...###.###.#.#.",
+  ];
+  assert.deepEqual(await pattern(), peek);
+  // Each half stacks on a phone. Every step stays on screen.
+  const [first, ninth] = await Promise.all([pad("Hi-hat 1").boundingBox(), pad("Hi-hat 9").boundingBox()]);
+  assert.equal(first.x, ninth.x);
+  assert(ninth.y > first.y);
+  // Nothing plays or loads audio until a visitor asks.
+  assert.equal(await page.evaluate(() => window.contexts.length), 0);
+
+  // One Tab stop, with arrow keys that hold at each edge.
+  const focused = () => page.evaluate(() => document.activeElement.getAttribute("aria-label"));
+  await pads.first().focus();
+  for (const [key, label] of [["ArrowLeft", "Hi-hat 1"], ["ArrowUp", "Hi-hat 1"], ["ArrowRight", "Hi-hat 2"],
+    ["ArrowDown", "Snare 2"], ["End", "Snare 16"], ["ArrowRight", "Snare 16"], ["Home", "Snare 1"],
+    ["Control+ArrowRight", "Snare 1"], ["a", "Snare 1"]]) {
+    await page.keyboard.press(key);
+    assert.equal(await focused(), label, key);
+  }
+  assert.equal(await page.locator('.dm-pad[tabindex="0"]').count(), 1);
+  await pad("Keys 1").focus();
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await focused(), "Keys 1");
+
+  // Turning a step on plays it. Turning it off is silent.
+  assert.equal(await heard(), 0);
+  await pad("Kick 2").press("Space");
+  assert.equal(await pad("Kick 2").getAttribute("aria-pressed"), "true");
+  assert.equal(await heard(), 1);
+  await pad("Kick 2").click();
+  assert.equal(await pad("Kick 2").getAttribute("aria-pressed"), "false");
+  assert.equal(await heard(), 0);
+  for (const voice of await page.locator(".dm-voice").all()) {
+    await voice.press("Enter");
+    assert(await heard() > 0, await voice.textContent() + " should sound");
+  }
+
+  // Choose a beat and hear it announced, including the same one twice.
+  const load = async (name, message) => {
+    await pad(name).press("Enter");
+    await status.getByText(message).waitFor();
+  };
+  await page.locator(".dm-tools").evaluate(el => el.click());
+  assert.deepEqual(await pattern(), peek);
+  await load("New beat", "New beat loaded.");
+  const fresh = await pattern();
+  assert.notDeepEqual(fresh, peek);
+  await load("New beat", "New beat loaded.");
+  assert.notDeepEqual(await pattern(), fresh);
+  await load("Clear", "All steps cleared.");
+  assert(!(await pattern()).join("").includes("#"));
+
+  // Playback moves one step at a time and wraps around the bar.
+  await pad("Click 1").press("Enter");
+  await heard();
+  const tempo = page.getByRole("slider", { name: "Tempo" });
+  await tempo.fill("150");
+  assert.equal(await tempo.getAttribute("aria-valuetext"), "150 beats per minute");
+  assert.equal(await page.textContent(".dm-transport output"), "150");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await play.press("Enter");
+  assert.equal(await play.innerText(), "Stop");
+  await page.clock.runFor(80);
+  assert.equal(await step(), 0);
+  assert.equal(await page.locator(".dm-hit").count(), 1);
+  assert.equal(await heard(), 1);
+  await page.clock.runFor(100);
+  assert.equal(await step(), 1);
+  assert.equal(await page.locator(".dm-hit").count(), 0);
+  await page.clock.runFor(1400);
+  assert.equal(await step(), 15);
+  // The next bar is queued one step ahead.
+  assert.equal(await heard(), 1);
+  await page.clock.runFor(100);
+  assert.equal(await step(), 0);
+  // Changing a step during playback waits for its turn.
+  await pad("Click 3").press("Enter");
+  assert.equal(await heard(), 0);
+  await page.clock.runFor(100);
+  assert.equal(await heard(), 1);
+  await play.press("Enter");
+  assert.equal(await play.innerText(), "Play");
+  assert.equal(await step(), -1);
+  await page.clock.runFor(500);
+  assert.equal(await step(), -1);
+  assert.equal(await heard(), 0);
+
+  // A background tab stops the beat. Leaving the design releases its audio.
+  await play.press("Enter");
+  await page.clock.runFor(100);
+  await page.evaluate(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+    if (!document.querySelector(".dm-on")) throw Error("A visible tab should keep playing");
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    delete document.hidden;
+  });
+  assert.equal(await play.innerText(), "Play");
+  await play.press("Enter");
+  await page.click("#views");
+  await heard();
+  await page.clock.runFor(500);
+  assert.equal(await heard(), 0);
+  await page.clock.resume();
+  await page.waitForFunction(() => window.contexts.length === 1 && window.contexts[0].state === "closed");
+  // Leaving without playing never creates any audio.
+  await open(page, "drums");
+  await page.click("#views");
+  assert.equal(await page.evaluate(() => window.contexts.length), 1);
+}
+
 async function withoutStorage(page) {
   // Last scenario in this document. Simulate a browser blocking session storage.
   await page.evaluate(() => {
@@ -392,5 +539,6 @@ module.exports = async function checkThemes(page) {
   await running(page);
   await controls(page);
   await hiking(page);
+  await drums(page);
   await withoutStorage(page);
 };

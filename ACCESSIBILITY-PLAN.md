@@ -41,6 +41,7 @@ Use a pinned URL for each design so a reload keeps the test reproducible. Also t
 | Running | Pause and resume the runner. Select a day with Space, verify the date and steps, then select it again to restore the weekly total. Expand the profile and step history. Listen for changes during loading and failure. |
 | Alaska | Use the arrow keys to switch between Northern lights and Midnight sun. Verify the checked label, pause the scenery and navigate the expanded profile. Check header focus against both skies. |
 | Hiking | Choose a trail stop. Focus lands on that section’s heading and the stop is announced as current. The map artwork and elevation strip stay quiet while scrolling. On a phone, moving back to the stops shows the whole map again. Reduced motion moves the hiker from stop to stop only. |
+| Drum Machine | Play and stop the beat. Nothing sounds before a button is pressed. Reach the grid with one Tab, move with the arrow keys and confirm each step announces its track, number and pressed state. Load each beat and listen for one announcement. Playback stays quiet for the screen reader. On a phone, Stop stays in reach while reading. |
 
 ### First VoiceOver session
 
