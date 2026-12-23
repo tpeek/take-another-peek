@@ -510,6 +510,8 @@ async function runScans(page, width, evidence) {
       await panels.nth(4).locator("summary").press("Enter");
       assert.equal(await page.locator("main details[open]").count(), 2);
       await scan("Kaleidoscope two sections");
+      await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+      await scan("Kaleidoscope scrolled");
       await page.getByRole("button", { name: "Open all" }).press("Enter");
       await page.getByRole("button", { name: "Close all" }).waitFor();
       assert.equal(await page.locator("main details[open]").count(), await panels.count());

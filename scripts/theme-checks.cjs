@@ -951,11 +951,12 @@ async function kaleidoscope(page) {
   await panels.nth(4).locator("summary").press("Enter");
   await matched(only(0, 4));
   await settled(30);
-  // The pattern stays partly in view on a phone while sections open.
+  // With reduced motion, the lower part of the pattern stays in view on a phone.
   await panels.nth(6).locator("summary").scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
   const stage = await page.locator(".kl-stage").boundingBox();
-  assert(stage.y < 0 && stage.y + stage.height > 100 && stage.y + stage.height < 140, "A strip of the pattern should stay");
+  const pinned = stage.y + stage.height;
+  assert(stage.y < 0 && pinned > 200 && pinned < 250, "The pattern should stay in view, not " + pinned + "px of it");
   await panels.first().locator("summary").press("Enter");
   await matched(only(4));
   await settled(60);
@@ -995,6 +996,14 @@ async function kaleidoscope(page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
   await page.clock.runFor(1000);
+  // The whole pattern shrinks to fit the space that stays, then grows back.
+  const fits = (scroll, expected) => page.waitForFunction(([top, size]) => {
+    scrollTo({ top, behavior: "instant" });
+    const box = document.querySelector(".kl-scope").getBoundingClientRect();
+    return Math.abs(box.height - size) < 2 && Math.abs(box.width - size) < 2 && box.top > -2;
+  }, [scroll, expected]);
+  await fits(5000, pinned - 8);
+  await fits(0, box.height);
   await button("Turn right").press("Enter");
   await page.clock.runFor(200);
   const turning = await angle();

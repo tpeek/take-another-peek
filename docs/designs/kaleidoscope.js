@@ -130,8 +130,16 @@ export function setup({ preview }) {
     held = now;
     show(target);
   };
+  // Measure how much of the pattern has scrolled away so phones can shrink it to fit.
+  const stage = $(".kl-stage");
+  const fit = () => scope.style.setProperty("--hidden", Math.min(1, Math.max(0, -stage.getBoundingClientRect().top / scope.clientHeight)).toFixed(4));
+  fit();
+  addEventListener("scroll", fit, { passive: true });
+  addEventListener("resize", fit);
   motion.addEventListener("change", finish);
   return () => {
+    removeEventListener("scroll", fit);
+    removeEventListener("resize", fit);
     motion.removeEventListener("change", finish);
     cancelAnimationFrame(frame);
   };
