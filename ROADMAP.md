@@ -54,7 +54,6 @@ The goal is 100 distinct ways to explore one portfolio. Every design should make
 - **Mini-games.** Hide Snake, tic-tac-toe, Doom or other games in a design.
 - **Bird identification.** Identify pixel-art birds as they fly past.
 - **Ask Tyler.** Start with preset questions answered from the shared profile. Evaluate whether a small in-browser model adds enough value to justify its cost, latency and privacy tradeoffs.
-- **Places and activities.** Board games.
 - **Food and drink.** Vegetarian cooking and coffee.
 - **Arts and entertainment.** Books and movies.
 - **Holidays.** Christmas, Halloween, Fourth of July and Thanksgiving.

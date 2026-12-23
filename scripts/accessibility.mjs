@@ -434,6 +434,27 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.locator("main [aria-current]").count(), 1);
         await scan("Hiking stop " + (index + 1));
       }
+    } else if (id === "boardgame") {
+      const tiles = page.getByRole("group", { name: "Board tiles" }).getByRole("button");
+      const roll = page.locator(".tb-roll");
+      for (let turn = 2; turn <= 7; turn++) {
+        await roll.press("Enter");
+        assert.equal(await page.locator(".tb-count").textContent(), turn + " of 7 explored");
+        assert(await roll.evaluate(el => el === document.activeElement));
+      }
+      assert.match(await page.getByRole("status").innerText(), /You win a new tile!/);
+      await scan("Board Game won");
+      await roll.press("Enter");
+      assert.equal(await tiles.count(), 8);
+      assert.equal(await tiles.last().getAttribute("aria-current"), "true");
+      await scan("Board Game prize");
+      for (const name of ["Things I believe", "What I'm building"]) {
+        await tiles.filter({ hasText: name }).press("Enter");
+        assert.equal(await page.locator("main [aria-current]").count(), 1);
+        assert.equal(await page.getByRole("region", { name: "Current card" }).getByRole("heading").textContent(), name);
+        await scan("Board Game card " + name);
+      }
+      await checkFocus("Board Game projects card");
     } else if (id === "drums") {
       const pads = page.getByRole("group", { name: "Beat" }).locator("[aria-pressed]");
       assert.equal(await pads.count(), 112);
