@@ -763,6 +763,14 @@ async function drums(page) {
   assert.deepEqual(await pattern(), peek);
   await bars(1);
   assert.notDeepEqual(await pattern(), peek);
+  // Keys gets a noticeably new pattern every second change.
+  for (let turn = 2; turn <= 9; turn++) {
+    const before = await row(6);
+    await bars(4);
+    const after = await row(6);
+    const moved = [...after].filter((on, i) => on !== before[i]).length;
+    assert(turn % 2 ? moved >= 3 : moved === 0, `Keys moved ${moved} steps on change ${turn}`);
+  }
   // Peek beat brings the name back for another eight bars.
   await press("Peek beat");
   assert(!await isVarying());

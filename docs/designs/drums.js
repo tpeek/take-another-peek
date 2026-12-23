@@ -143,9 +143,11 @@ function shared() {
 }
 
 // Music tends to move in groups of four bars. Redraw two tracks at a time so the groove
-// carries on, working through this order until every track has changed.
+// carries on. Keys carries the melody and gets old first, so it takes every second change.
+// Snare and Kick often redraw the same pattern, so they never share a change.
 const phrase = 4;
-const order = [6, 0, 3, 2, 4, 1, 5];
+const melody = 6;
+const order = [melody, 0, 3, 1, melody, 4, 2, 5];
 
 export const name = "Drum Machine";
 export const rowArt = `<svg viewBox="0 0 71 34">${tracks.map(({ peek }, y) => Array.from(peek, (pixel, x) =>
@@ -232,7 +234,12 @@ export function setup({ preview }) {
   function evolve() {
     for (let i = 0; i < 2; i++) {
       const track = order[turn++ % order.length];
-      draw(track).forEach((on, step) => set(pads[track * length + step], on));
+      const row = pads.slice(track * length, (track + 1) * length);
+      let next;
+      // Make sure a new melody is different enough to notice.
+      do next = draw(track);
+      while (track === melody && row.filter((pad, step) => isOn(pad) !== next[step]).length < 3);
+      row.forEach((pad, step) => set(pad, next[step]));
     }
   }
   // Show this step while the next one is queued at its exact time on the audio clock.
