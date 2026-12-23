@@ -727,6 +727,12 @@ async function drums(page) {
   assert.equal(await tempo.inputValue(), "150");
   assert.equal(await kit.inputValue(), "Soft");
   assert.match(await status.textContent(), /^Shared beat loaded/);
+  // A shared beat never starts changing by itself.
+  const bars = count => page.clock.runFor(1600 * count);
+  await play.press("Enter");
+  await bars(9);
+  assert.equal(await vary.getAttribute("aria-pressed"), "false");
+  assert.deepEqual(await pattern(), varied);
   for (const search of ["&beat=xyz&tempo=999&kit=toString", "&beat=" + "f".repeat(29) + "&tempo=90.5&kit="]) {
     await visit("?ui=drums" + search);
     assert.deepEqual(await pattern(), peek);
@@ -734,6 +740,65 @@ async function drums(page) {
     assert.equal(await kit.inputValue(), "Classic");
     assert.equal(await status.textContent(), "");
   }
+  // An untouched Peek beat turns the changes on after four bars, then changes after eight.
+  const isVarying = async () => await vary.getAttribute("aria-pressed") === "true";
+  const press = async name => {
+    await pad(name).press("Enter");
+    await page.clock.runFor(50);
+  };
+  await tempo.fill("150");
+  await play.press("Enter");
+  await bars(3);
+  // Stopping starts the wait again.
+  await play.press("Enter");
+  await play.press("Enter");
+  await page.clock.runFor(100);
+  await bars(3);
+  assert(!await isVarying());
+  await bars(1);
+  assert(await isVarying());
+  assert.equal(await lit(), 1);
+  assert.equal(await status.textContent(), "Change every 4 bars is on.");
+  await bars(3);
+  assert.deepEqual(await pattern(), peek);
+  await bars(1);
+  assert.notDeepEqual(await pattern(), peek);
+  // Peek beat brings the name back for another eight bars.
+  await press("Peek beat");
+  assert(!await isVarying());
+  await bars(7);
+  assert.deepEqual(await pattern(), peek);
+  assert(await isVarying());
+  await bars(1);
+  assert.notDeepEqual(await pattern(), peek);
+  // Making the beat your own turns an automatic start off again.
+  await press("Kick 2");
+  assert(!await isVarying());
+  assert.equal(await status.textContent(), "Change every 4 bars is off.");
+  const mine = await pattern();
+  await bars(9);
+  assert(!await isVarying());
+  assert.deepEqual(await pattern(), mine);
+  await press("Peek beat");
+  await bars(5);
+  assert(await isVarying());
+  await press("Clear");
+  assert.equal(await status.textContent(), "All steps cleared. Change every 4 bars is off.");
+  await bars(9);
+  assert(!(await pattern()).join("").includes("#"));
+  // Once a visitor uses the button, only they change it.
+  await press("Change every 4 bars");
+  await press("Kick 2");
+  await press("Peek beat");
+  assert(await isVarying());
+  await press("Change every 4 bars");
+  await press("Peek beat");
+  await bars(9);
+  assert(!await isVarying());
+  assert.deepEqual(await pattern(), peek);
+  await play.press("Enter");
+  await heard();
+
   // The beat still plays after loading from a link.
   await pad("Kick sound").press("Enter");
 
@@ -754,11 +819,11 @@ async function drums(page) {
   await page.clock.runFor(500);
   assert.equal(await heard(), 0);
   await page.clock.resume();
-  await page.waitForFunction(() => window.contexts.length === 2 && window.contexts.every(context => context.state === "closed"));
+  await page.waitForFunction(() => window.contexts.length === 3 && window.contexts.every(context => context.state === "closed"));
   // Leaving without playing never creates any audio.
   await open(page, "drums");
   await page.click("#views");
-  assert.equal(await page.evaluate(() => window.contexts.length), 2);
+  assert.equal(await page.evaluate(() => window.contexts.length), 3);
 }
 
 async function withoutStorage(page) {

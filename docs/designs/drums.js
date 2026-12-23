@@ -190,7 +190,11 @@ export function setup({ preview }) {
   const vary = $(".dm-vary");
   const link = $(".dm-link");
   const isOn = (pad) => pad.getAttribute("aria-pressed") === "true";
-  let sound, timer, active = 0, bar = 0, turn = 0, stroke, painted;
+  let sound, timer, active = 0, turn = 0, stroke, painted, chosen;
+  // The Peek beat plays one phrase before the count starts, so the name has time to land.
+  let bar = -phrase;
+  // An untouched Peek beat turns the changes on by itself. Shared beats stay as they were sent.
+  let auto = !shared().found;
   const set = (pad, on) => pad.setAttribute("aria-pressed", on);
   function say(message) {
     // Clear first so repeating a choice is announced again.
@@ -211,10 +215,19 @@ export function setup({ preview }) {
   function queue(step, wait) {
     column(step).forEach((pad, track) => isOn(pad) && sound.play(kit.value, track, step, wait));
   }
-  const changing = () => vary.getAttribute("aria-pressed") === "true";
+  const changing = () => isOn(vary);
   // Light a mark for each bar played since the last change.
   function count() {
     [...$(".dm-bars").children].forEach((mark, i) => mark.classList.toggle("dm-lit", Boolean(timer) && changing() && i <= bar));
+  }
+  // Once a visitor makes the beat their own, undo an automatic start so nothing overwrites it.
+  function claim() {
+    const undo = auto && changing();
+    auto = false;
+    if (!undo) return "";
+    set(vary, false);
+    count();
+    return `Change every ${phrase} bars is off.`;
   }
   function evolve() {
     for (let i = 0; i < 2; i++) {
@@ -229,8 +242,14 @@ export function setup({ preview }) {
     const next = (step + 1) % length;
     if (!step) count();
     if (!next) {
-      bar = (bar + 1) % phrase;
-      if (!bar && changing()) evolve();
+      bar++;
+      if (bar === phrase) {
+        bar = 0;
+        if (changing()) evolve();
+      } else if (!bar && auto && !changing()) {
+        set(vary, true);
+        say(`Change every ${phrase} bars is on.`);
+      }
     }
     const now = performance.now();
     const at = Math.max(now, due + 60000 / tempo.valueAsNumber / 4);
@@ -242,7 +261,7 @@ export function setup({ preview }) {
     clearTimeout(timer);
     timer = undefined;
     sound.hush();
-    bar = 0;
+    bar = bar < 0 ? -phrase : 0;
     count();
     show(-1);
     play.lastChild.textContent = "Play";
@@ -271,12 +290,16 @@ export function setup({ preview }) {
     const id = target.dataset.beat;
     if (!id) return;
     beats[id]().flat().forEach((on, i) => set(pads[i], on));
-    bar = 0;
+    const change = claim();
+    auto = id === "Peek" && !chosen;
+    bar = id === "Peek" ? -phrase : 0;
     count();
-    say(news[id]);
+    say(`${news[id]} ${change}`.trim());
   };
   vary.onclick = () => {
-    vary.setAttribute("aria-pressed", !changing());
+    set(vary, !changing());
+    chosen = true;
+    auto = false;
     bar = 0;
     count();
   };
@@ -311,6 +334,8 @@ export function setup({ preview }) {
   function fill(pad, on) {
     if (isOn(pad) === on) return;
     set(pad, on);
+    const change = claim();
+    if (change) say(change);
     const i = pads.indexOf(pad);
     if (on && !timer) hear(Math.floor(i / length), i % length);
   }
