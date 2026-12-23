@@ -41,6 +41,7 @@ Use a pinned URL for each design so a reload keeps the test reproducible. Also t
 | Running | Pause and resume the runner. Select a day with Space, verify the date and steps, then select it again to restore the weekly total. Expand the profile and step history. Listen for changes during loading and failure. |
 | Alaska | Use the arrow keys to switch between Northern lights and Midnight sun. Verify the checked label, pause the scenery and navigate the expanded profile. Check header focus against both skies. |
 | Hiking | Choose a trail stop. Focus lands on that section’s heading and the stop is announced as current. The map artwork and elevation strip stay quiet while scrolling. On a phone, moving back to the stops shows the whole map again. Reduced motion moves the hiker from stop to stop only. |
+| Kaleidoscope | Open and close sections. The name and expanded state are announced and the pattern stays quiet. Turn it with both buttons, then open and close every section at once and confirm the button’s name changes. On a phone, dragging across the pattern turns it and swiping up or down still scrolls the page. Reduced motion changes the pattern without a spin. |
 
 ### First VoiceOver session
 

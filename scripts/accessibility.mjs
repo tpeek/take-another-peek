@@ -433,6 +433,20 @@ async function runScans(page, width, evidence) {
         assert.equal(await page.locator("main [aria-current]").count(), 1);
         await scan("Hiking stop " + (index + 1));
       }
+    } else if (id === "kaleidoscope") {
+      const panels = page.locator("main details");
+      await panels.nth(4).locator("summary").press("Enter");
+      assert.equal(await page.locator("main details[open]").count(), 2);
+      await scan("Kaleidoscope two sections");
+      await page.getByRole("button", { name: "Open all" }).press("Enter");
+      await page.getByRole("button", { name: "Close all" }).waitFor();
+      assert.equal(await page.locator("main details[open]").count(), await panels.count());
+      await scan("Kaleidoscope every section");
+      await checkFocus("Kaleidoscope every section");
+      await page.getByRole("button", { name: "Close all" }).press("Space");
+      await page.getByRole("button", { name: "Open all" }).waitFor();
+      await scan("Kaleidoscope closed");
+    } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });
       await page.locator(".run-chart button").first().press("Enter");
