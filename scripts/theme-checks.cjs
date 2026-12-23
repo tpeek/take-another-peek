@@ -367,6 +367,111 @@ async function hiking(page) {
   assert.equal(await hiker.count(), 0);
 }
 
+async function boardGame(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "boardgame");
+  const tiles = page.getByRole("group", { name: "Board tiles" }).getByRole("button");
+  const roll = page.locator(".tb-roll");
+  const news = page.locator(".tb-news");
+  const count = page.locator(".tb-count");
+  const title = page.locator(".tb-card h2");
+  const here = () => tiles.evaluateAll(nodes => nodes.flatMap((el, i) => el.hasAttribute("aria-current") ? [i] : []));
+  const titles = await page.locator(".tb-tile > span:not(.visually-hidden)").allTextContents();
+  // Choose each roll. The page reads one random number per throw.
+  const load = number => page.evaluate(n => {
+    const { random } = Math;
+    Math.random = () => {
+      Math.random = random;
+      return (n - .5) / 6;
+    };
+  }, number);
+  const onTile = async index => {
+    assert.deepEqual(await here(), [index]);
+    assert.equal(await title.textContent(), titles[index]);
+    const [pawn, tile] = await Promise.all([page.locator(".tb-pawn").boundingBox(), tiles.nth(index).boundingBox()]);
+    assert(pawn.x >= tile.x && pawn.x + pawn.width <= tile.x + tile.width && pawn.y >= tile.y && pawn.y + pawn.height <= tile.y + tile.height,
+      "The pawn should stand on tile " + index);
+  };
+  // The prize stays off the board until someone wins.
+  assert.equal(titles.length, 8);
+  assert.equal(await tiles.count(), 7);
+  await onTile(0);
+
+  await load(5);
+  await roll.press("Enter");
+  await onTile(5);
+  assert.equal(await news.textContent(), "You rolled a 5. Outside of work.");
+  // The front of the die is drawn last for a 5 and matches the roll.
+  assert.equal(await page.locator(".tb-die > g").evaluateAll(sides =>
+    sides.reduce((front, side) => side.getCTM().a * side.getCTM().d > front.getCTM().a * front.getCTM().d ? side : front)
+      .querySelectorAll("circle").length), 5);
+  // Explored tiles are skipped, going around from six to one.
+  await tiles.nth(6).press("Enter");
+  assert.equal(await count.textContent(), "3 of 7 explored");
+  await load(5);
+  await roll.press("Enter");
+  await onTile(1);
+  assert.equal(await news.textContent(), "5 is explored. On to What I do.");
+  // Returning to a tile shows its card again without adding to the count.
+  await tiles.nth(5).press("Enter");
+  await onTile(5);
+  assert.equal(await count.textContent(), "4 of 7 explored");
+
+  // Rolling from further down the page brings the board back.
+  await tiles.nth(3).press("Enter");
+  await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
+  assert(await page.evaluate(() => scrollY > 200));
+  await roll.evaluate(el => el.click());
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await roll.press("Enter");
+  assert.equal(await count.textContent(), "7 of 7 explored");
+  assert.match(await news.textContent(), /You win a new tile!$/);
+  assert.equal(await tiles.count(), 8);
+  assert.equal(await roll.innerText(), "New tile");
+  await roll.press("Enter");
+  await onTile(7);
+  assert.equal(await page.locator(".tb-card a").getAttribute("href"), "https://games.tylerpeek.com/");
+  assert.equal(await count.textContent(), "7 of 7 explored");
+  assert.equal(await roll.innerText(), "Play again");
+  await roll.press("Enter");
+  await onTile(0);
+  // The prize stays for later games and return visits. It never counts toward a win.
+  await tiles.nth(7).press("Enter");
+  assert.equal(await count.textContent(), "1 of 7 explored");
+  for (let i = 1; i < 7; i++) await tiles.nth(i).press("Enter");
+  assert.match(await news.textContent(), /You win!$/);
+  assert.equal(await roll.innerText(), "Play again");
+  await page.click("#views");
+  await open(page, "boardgame");
+  assert.equal(await tiles.count(), 8);
+  await onTile(0);
+  assert.equal(await count.textContent(), "1 of 7 explored");
+  assert.equal(await roll.innerText(), "Roll");
+
+  // With motion the die tumbles before the pawn moves. One throw counts at a time.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = await page.locator(".tb-die").innerHTML();
+  await load(3);
+  await roll.press("Enter");
+  await roll.press("Enter");
+  await page.waitForFunction(before => document.querySelector(".tb-die").innerHTML !== before, still);
+  await page.waitForFunction(() => document.querySelector(".tb-count").textContent === "2 of 7 explored");
+  assert.deepEqual(await here(), [3]);
+  // Picking a tile during a throw wins over the die.
+  await load(1);
+  await roll.press("Enter");
+  await tiles.nth(2).press("Enter");
+  assert.deepEqual(await here(), [2]);
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 1000)));
+  assert.deepEqual(await here(), [2]);
+  assert.equal(await count.textContent(), "3 of 7 explored");
+  // Leaving mid-throw stops the die.
+  await roll.press("Enter");
+  await page.click("#views");
+  assert.equal(await page.locator(".tb").count(), 0);
+}
+
 async function eyeExam(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "eyes");
@@ -468,6 +573,12 @@ async function withoutStorage(page) {
   assert.equal(new URL(page.url()).search, "");
   await page.goBack();
   assert.equal(await page.getAttribute("body", "class"), "gallery");
+  // The Board Game prize still unlocks.
+  await open(page, "boardgame");
+  const tiles = page.locator(".tb-tile:visible");
+  assert.equal(await tiles.count(), 7);
+  for (let i = 1; i < 7; i++) await tiles.nth(i).press("Enter");
+  assert.equal(await tiles.count(), 8);
 }
 
 module.exports = async function checkThemes(page) {
@@ -475,6 +586,7 @@ module.exports = async function checkThemes(page) {
   await running(page);
   await controls(page);
   await hiking(page);
+  await boardGame(page);
   await eyeExam(page);
   await withoutStorage(page);
 };
