@@ -10,7 +10,7 @@ Designing and building a website used to take days. With AI, now it takes second
 
 [Visit the portfolio](https://tylerpeek.com/) · [Browse the gallery](https://tylerpeek.com/gallery/)
 
-**11/100 designs live** · [See the roadmap](ROADMAP.md)
+**12/100 designs live** · [See the roadmap](ROADMAP.md)
 
 | Design | Try it |
 | --- | --- |
@@ -25,6 +25,7 @@ Designing and building a website used to take days. With AI, now it takes second
 | [Hiking](https://tylerpeek.com/?ui=hiking) | Climb a topographic map as you read, from the trailhead to the summit. |
 | [Board Game](https://tylerpeek.com/?ui=boardgame) | Roll a die, move your pawn and explore all seven tiles to unlock one more. |
 | [Drum Machine](https://tylerpeek.com/?ui=drums) | Play a beat that spells PEEK, then make your own and share the link. |
+| [Eye Exam](https://tylerpeek.com/?ui=eyes) | Turn the focus dial to read down an eye chart, or put on glasses. |
 
 ## Testing
 
