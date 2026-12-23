@@ -505,6 +505,21 @@ async function runScans(page, width, evidence) {
       await page.mouse.move(0, 0);
       assert.equal(await blurred(), 0);
       await scan("Eye Exam glasses");
+    } else if (id === "kaleidoscope") {
+      const panels = page.locator("main details");
+      await panels.nth(4).locator("summary").press("Enter");
+      assert.equal(await page.locator("main details[open]").count(), 2);
+      await scan("Kaleidoscope two sections");
+      await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+      await scan("Kaleidoscope scrolled");
+      await page.getByRole("button", { name: "Open all" }).press("Enter");
+      await page.getByRole("button", { name: "Close all" }).waitFor();
+      assert.equal(await page.locator("main details[open]").count(), await panels.count());
+      await scan("Kaleidoscope every section");
+      await checkFocus("Kaleidoscope every section");
+      await page.getByRole("button", { name: "Close all" }).press("Space");
+      await page.getByRole("button", { name: "Open all" }).waitFor();
+      await scan("Kaleidoscope closed");
     } else if (id === "running") {
       await open("?ui=running");
       await page.getByRole("region", { name: "Step history" }).waitFor({ state: "visible" });

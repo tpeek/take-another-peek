@@ -474,7 +474,7 @@ async function boardGame(page) {
 
 async function drums(page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Record when each sound starts instead of listening to it.
+  // Record when each sound starts, and mute it so running the tests stays silent.
   await page.evaluate(() => {
     window.contexts = [];
     window.starts = [];
@@ -483,6 +483,12 @@ async function drums(page) {
       constructor() {
         super();
         window.contexts.push(this);
+        this.muted = this.createGain();
+        this.muted.gain.value = 0;
+        this.muted.connect(super.destination);
+      }
+      get destination() {
+        return this.muted;
       }
       // Without a sound device, closing rejects a resume that is still waiting.
       resume() {
@@ -917,6 +923,112 @@ async function eyeExam(page) {
   assert.equal(await copy.count(), 0);
 }
 
+async function kaleidoscope(page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "kaleidoscope");
+  const panels = page.locator(".kl details");
+  const button = name => page.getByRole("button", { name, exact: true });
+  const angle = () => page.locator(".kl-ring").evaluate(el => {
+    const tube = document.querySelector(".kl-tube").getAttribute("transform");
+    const [turn] = (el.getAttribute("transform") || "rotate(0)").match(/-?[\d.]+/);
+    if (Number(tube.match(/-?[\d.]+/)[0]) !== Number(turn)) throw Error("The ring and pieces should turn together");
+    return Number(turn);
+  });
+  const settled = degrees => page.waitForFunction(at =>
+    document.querySelector(".kl-ring").getAttribute("transform") === "rotate(" + at.toFixed(2) + ")", degrees);
+  // Each open section shows its own pieces and no others.
+  const matched = open => page.waitForFunction(expected => {
+    const state = [...document.querySelectorAll(".kl details")].map(el => el.open);
+    const drawn = [...document.querySelectorAll("[data-pieces]")].map(el => !el.hasAttribute("display"));
+    return state.join() === expected && drawn.join() === expected;
+  }, open.join());
+  const only = (...indexes) => Array.from({ length: 7 }, (_, i) => indexes.includes(i));
+  assert.equal(await panels.count(), 7);
+  await matched(only(0));
+  // The section that starts open does not turn the tube.
+  assert.equal(await angle(), 0);
+
+  await panels.nth(4).locator("summary").press("Enter");
+  await matched(only(0, 4));
+  await settled(30);
+  // With reduced motion, the lower part of the pattern stays in view on a phone.
+  await panels.nth(6).locator("summary").scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  const stage = await page.locator(".kl-stage").boundingBox();
+  const pinned = stage.y + stage.height;
+  assert(stage.y < 0 && pinned > 200 && pinned < 250, "The pattern should stay in view, not " + pinned + "px of it");
+  await panels.first().locator("summary").press("Enter");
+  await matched(only(4));
+  await settled(60);
+  await button("Turn left").press("Enter");
+  assert.equal(await angle(), 15);
+  await button("Turn right").press("Space");
+  assert.equal(await angle(), 60);
+  await button("Open all").press("Enter");
+  await matched(Array(7).fill(true));
+  await settled(240);
+  await button("Close all").press("Enter");
+  await matched(only());
+  await settled(450);
+  await button("Open all").waitFor();
+
+  // Drag a quarter turn around the center, across the point where the angle wraps.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const box = await page.locator(".kl-scope").boundingBox();
+  const at = degrees => [box.x + box.width / 2 + 120 * Math.cos(degrees * Math.PI / 180),
+    box.y + box.height / 2 + 120 * Math.sin(degrees * Math.PI / 180)];
+  await page.mouse.move(...at(135));
+  assert.equal(await angle(), 450);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(...at(150));
+  await page.mouse.up({ button: "right" });
+  assert.equal(await angle(), 450);
+  await page.mouse.move(...at(135));
+  await page.mouse.down();
+  for (const degrees of [165, 195, 225]) await page.mouse.move(...at(degrees));
+  await page.mouse.up();
+  const dragged = await angle();
+  assert(Math.abs(dragged - 540) < 2, "A quarter-turn drag should turn the tube 90 degrees, not " + (dragged - 450));
+  await page.mouse.move(...at(300));
+  assert.equal(await angle(), dragged);
+
+  // With motion the tube eases round, and quick presses add up.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await page.clock.runFor(1000);
+  // The whole pattern shrinks to fit the space that stays, then grows back.
+  const fits = (scroll, expected) => page.waitForFunction(([top, size]) => {
+    scrollTo({ top, behavior: "instant" });
+    const box = document.querySelector(".kl-scope").getBoundingClientRect();
+    return Math.abs(box.height - size) < 2 && Math.abs(box.width - size) < 2 && box.top > -2;
+  }, [scroll, expected]);
+  await fits(5000, pinned - 8);
+  await fits(0, box.height);
+  await button("Turn right").press("Enter");
+  await page.clock.runFor(200);
+  const turning = await angle();
+  assert(turning > dragged && turning < dragged + 45);
+  await button("Turn right").press("Enter");
+  await page.clock.runFor(1000);
+  assert(Math.abs(await angle() - dragged - 90) < .02);
+  // Reduced motion finishes a turn. Leaving stops one.
+  await button("Turn left").press("Enter");
+  // Firefox can report the new setting before it tells the page, so wait for the event.
+  await page.evaluate(() => {
+    window.reduced = new Promise(resolve =>
+      matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", resolve, { once: true }));
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(() => window.reduced.then(() => {}));
+  assert(Math.abs(await angle() - dragged - 45) < .02);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForFunction(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  await button("Turn left").press("Enter");
+  await page.click("#views");
+  await page.clock.runFor(1000);
+  assert.equal(await panels.count(), 0);
+}
+
 async function withoutStorage(page) {
   // Last scenario in this document. Simulate a browser blocking session storage.
   await page.evaluate(() => {
@@ -951,5 +1063,6 @@ module.exports = async function checkThemes(page) {
   await boardGame(page);
   await drums(page);
   await eyeExam(page);
+  await kaleidoscope(page);
   await withoutStorage(page);
 };
