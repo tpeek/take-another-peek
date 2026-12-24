@@ -93,7 +93,7 @@ section {
 }
 @media (min-width: 78rem) {
   section {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 article {
@@ -102,7 +102,7 @@ article {
   position: relative;
 }
 h2 {
-  font-size: clamp(2rem, 3vw, 3rem);
+  font-size: clamp(2rem, 2.5vw, 2.25rem);
 }
 h2 a {
   text-decoration: none;
@@ -144,4 +144,25 @@ article > a {
   position: relative;
   font-size: 1rem;
   padding-block: 0.25rem;
+}
+@media (43rem <= width < 78rem) {
+  article:first-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: 1fr auto 1fr;
+    row-gap: 0;
+  }
+  article:first-child img {
+    grid-row: 1 / 4;
+    align-self: center;
+    margin: 0;
+  }
+  article:first-child h2 {
+    align-self: end;
+  }
+  article:first-child > a {
+    justify-self: start;
+    margin: 0;
+  }
 }
