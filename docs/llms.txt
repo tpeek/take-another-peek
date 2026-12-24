@@ -15,7 +15,7 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 
 ## More from Tyler
 
-- [AI Projects](https://tpeek.github.io/ai-projects/) includes Tiny Worlds and Tiny Chat, two language model experiments that run in the browser. [Source](https://github.com/tpeek/ai-projects)
+- [AI Projects](https://ai.tylerpeek.com/) includes Tiny Worlds and Tiny Chat, two language model experiments that run in the browser. [Source](https://github.com/tpeek/ai-projects)
 - [Elsewhere](https://elsewhere.tylerpeek.com/) collects ambient animations. [Source](https://github.com/tpeek/elsewhere)
 - [Games](https://games.tylerpeek.com/) collects standalone browser games. [Source](https://github.com/tpeek/games)
 - [Meanwhile](https://tpeek.github.io/meanwhile/) is a shared garden animation. [Source](https://github.com/tpeek/meanwhile)
