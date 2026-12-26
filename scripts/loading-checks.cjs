@@ -5,7 +5,8 @@ module.exports = async function checkLoading(browser, base) {
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
   try {
-    for (const path of ["?ui=terminal", "", "gallery/"]) {
+    for (const path of ["?ui=terminal", "", "gallery/", "?ui=press"]) {
+      if (path === "gallery/") await page.emulateMedia({ colorScheme: "dark" });
       let resume;
       const gate = new Promise(resolve => { resume = resolve; });
       await page.route("**/profile.js", async route => {
@@ -20,6 +21,8 @@ module.exports = async function checkLoading(browser, base) {
           document.readyState === "interactive" && !!document.querySelector("link[rel=stylesheet]")?.sheet,
           null, { polling: 25 });
         initial = await background();
+        if (path === "?ui=press" || path === "gallery/")
+          assert(await page.locator("html[data-dark]").count(), path + " missing dark first paint");
         for (const selector of ["header", ".plain-profile", "footer"]) {
           assert.equal(await page.locator(selector).evaluate(el => getComputedStyle(el).visibility),
             "hidden", path + " flashed " + selector);

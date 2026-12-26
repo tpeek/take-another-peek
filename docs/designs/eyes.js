@@ -9,7 +9,7 @@ const softness = (line, focus) => Math.min(1, Math.abs(line - focus) / 3).toFixe
 const page = (i) => `<h2>${sections[topics[i]].title}</h2>${body(topics[i])}`;
 
 export const name = "Eye Exam";
-export const rowArt = `<svg viewBox="0 0 60 60"><path fill="#141414" d="M12 4h36v9H22v8h22v9H22v8h26v9H12z"/><path fill="#0b7a4b" d="M12 50h36v3H12z"/><path fill="#d3202f" d="M12 55h36v3H12z"/></svg>`;
+export const rowArt = `<svg viewBox="0 0 60 60"><path fill="light-dark(#141414, #eaf0ee)" d="M12 4h36v9H22v8h22v9H22v8h26v9H12z"/><path fill="light-dark(#0b7a4b, #62dda6)" d="M12 50h36v3H12z"/><path fill="light-dark(#d3202f, #ff717c)" d="M12 55h36v3H12z"/></svg>`;
 
 const frames = `<svg aria-hidden="true" viewBox="0 0 64 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="18" cy="13" r="9"/><circle cx="46" cy="13" r="9"/><path d="M27 11q5-4 10 0M9 11 2 7m53 4 7-4"/></svg>`;
 

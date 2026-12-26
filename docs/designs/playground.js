@@ -24,7 +24,7 @@ ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).joi
  <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
  <option value="Courier New, monospace">Courier New</option>
  <option value="Palatino, Palatino Linotype, serif">Palatino</option>
-</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark mode</label>
+</select></label><label>Radius <input type="range" min="0" max="64" value="28"></label><label><input type="checkbox"> Dark card</label>
 <div class="nudge" role="group" aria-label="Move profile card">
   <span>Move</span>
   ${["Left", "Up", "Down", "Right"].map((direction, i) =>
@@ -37,12 +37,21 @@ ${topics.map((id) => `<option value="${id}">${sections[id].title}</option>`).joi
 }
 
 export function setup({ preview } = {}) {
-  if (preview) return;
+  const card = $(".sample");
+  const dark = $(".bench input[type=checkbox]");
+  // Follow the site until the visitor chooses a card style of their own.
+  function syncCard() {
+    dark.checked = document.documentElement.hasAttribute("data-dark");
+    card.classList.toggle("dark", dark.checked);
+  }
+  syncCard();
+  document.addEventListener("themechange", syncCard);
+  const stopSync = () => document.removeEventListener("themechange", syncCard);
+  if (preview) return stopSync;
   const color = $("#accentColor");
   const hex = $("#accentHex");
   const error = $("#accentError");
   const radius = $(".bench input[type=range]");
-  const dark = $(".bench input[type=checkbox]");
   function syncAccent() {
     hex.value = color.value;
     hex.removeAttribute("aria-invalid");
@@ -92,7 +101,6 @@ export function setup({ preview } = {}) {
     color.value = "#" + next.toString(16).padStart(6, "0");
     color.oninput();
   };
-  const card = $(".sample");
   const bench = $(".bench");
   const controls = $(".bench aside");
   const reset = $(".reset-card");
@@ -182,8 +190,12 @@ export function setup({ preview } = {}) {
   font.onchange = () => ($(".sample").style.fontFamily = font.value);
   radius.oninput = () =>
     ($(".sample").style.borderRadius = radius.value + "px");
-  dark.onchange = () => $(".sample").classList.toggle("dark", dark.checked);
+  dark.onchange = () => {
+    stopSync();
+    card.classList.toggle("dark", dark.checked);
+  };
   return () => {
+    stopSync();
     observer.disconnect();
     narrow.removeEventListener("change", orderCard);
   };

@@ -85,7 +85,7 @@ function render(id) {
 const preview = new URLSearchParams(location.search).has("preview");
 const title = "Tyler Peek — Take Another Peek";
 const views = $("#views");
-views.textContent = "Gallery (" + ids.length + ")";
+views.innerHTML = `Gallery<span> (${ids.length})</span>`;
 let galleryView = "list";
 function gallery() {
   setFavicon("gallery");

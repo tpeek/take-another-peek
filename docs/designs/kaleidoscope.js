@@ -55,7 +55,7 @@ export function render() {
         <g id="kl-chamber"><g class="kl-tube" transform="rotate(0 ${chamber.x} ${chamber.y})">${glass}
           ${topics.map((id, i) => `<g data-pieces="${id}"${i ? ' display="none"' : ""}>${pieces(id, i)}</g>`).join("")}</g></g></defs>
       <circle r="109" fill="#d9a441"/><g class="kl-ring" stroke="#5b1020" stroke-width="1.6">${ticks}</g>
-      <circle r="100" fill="#fff4dc"/>${wedges}<circle r="100" fill="none" stroke="#5b1020" stroke-width="1.5"/>
+      <circle r="100" fill="light-dark(#fff4dc, #231934)"/>${wedges}<circle r="100" fill="none" stroke="#5b1020" stroke-width="1.5"/>
     </svg></div>
     <div class="kl-tools"><button type="button" data-turn="-45">Turn left</button><button type="button" data-turn="45">Turn right</button><button type="button" class="kl-all">Open all</button></div>
   </div>

@@ -1,13 +1,13 @@
 import { $, sections, body, nameTag } from "../profile.js";
 
 const scene = `<svg class="scene" viewBox="0 0 1200 330" aria-hidden="true">
-<circle fill="#ffac41" cx="794" cy="138" r="119"/>
-<path fill="#9ab3a1" d="M0 154L170 70 313 122 461 25 775 201 1010 70 1200 173V330H0"/>
-<path fill="#48776b" d="M0 101L240 205 460 148 715 232 1200 37V330H0"/>
-<path fill="#113e38" d="M0 190Q450 345 1200 169V330H0"/>
+<circle fill="light-dark(#ffac41, #ffdfa0)" cx="794" cy="138" r="119"/>
+<path fill="light-dark(#9ab3a1, #456c73)" d="M0 154L170 70 313 122 461 25 775 201 1010 70 1200 173V330H0"/>
+<path fill="light-dark(#48776b, #24515a)" d="M0 101L240 205 460 148 715 232 1200 37V330H0"/>
+<path fill="light-dark(#113e38, #092326)" d="M0 190Q450 345 1200 169V330H0"/>
 <g transform="translate(600 233) rotate(-3)" stroke="#fff5d7" stroke-width="4" fill="none" stroke-linejoin="round">
 <g stroke-linecap="round">
-<path class="leg" stroke="#9ab3a1" stroke-width="6" d="M-13 -36L3 -18L-10 0h6"/>
+<path class="leg" stroke="light-dark(#9ab3a1, #456c73)" stroke-width="6" d="M-13 -36L3 -18L-10 0h6"/>
 ${[-34, 34]
   .map(
     (cx) => `<g transform="translate(${cx} 0)">
@@ -20,7 +20,7 @@ ${[-34, 34]
   .join("")}
 <path stroke-width="3.5" d="M-34 0L-12 -31H22L0 0H-34M0 0L-16 -40H-24M34 0L18 -41H30"/>
 <path class="crank" d="M-10 0H10" stroke="#ffac41"/>
-<circle r="3" fill="#113e38" stroke-width="2"/>
+<circle r="3" fill="light-dark(#113e38, #092326)" stroke-width="2"/>
 <path stroke-width="8" d="M-13 -36L8 -61"/>
 <path stroke-width="5" d="M8 -61L13 -46L27 -42"/>
 <circle cx="17" cy="-70" r="7" fill="#fff5d7"/>

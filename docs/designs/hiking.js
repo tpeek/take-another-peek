@@ -1,11 +1,11 @@
 import { $, body, nameTag, sections, topics } from "../profile.js";
 
 export const name = "Hiking";
-export const rowArt = `<svg viewBox="0 0 100 60" fill="none" stroke="#9a6430" stroke-width="2">
-  <path fill="#fbfcf4" d="M30 30C29 14 46 8 60 11S85 22 80 36 60 51 48 49 31 44 30 30Z"/>
+export const rowArt = `<svg viewBox="0 0 100 60" fill="none" stroke="light-dark(#9a6430, #ae945e)" stroke-width="2">
+  <path fill="light-dark(#fbfcf4, #354743)" d="M30 30C29 14 46 8 60 11S85 22 80 36 60 51 48 49 31 44 30 30Z"/>
   <path d="M41 30C41 20 50 16 59 18S73 26 70 34 59 43 51 41 41 38 41 30ZM14 33C10 8 34-3 62 1S98 18 94 40"/>
-  <path stroke="#b92f1a" stroke-width="3.5" stroke-dasharray="6 4" d="M4 56C22 58 22 42 34 43S46 36 54 31"/>
-  <path fill="#24351f" stroke="none" d="M57 20 66 34H48Z"/></svg>`;
+  <path stroke="light-dark(#b92f1a, #ff855e)" stroke-width="3.5" stroke-dasharray="6 4" d="M4 56C22 58 22 42 34 43S46 36 54 31"/>
+  <path fill="light-dark(#24351f, #edf5d9)" stroke="none" d="M57 20 66 34H48Z"/></svg>`;
 
 // The map is imaginary. Every contour, label and elevation comes from one height function.
 const width = 600, height = 660;

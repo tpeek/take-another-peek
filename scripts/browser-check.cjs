@@ -71,7 +71,20 @@ async function check(name) {
     await theme.press("Space");
     await navigate();
     assert.equal(await theme.getAttribute("aria-pressed"), String(initialTheme !== "true"));
+    // A Projects override follows visitors into the portfolio and gallery.
+    await navigate(base + "?ui=swiss");
+    assert.equal(await theme.getAttribute("aria-pressed"), "true");
+    const section = page.locator("details").first();
+    await section.locator("summary").press("Enter");
     await theme.click();
+    assert(await section.evaluate(el => el.open));
+    assert.equal(await theme.getAttribute("aria-pressed"), "false");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.locator("html[data-dark]").waitFor();
+    await page.click("#views");
+    assert.equal(await theme.getAttribute("aria-pressed"), "true");
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.locator("html:not([data-dark])").waitFor();
 
     await navigate(base);
     const original = await design();
@@ -233,6 +246,12 @@ async function check(name) {
       await frame.scrollIntoViewIfNeeded();
       await frame.contentFrame().locator("body." + ids[index] + " main > :first-child").waitFor();
     }
+    // Already loaded previews change in place, including canvas and card state.
+    await theme.press("Space");
+    for (const frame of await page.locator("#designs iframe").all()) {
+      await frame.contentFrame().locator("html[data-dark]").waitFor({ state: "attached" });
+    }
+    await theme.press("Space");
     await page.locator('[data-view="list"]').press("Enter");
     assert.equal(await page.locator("iframe").count(), 0);
     await links.first().press("Enter");
