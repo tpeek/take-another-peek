@@ -4,7 +4,11 @@
   let mode = "system";
   function render() {
     const dark = mode === "system" ? system.matches : mode === "dark";
-    document.documentElement.toggleAttribute("data-dark", dark);
+    const root = document.documentElement;
+    if (root.hasAttribute("data-dark") !== dark) {
+      root.toggleAttribute("data-dark", dark);
+      document.dispatchEvent(new Event("themechange"));
+    }
     const button = document.getElementById("theme");
     if (!button) return;
     const next = dark ? "light" : "dark";

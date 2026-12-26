@@ -27,19 +27,24 @@ function pocketRacer(preview) {
   }
 
   function forest(t) {
-    box(0,0,128,84,"#ff875c");
-    box(0,29,128,34,"#ffb673");
+    const night = document.documentElement.hasAttribute("data-dark");
+    box(0,0,128,84,night ? "#34336a" : "#ff875c");
+    box(0,29,128,34,night ? "#776396" : "#ffb673");
     for (let y=-13; y<=13; y++) {
       const r = Math.round(Math.sqrt(182-y*y));
       box(95-r,22+y,2*r,1,"#fff2ad");
     }
-    for (const [x,y] of [[8,14],[106,26],[31,8]]) {
+    if (night) {
+      for (const [x,y] of [[6,15],[15,4],[28,11],[39,6],[61,22],[53,12],[73,4],[118,8]]) {
+        box(x,y,1,1,cream);
+      }
+    } else for (const [x,y] of [[8,14],[106,26],[31,8]]) {
       box(x,y,17,2,cream);
       box(x+5,y-2,8,2,cream);
     }
     // Repeat each layer over 128 pixels, with the closer trees moving faster.
     for (let layer=0; layer<2; layer++) {
-      const color = layer ? "#10434a" : "#47867a";
+      const color = night ? (layer ? "#11253e" : "#365277") : (layer ? "#10434a" : "#47867a");
       const base = layer ? 62 : 54;
       box(0,base,128,8,color);
       const gap = layer ? 32 : 16;
@@ -52,16 +57,16 @@ function pocketRacer(preview) {
           for (let y=0; y<h-5; y+=2) {
             const r = 1+Math.floor(y*.21)+(y%12>>1);
             box(cx-r,base-h+y,2*r+1,2,color);
-            if (layer) box(cx-r,base-h+y,r,2,"#19615b");
+            if (layer) box(cx-r,base-h+y,r,2,night ? "#194359" : "#19615b");
           }
         }
       }
     }
-    box(0,62,128,3,"#9dc951");
-    box(0,65,128,19,"#885239");
-    box(0,66,128,1,"#bb8051");
+    box(0,62,128,3,night ? "#5baf9d" : "#9dc951");
+    box(0,65,128,19,night ? "#513e5d" : "#885239");
+    box(0,66,128,1,night ? "#86658b" : "#bb8051");
     for (let i=0; i<32; i++) {
-      box((i*23-t*3)&127,68+i*7%16,i%4+1,1,i%2 ? "#633c30" : "#ae704a");
+      box((i*23-t*3)&127,68+i*7%16,i%4+1,1,night ? (i%2 ? "#342d4a" : "#76597a") : (i%2 ? "#633c30" : "#ae704a"));
     }
     // Wrap the pools at the trail edges so they scroll with the dirt.
     for (const [start,y,w] of [[6,72,23],[43,80,17],[94,69,26]]) {
@@ -154,8 +159,12 @@ function pocketRacer(preview) {
     ctx.restore();
   }
   let tick = 0, timer;
-  draw(tick);
-  if (preview) return;
+  // Repaint even a paused runner or a static gallery preview, at the same stride.
+  const repaint = () => draw(tick);
+  repaint();
+  document.addEventListener("themechange", repaint);
+  const stopRepaint = () => document.removeEventListener("themechange", repaint);
+  if (preview) return stopRepaint;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   function play(active) {
     clearInterval(timer);
@@ -170,6 +179,7 @@ function pocketRacer(preview) {
   control.onclick = () => play(!timer);
   return () => {
     clearInterval(timer);
+    stopRepaint();
     motion.removeEventListener("change", reset);
   };
 }

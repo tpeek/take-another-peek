@@ -85,7 +85,7 @@ const cube = (angle) => turns.map(([down, across], i) => {
 const figure = "M20 2c-5 0-8 3.6-8 8 0 2 .8 3.6 1.8 5C8 17 2 20 2 24c0 3 3 3.5 8 3.5C9 31 5 35.5 5 38c0 1 .8 1.5 2 1.5h8.5c1 0 1.4-.4 1.8-1.2L20 32.5l2.7 5.8c.4.8.8 1.2 1.8 1.2H33c1.2 0 2-.5 2-1.5 0-2.5-4-7-5-10.5 5 0 8-.5 8-3.5 0-4-6-7-11.8-9 1-1.4 1.8-3 1.8-5 0-4.4-3-8-8-8z";
 const pawn = `<svg aria-hidden="true" viewBox="0 0 40 44"><path fill="#7d0f37" d="${figure}" transform="translate(0 3.5)"/><path fill="#d8286a" d="${figure}"/></svg>`;
 
-const card = (i) => `<div class="tb-banner"><h2>${titles[i]}</h2>
+const card = (i) => `<div class="tb-banner" style="background:${art[ids[i]][0]}"><h2>${titles[i]}</h2>
   <svg aria-hidden="true" viewBox="0 18 100 52">${scene(ids[i])}</svg></div><div class="tb-copy">${i === prize ? games : body(ids[i])}</div>`;
 const intro = "Roll or pick a tile.";
 const progress = (count) => `${count} of ${topics.length} explored`;

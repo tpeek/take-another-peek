@@ -134,6 +134,21 @@ async function runScans(page, width, evidence) {
     await report(false);
     if (errors.length > start) await evidence.capture(errors.slice(start).join("\n"));
   }
+  async function scanDark(name) {
+    const toggle = page.locator("#theme");
+    // Alaska changes the sky above its permanently navy notes.
+    const background = () => page.locator("body").evaluate(el => {
+      const sky = el.querySelector(".ak-postcard");
+      return sky ? getComputedStyle(sky).getPropertyValue("--sky") : getComputedStyle(el).backgroundColor;
+    });
+    const light = await background();
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-pressed"), "true");
+    assert.notEqual(await background(), light, name + " should have its own dark background");
+    await scan(name + " dark mode");
+    await toggle.press("Space");
+    assert.equal(await background(), light);
+  }
   async function checkFocus(name) {
     // Start at the skip link even after interacting with gallery controls.
     const count = await page.locator("a[href], button, input, select, summary, [tabindex='0']").count();
@@ -313,6 +328,7 @@ async function runScans(page, width, evidence) {
   }
   await checkGalleryNavigation();
   await scan("Gallery list");
+  await scanDark("Gallery list");
   await checkFocus("Gallery list");
   await spacing("Gallery list");
   await scaledLayout("Gallery list");
@@ -320,6 +336,7 @@ async function runScans(page, width, evidence) {
   assert.equal(await page.locator(".grid iframe").count(), ids.length);
   await checkGalleryNavigation();
   await scan("Gallery grid");
+  await scanDark("Gallery grid");
   await spacing("Gallery grid");
   await scaledLayout("Gallery grid");
   await checkFocus("Gallery grid");
@@ -335,6 +352,7 @@ async function runScans(page, width, evidence) {
     assert.equal(await page.getAttribute("body", "class"), id);
     const name = await page.innerText("#edition");
     await scan(name);
+    await scanDark(name);
     await spacing(name);
     await scaledLayout(name);
     assert.equal(await page.title(), name.replace(/ UI$/, "") + " — Tyler Peek — Take Another Peek");
@@ -417,11 +435,11 @@ async function runScans(page, width, evidence) {
       await scan("Playground dark projects");
       await checkFocus("Playground dark projects");
     } else if (id === "alaska") {
-      await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
       assert(await page.getByRole("radio", { name: "Midnight sun" }).isChecked());
       for (const summary of await page.locator(".alaska summary").all()) await summary.press("Enter");
       await checkFocus("Alaska expanded");
       await scan("Alaska midnight sun and expanded profile");
+      await scanDark("Alaska expanded profile");
     } else if (id === "hiking") {
       const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
       const headings = page.locator("main").getByRole("heading", { level: 2 });

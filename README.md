@@ -8,6 +8,8 @@ What happens if a portfolio changes its interface every time you refresh?
 
 Designing and building a website used to take days. With AI, now it takes seconds. Why decide on a single portfolio website when you can have dozens? In this project, the content stays pretty much the same while the layout, typography and interactions change. Click the title to shuffle, pin one to keep it on reload, or open the gallery to compare designs.
 
+Every design has a dark palette. The sun and moon button switches the portfolio, gallery and Projects page together. The site follows your system until you choose the opposite mode. Switch back to match your system to resume automatic changes. In Alaska, **Northern lights** selects dark mode and **Midnight sun** selects light mode. In Playground, **Dark card** changes only the sample.
+
 [Visit the portfolio](https://tylerpeek.com/) · [Browse the gallery](https://tylerpeek.com/gallery/)
 
 **13/100 designs live** · [See the roadmap](ROADMAP.md)

@@ -143,6 +143,10 @@ async function running(page) {
   const paused = await frame();
   await page.clock.runFor(500);
   assert.equal(await frame(), paused);
+  await page.click("#theme");
+  assert.notEqual(await frame(), paused);
+  await page.click("#theme");
+  assert.equal(await frame(), paused);
   await page.click("#views");
 }
 
@@ -194,7 +198,12 @@ async function controls(page) {
   assert.match(await card.evaluate(el => el.style.fontFamily), /Georgia/);
   await page.locator(".bench input[type=range]").press("End");
   assert.equal(await card.evaluate(el => el.style.borderRadius), "64px");
-  await page.getByLabel("Dark mode").check();
+  await page.click("#theme");
+  assert(await page.getByLabel("Dark card").isChecked());
+  await page.getByLabel("Dark card").uncheck();
+  assert.equal(await page.getAttribute("#theme", "aria-pressed"), "true");
+  await page.click("#theme");
+  await page.getByLabel("Dark card").check();
   assert(await card.evaluate(el => el.classList.contains("dark")));
   await page.click("#views");
 
@@ -1030,15 +1039,20 @@ async function kaleidoscope(page) {
 }
 
 async function withoutStorage(page) {
-  // Last scenario in this document. Simulate a browser blocking session storage.
+  // A blocked preference store still allows in-page changes and shuffles.
   await page.evaluate(() => {
-    Object.defineProperty(window, "sessionStorage", {
-      configurable: true,
-      get() { throw new DOMException("Storage disabled", "SecurityError"); },
-    });
+    for (const key of ["sessionStorage", "localStorage"]) {
+      Object.defineProperty(window, key, {
+        configurable: true,
+        get() { throw new DOMException("Storage disabled", "SecurityError"); },
+      });
+    }
+    window.dispatchEvent(new Event("pageshow"));
   });
+  await page.locator("#theme").press("Space");
   await page.locator('[data-view="list"]').press("Enter");
   await open(page, "swiss");
+  assert.equal(await page.getAttribute("#theme", "aria-pressed"), "true");
   await page.locator("#pin").press("Enter");
   assert.equal(await page.getAttribute("#pin", "aria-pressed"), "false");
   await page.click("#views");
