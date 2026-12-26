@@ -187,14 +187,20 @@ async function check(name) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await navigate(base + "?ui=alaska");
     const sun = page.locator(".ak-sun");
-    await page.getByRole("radio", { name: "Northern lights" }).waitFor();
+    const night = page.getByRole("radio", { name: "Northern lights" });
+    const day = page.getByRole("radio", { name: "Midnight sun" });
+    assert(await day.isChecked());
+    assert(await sun.isVisible());
+    await theme.press("Space");
+    assert(await night.isChecked());
     assert(await sun.isHidden());
     assert.deepEqual(await states(), []);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     assert((await states()).length >= 3);
     await page.getByRole("button", { name: "Pause scenery" }).press("Enter");
     assert((await states()).every(state => state === "paused"));
-    await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
+    await night.press("ArrowRight");
+    assert.equal(await theme.getAttribute("aria-pressed"), "false");
     assert(await sun.isVisible());
     assert(await page.locator(".ak-smoke").isVisible());
     const summerScene = page.locator(".ak-plane, .ak-family, .ak-head");
@@ -218,6 +224,11 @@ async function check(name) {
     await page.locator(".ak-title label").first().click();
     assert(await sun.isHidden());
     assert.equal(await summerScene.filter({ visible: true }).count(), 0);
+    assert.equal(await theme.getAttribute("aria-pressed"), "true");
+    await navigate();
+    assert(await night.isChecked());
+    await theme.press("Space");
+    assert(await day.isChecked());
 
     await navigate(base + "?ui=running");
     await page.getByRole("region", { name: "Step history" }).waitFor();

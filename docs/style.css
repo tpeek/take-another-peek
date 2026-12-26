@@ -1693,9 +1693,13 @@ html:has(body.running) { scrollbar-gutter: auto; }
 /* Alaska */
 html:has(body.alaska) { scrollbar-gutter: auto; }
 [data-loading="alaska"] body:not([class]),
-.alaska, .list [data-theme="alaska"] {
-  background: light-dark(#081c2b, #070f1c);
-  color: light-dark(#f8f4df, #e1f4ff);
+.alaska {
+  background: #081c2b;
+  color: #f8f4df;
+}
+.list [data-theme="alaska"] {
+  background: light-dark(#ffad80, #081c2b);
+  color: light-dark(#281f3d, #f8f4df);
 }
 .alaska #mix {
   background: #9ff4db;
@@ -1712,7 +1716,7 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   z-index: 1;
   border-bottom-color: color-mix(in srgb, currentColor 45%, transparent);
 }
-.alaska:has(.ak-title label:last-child :checked) header { color: light-dark(#281f3d, #fff4d3); }
+.alaska:has(.ak-title label:last-child :checked) header { color: #281f3d; }
 .alaska:has(.ak-title label:last-child :checked) #mix { background: #ffe295; }
 .alaska main {
   margin: 0;
@@ -1721,13 +1725,13 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   grid-template-rows: subgrid;
 }
 .ak-postcard {
-  --sky: light-dark(#071931, #060c24);
-  --horizon: light-dark(#519aa9, #59618c);
-  --ridge: light-dark(#295076, #293963);
-  --snow: light-dark(#d1f3f2, #cbdeff);
-  --facet: light-dark(#6397ad, #748abd);
-  --hill: light-dark(#163953, #14223e);
-  --ink: light-dark(#071e30, #070f1c);
+  --sky: #071931;
+  --horizon: #519aa9;
+  --ridge: #295076;
+  --snow: #d1f3f2;
+  --facet: #6397ad;
+  --hill: #163953;
+  --ink: #071e30;
   position: relative;
   isolation: isolate;
   /* Share the header row so the sky extends behind wrapped navigation. */
@@ -1806,14 +1810,14 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   background: #fff5bf;
 }
 .ak-postcard:has(label:last-child :checked) {
-  --sky: light-dark(#ffad80, #271637);
-  --horizon: light-dark(#ffe295, #e78362);
-  --ridge: light-dark(#8b5061, #703858);
-  --snow: light-dark(#ffebcb, #ffd69c);
-  --facet: light-dark(#d77a65, #c36d6c);
-  --hill: light-dark(#593857, #42294f);
-  --ink: light-dark(#281f3d, #1e1533);
-  color: light-dark(#281f3d, #fff4d3);
+  --sky: #ffad80;
+  --horizon: #ffe295;
+  --ridge: #8b5061;
+  --snow: #ffebcb;
+  --facet: #d77a65;
+  --hill: #593857;
+  --ink: #281f3d;
+  color: #281f3d;
 }
 .ak-postcard:has(label:last-child :checked) :is(.ak-sun, .ak-summer) { display: block; }
 .ak-postcard:has(label:last-child :checked) .ak-night { display: none; }
@@ -2602,7 +2606,7 @@ html:has(body.alaska) { scrollbar-gutter: auto; }
   text-underline-offset: .2em;
 }
 .alaska :focus-visible:not(main) { outline-color: #9ff4db; }
-.alaska:has(.ak-title label:last-child :checked) header :focus-visible { outline-color: light-dark(#281f3d, #fff4d3); }
+.alaska:has(.ak-title label:last-child :checked) header :focus-visible { outline-color: #281f3d; }
 @media (forced-colors: active) {
   aside select { appearance: auto; background-image: none; }
   .run-chart i { background: CanvasText; }

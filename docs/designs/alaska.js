@@ -129,8 +129,8 @@ export function render() {
     ${landscape()}
     <div class="ak-title"><span>Alaska &nbsp; / &nbsp; 49th state</span>${nameTag}
     <div role="radiogroup" aria-label="Alaska sky">
-      <label><input type="radio" name="sky" checked>Northern lights</label>
-      <label><input type="radio" name="sky">Midnight sun</label>
+      <label><input type="radio" name="sky" value="dark">Northern lights</label>
+      <label><input type="radio" name="sky" value="light">Midnight sun</label>
     </div></div>
     ${motionButton}
   </div>
@@ -141,5 +141,20 @@ export function render() {
 }
 
 export function setup({ preview }) {
-  if (!preview) enableMotion(document.querySelector(".ak-postcard"));
+  const scene = document.querySelector(".ak-postcard");
+  const sky = scene.querySelector('[role="radiogroup"]');
+  const isDark = () => document.documentElement.hasAttribute("data-dark");
+  function syncSky() {
+    sky.querySelector(isDark() ? '[value="dark"]' : '[value="light"]').checked = true;
+  }
+  syncSky();
+  document.addEventListener("themechange", syncSky);
+  if (!preview) {
+    enableMotion(scene);
+    // Use the same preference and storage behavior as the header control.
+    sky.onchange = event => {
+      if ((event.target.value === "dark") !== isDark()) document.getElementById("theme").click();
+    };
+  }
+  return () => document.removeEventListener("themechange", syncSky);
 }

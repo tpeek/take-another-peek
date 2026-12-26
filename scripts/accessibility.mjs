@@ -136,7 +136,11 @@ async function runScans(page, width, evidence) {
   }
   async function scanDark(name) {
     const toggle = page.locator("#theme");
-    const background = () => page.locator("body").evaluate(el => getComputedStyle(el).backgroundColor);
+    // Alaska changes the sky above its permanently navy notes.
+    const background = () => page.locator("body").evaluate(el => {
+      const sky = el.querySelector(".ak-postcard");
+      return sky ? getComputedStyle(sky).getPropertyValue("--sky") : getComputedStyle(el).backgroundColor;
+    });
     const light = await background();
     await toggle.press("Space");
     assert.equal(await toggle.getAttribute("aria-pressed"), "true");
@@ -431,12 +435,11 @@ async function runScans(page, width, evidence) {
       await scan("Playground dark projects");
       await checkFocus("Playground dark projects");
     } else if (id === "alaska") {
-      await page.getByRole("radio", { name: "Northern lights" }).press("ArrowRight");
       assert(await page.getByRole("radio", { name: "Midnight sun" }).isChecked());
       for (const summary of await page.locator(".alaska summary").all()) await summary.press("Enter");
       await checkFocus("Alaska expanded");
       await scan("Alaska midnight sun and expanded profile");
-      await scanDark("Alaska midnight sun");
+      await scanDark("Alaska expanded profile");
     } else if (id === "hiking") {
       const stops = page.getByRole("group", { name: "Trail stops" }).getByRole("button");
       const headings = page.locator("main").getByRole("heading", { level: 2 });
