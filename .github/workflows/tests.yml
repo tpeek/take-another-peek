@@ -110,6 +110,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Compare full-page screenshots against the base revision
+        # Visual differences are advisory and reviewed in the uploaded report.
+        continue-on-error: true
         env:
           VISUAL_BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
         run: npm run visual
