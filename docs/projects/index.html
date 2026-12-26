@@ -44,6 +44,8 @@
     <title>Projects — Take Another Peek</title>
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="projects.css" />
+    <script src="theme.js"></script>
+    <script defer src="filter.js"></script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -52,13 +54,44 @@
       <nav><a href="../">Portfolio</a><a href="../gallery/">Gallery</a></nav>
     </header>
     <main id="content" tabindex="-1">
-      <h1>Projects<span aria-hidden="true">.</span></h1>
-      <section aria-label="Personal projects">
+      <div class="masthead">
+        <div>
+          <h1>Projects</h1>
+          <p>Games, experiments and interactive illustrations by Tyler Peek.</p>
+        </div>
+        <div class="tools">
+          <label hidden id="filter">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              id="search"
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+            />
+          </label>
+          <button type="button" id="theme" aria-label="Change theme" hidden>
+            <svg class="moon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z" />
+            </svg>
+            <svg class="sun" aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p id="results" role="status"></p>
+      <section class="gallery" id="projects" aria-label="Personal projects">
         <article>
-          <img src="tiny-worlds.png" alt="" />
+          <img class="preview" src="tiny-worlds.png" alt="" />
           <h2>
-            <a href="https://ai.tylerpeek.com/"
-              >AI Projects <span aria-hidden="true">↗</span></a
+            <a class="card-title" href="https://ai.tylerpeek.com/"
+              >AI Projects</a
             >
           </h2>
           <p>
@@ -72,7 +105,7 @@
           >
         </article>
         <article>
-          <svg aria-hidden="true" viewBox="0 0 240 110">
+          <svg class="preview" aria-hidden="true" viewBox="0 0 240 110">
             <path stroke="#63768c" d="M0 94H240" />
             <path fill="#ff917d" d="M118 38h18v56h-18zM192 12h24v82h-24z" />
             <path
@@ -82,9 +115,7 @@
             <path fill="#173a3c" d="M54 76h4v4h-4z" />
           </svg>
           <h2>
-            <a href="https://games.tylerpeek.com/"
-              >Games <span aria-hidden="true">↗</span></a
-            >
+            <a class="card-title" href="https://games.tylerpeek.com/">Games</a>
           </h2>
           <p>
             Grow a pixel garden, slip through walls, or erase a black box one
@@ -98,10 +129,10 @@
           >
         </article>
         <article>
-          <img src="jellyfish.jpg" alt="" />
+          <img class="preview" src="jellyfish.jpg" alt="" />
           <h2>
-            <a href="https://elsewhere.tylerpeek.com/"
-              >Elsewhere <span aria-hidden="true">↗</span></a
+            <a class="card-title" href="https://elsewhere.tylerpeek.com/"
+              >Elsewhere</a
             >
           </h2>
           <p>
@@ -115,10 +146,10 @@
           >
         </article>
         <article>
-          <img src="garden.png" alt="" />
+          <img class="preview" src="garden.png" alt="" />
           <h2>
-            <a href="https://tpeek.github.io/meanwhile/"
-              >Meanwhile <span aria-hidden="true">↗</span></a
+            <a class="card-title" href="https://tpeek.github.io/meanwhile/"
+              >Meanwhile</a
             >
           </h2>
           <p>
@@ -132,15 +163,14 @@
           >
         </article>
         <article>
-          <img src="../social.png" alt="" />
+          <img class="preview" src="../social.png" alt="" />
           <h2>
-            <a href="https://tylerpeek.com/"
-              >Portfolio <span aria-hidden="true">↗</span></a
-            >
+            <a class="card-title" href="https://tylerpeek.com/">Portfolio</a>
           </h2>
           <p>
             One portfolio, multiple designs. Type commands in a terminal, ride a
-            ferry across Elliott Bay, or shuffle to see another side of my story.
+            ferry across Elliott Bay, or shuffle to see another side of my
+            story.
           </p>
           <a
             href="https://github.com/tpeek/take-another-peek"
