@@ -143,15 +143,17 @@ details p {
   max-width: 45em;
 }
 [data-loading="terminal"] body:not([class]),
-.terminal {
-  background: light-dark(#0c1111, #0c0906);
-  color: light-dark(#9effae, #ffbf61);
-  font: 18px monospace;
-  background-image: repeating-linear-gradient(#0002 0 1px, transparent 1px 4px);
+.terminal,
+.list [data-theme="terminal"] {
+  --prompt: light-dark(#006038, #9effae);
+  background: light-dark(#eff9ef, #0c1111);
+  background-image: repeating-linear-gradient(light-dark(#0051290a, #0002) 0 1px, transparent 1px 4px);
+  color: var(--prompt);
 }
+.terminal { font: 18px monospace; }
 .terminal #mix {
-  background: light-dark(#9effae, #ffbf61);
-  color: black;
+  background: var(--prompt);
+  color: light-dark(white, black);
 }
 .console {
   max-width: 800px;
@@ -162,7 +164,7 @@ details p {
   letter-spacing: -0.07em;
 }
 #log {
-  color: light-dark(#e0efe5, #ffe6bd);
+  color: light-dark(#163b2c, #e0efe5);
   max-height: none;
   overflow: visible;
 }
@@ -650,11 +652,6 @@ iframe {
   width: 83%;
   margin: 0;
 }
-.list [data-theme="terminal"] {
-  background:
-    repeating-linear-gradient(#0002 0 1px, transparent 1px 4px), light-dark(#0c1111, #0c0906);
-  color: light-dark(#9effae, #ffbf61);
-}
 [data-theme="terminal"] .caption {
   font-family: monospace;
   font-weight: 400;
@@ -844,7 +841,7 @@ iframe {
   }
 }
 .terminal #peek:is(:hover, :focus-visible) strong {
-  text-shadow: 0 0 9px light-dark(#69ff98aa, #ff962aaa);
+  text-shadow: 0 0 9px light-dark(#29a75c55, #69ff98aa);
 }
 .press #peek:is(:hover, :focus-visible) strong {
   color: light-dark(#ad2518, #ff8979);
@@ -1087,7 +1084,7 @@ aside select:hover {
 }
 #log b {
   display: block;
-  color: light-dark(#9effae, #ffbf61);
+  color: var(--prompt);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin-bottom: 0.25em;
@@ -1414,7 +1411,7 @@ body[class] .plain-home {
   outline: 3px solid light-dark(#0751c3, #81cfff);
   outline-offset: 3px;
 }
-.terminal :focus-visible:not(main), .dark :focus-visible {
+[data-dark] .terminal :focus-visible:not(main), .dark :focus-visible {
   outline-color: #ffdc64;
 }
 button.scene-motion:focus-visible {
@@ -1458,7 +1455,7 @@ button.scene-motion:focus-visible {
 }
 .console input::placeholder {
   opacity: 1;
-  color: light-dark(#b4cfbf, #d3b88f);
+  color: light-dark(#456851, #b4cfbf);
 }
 .nudge {
   display: flex;
