@@ -59,13 +59,13 @@ async function check(name) {
     const projects = page.locator("article:visible");
     await search.fill("  ELSEWHERE ");
     assert.equal(await projects.count(), 1);
-    await search.fill("drifting jellyfish");
+    await search.fill("Meanwhile");
     assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://elsewhere.tylerpeek.com/");
     await search.fill("no such project");
     assert.equal(await projects.count(), 0);
     assert.match(await page.getByRole("status").innerText(), /No projects found/);
     await search.clear();
-    assert.equal(await projects.count(), 5);
+    assert.equal(await projects.count(), 4);
     const theme = page.getByRole("button", { name: "Dark mode" });
     const initialTheme = await theme.getAttribute("aria-pressed");
     await theme.press("Space");

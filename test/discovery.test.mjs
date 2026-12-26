@@ -22,13 +22,14 @@ test("The sitemap lists all canonical pages exactly once", () => {
 });
 
 test("The projects directory links to each demo and repository without scripts", () => {
+  assert.ok(!projects.includes("https://tpeek.github.io/meanwhile/"));
+  assert.ok(summary.includes("https://elsewhere.tylerpeek.com/view.html?scene=meanwhile"));
   assert.equal(canonical(projects), canonical(home) + "projects/");
   for (const page of [home, gallery]) assert.ok(page.includes('href="/projects/"'));
   for (const [name, url] of Object.entries({
     "ai-projects": "https://ai.tylerpeek.com/",
     games: "https://games.tylerpeek.com/",
     elsewhere: "https://elsewhere.tylerpeek.com/",
-    meanwhile: "https://tpeek.github.io/meanwhile/",
     "take-another-peek": canonical(home),
   })) {
     for (const link of [url, `https://github.com/tpeek/${name}`]) {

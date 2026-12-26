@@ -9,15 +9,14 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 ## Portfolio
 
 - [Take Another Peek](https://tylerpeek.com/): Tyler’s professional background and personal projects.
-- [Projects](https://tylerpeek.com/projects/) lists AI Projects, Games, Elsewhere, Meanwhile and Take Another Peek.
+- [Projects](https://tylerpeek.com/projects/) lists AI Projects, Games, Elsewhere and Take Another Peek.
 - [Design gallery](https://tylerpeek.com/gallery/): Different interfaces for the same portfolio. A link with a ui parameter selects a design.
 - [Source code](https://github.com/tpeek/take-another-peek): The portfolio uses HTML, CSS and vanilla JavaScript.
 
 ## More from Tyler
 
 - [AI Projects](https://ai.tylerpeek.com/) includes Tiny Worlds and Tiny Chat, two language model experiments that run in the browser. [Source](https://github.com/tpeek/ai-projects)
-- [Elsewhere](https://elsewhere.tylerpeek.com/) collects ambient animations. [Source](https://github.com/tpeek/elsewhere)
+- [Elsewhere](https://elsewhere.tylerpeek.com/) collects ambient animations, including [Meanwhile](https://elsewhere.tylerpeek.com/view.html?scene=meanwhile), a shared garden. [Source](https://github.com/tpeek/elsewhere)
 - [Games](https://games.tylerpeek.com/) collects standalone browser games. [Source](https://github.com/tpeek/games)
-- [Meanwhile](https://tpeek.github.io/meanwhile/) is a shared garden animation. [Source](https://github.com/tpeek/meanwhile)
 - [LinkedIn](https://www.linkedin.com/in/tylerpeek/): Professional profile and contact.
 - [Cycling journal](https://snakebiked.blogspot.com/): Firsthand accounts from the bike trip.
