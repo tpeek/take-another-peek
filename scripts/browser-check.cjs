@@ -57,6 +57,8 @@ async function check(name) {
     await navigate(base + "projects/");
     const search = page.getByRole("searchbox");
     const projects = page.locator("article:visible");
+    await search.fill("volunteer computing");
+    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://tpeek.github.io/compute-atlas/");
     await search.fill("  ELSEWHERE ");
     assert.equal(await projects.count(), 1);
     await search.fill("Meanwhile");
@@ -65,7 +67,7 @@ async function check(name) {
     assert.equal(await projects.count(), 0);
     assert.match(await page.getByRole("status").innerText(), /No projects found/);
     await search.clear();
-    assert.equal(await projects.count(), 4);
+    assert.equal(await projects.count(), 5);
     const theme = page.getByRole("button", { name: "Dark mode" });
     const initialTheme = await theme.getAttribute("aria-pressed");
     await theme.press("Space");
