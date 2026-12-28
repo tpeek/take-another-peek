@@ -57,8 +57,10 @@ async function check(name) {
     await navigate(base + "projects/");
     const search = page.getByRole("searchbox");
     const projects = page.locator("article:visible");
+    await search.fill("distributed computing");
+    assert.equal(await projects.count(), 1);
     await search.fill("volunteer computing");
-    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://tpeek.github.io/compute-atlas/");
+    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://distributed-computing.tylerpeek.com/");
     await search.fill("  ELSEWHERE ");
     assert.equal(await projects.count(), 1);
     await search.fill("Meanwhile");
