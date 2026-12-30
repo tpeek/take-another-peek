@@ -28,6 +28,7 @@ test("The projects directory links to each demo and repository without scripts",
   assert.equal(canonical(projects), canonical(home) + "projects/");
   for (const page of [home, gallery]) assert.ok(page.includes('href="/projects/"'));
   for (const [name, url] of Object.entries({
+    jokebench: "https://jokes.tylerpeek.com/",
     "compute-atlas": "https://distributed-computing.tylerpeek.com/",
     "ai-projects": "https://ai.tylerpeek.com/",
     games: "https://games.tylerpeek.com/",
