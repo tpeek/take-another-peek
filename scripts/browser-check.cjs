@@ -61,6 +61,8 @@ async function check(name) {
     assert.equal(await projects.count(), 1);
     await search.fill("volunteer computing");
     assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://distributed-computing.tylerpeek.com/");
+    await search.fill("original jokes");
+    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://jokes.tylerpeek.com/");
     await search.fill("  ELSEWHERE ");
     assert.equal(await projects.count(), 1);
     await search.fill("Meanwhile");
@@ -69,7 +71,7 @@ async function check(name) {
     assert.equal(await projects.count(), 0);
     assert.match(await page.getByRole("status").innerText(), /No projects found/);
     await search.clear();
-    assert.equal(await projects.count(), 5);
+    assert.equal(await projects.count(), 6);
     const theme = page.getByRole("button", { name: "Dark mode" });
     const initialTheme = await theme.getAttribute("aria-pressed");
     await theme.press("Space");
