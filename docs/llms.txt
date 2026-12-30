@@ -9,7 +9,7 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 ## Portfolio
 
 - [Take Another Peek](https://tylerpeek.com/): Tyler’s professional background and personal projects.
-- [Projects](https://tylerpeek.com/projects/) lists Compute Atlas, AI Projects, Games, Elsewhere and Take Another Peek.
+- [Projects](https://tylerpeek.com/projects/) lists Compute Atlas, AI Projects, Games, Elsewhere, AI Jokes, Procedural Earth and Take Another Peek.
 - [Design gallery](https://tylerpeek.com/gallery/): Different interfaces for the same portfolio. A link with a ui parameter selects a design.
 - [Source code](https://github.com/tpeek/take-another-peek): The portfolio uses HTML, CSS and vanilla JavaScript.
 
@@ -19,5 +19,7 @@ Tyler grew up in Alaska and studied psychology. In 2014, he rode a bicycle 7,400
 - [Compute Atlas](https://distributed-computing.tylerpeek.com/) tracks volunteer computing projects, hardware support, work queues and historical trends. [Source](https://github.com/tpeek/compute-atlas)
 - [Elsewhere](https://elsewhere.tylerpeek.com/) collects ambient animations, including [Meanwhile](https://elsewhere.tylerpeek.com/view.html?scene=meanwhile), a shared garden. [Source](https://github.com/tpeek/elsewhere)
 - [Games](https://games.tylerpeek.com/) collects standalone browser games. [Source](https://github.com/tpeek/games)
+- [AI Jokes](https://jokes.tylerpeek.com/) (Jokebench) ranks AI models by joke quality and publishes over a million family-friendly AI-written jokes. [Source](https://github.com/tpeek/jokebench)
+- [Procedural Earth](https://procedural-earth.tylerpeek.com/) generates an explorable Earth-like planet from a text seed, from orbit to ground level, entirely in the browser. [Source](https://github.com/tpeek/procedural-earth)
 - [LinkedIn](https://www.linkedin.com/in/tylerpeek/): Professional profile and contact.
 - [Cycling journal](https://snakebiked.blogspot.com/): Firsthand accounts from the bike trip.

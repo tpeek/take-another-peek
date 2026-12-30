@@ -32,6 +32,8 @@ test("The projects directory links to each demo and repository without scripts",
     "ai-projects": "https://ai.tylerpeek.com/",
     games: "https://games.tylerpeek.com/",
     elsewhere: "https://elsewhere.tylerpeek.com/",
+    jokebench: "https://jokes.tylerpeek.com/",
+    "procedural-earth": "https://procedural-earth.tylerpeek.com/",
     "take-another-peek": canonical(home),
   })) {
     for (const link of [url, `https://github.com/tpeek/${name}`]) {
