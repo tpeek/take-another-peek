@@ -65,11 +65,15 @@ async function check(name) {
     assert.equal(await projects.count(), 1);
     await search.fill("Meanwhile");
     assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://elsewhere.tylerpeek.com/");
+    await search.fill("jokebench");
+    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://jokes.tylerpeek.com/");
+    await search.fill("procedural earth");
+    assert.equal(await projects.locator("h2 a").getAttribute("href"), "https://procedural-earth.tylerpeek.com/");
     await search.fill("no such project");
     assert.equal(await projects.count(), 0);
     assert.match(await page.getByRole("status").innerText(), /No projects found/);
     await search.clear();
-    assert.equal(await projects.count(), 5);
+    assert.equal(await projects.count(), 7);
     const theme = page.getByRole("button", { name: "Dark mode" });
     const initialTheme = await theme.getAttribute("aria-pressed");
     await theme.press("Space");
